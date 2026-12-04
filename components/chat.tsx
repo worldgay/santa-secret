@@ -1,0 +1,81 @@
+"use client";
+
+import { useEffect, useRef, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { loadMessages, sendMessage, type ChatMessage } from "@/app/actions";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+
+// ponytail: polls every 4 s; switch to Realtime broadcast if chats get busy
+export function Chat({ groupId, toSanta, initial, otherName }: { groupId: string; toSanta: boolean; initial: ChatMessage[]; otherName: string }) {
+  const [messages, setMessages] = useState(initial);
+  const [text, setText] = useState("");
+  const [pending, start] = useTransition();
+  const bottom = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      if (!document.hidden) loadMessages(groupId, toSanta).then(setMessages).catch(() => {});
+    }, 4000);
+    return () => clearInterval(t);
+  }, [groupId, toSanta]);
+
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ block: "nearest" });
+  }, [messages.length]);
+
+  const send = () =>
+    start(async () => {
+      const res = await sendMessage(groupId, toSanta, text);
+      if (res.error) return void toast.error(res.error);
+      setText("");
+      setMessages(await loadMessages(groupId, toSanta));
+    });
+
+  return (
+    <div className="space-y-3">
+      <div className="max-h-[55vh] min-h-32 space-y-2 overflow-y-auto rounded-xl bg-muted/60 p-3" aria-live="polite">
+        {messages.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">Сообщений пока нет. Напишите первым!</p>}
+        {messages.map((m) => (
+          <div key={m.id} className={cn("flex", m.mine ? "justify-end" : "justify-start")}>
+            <div className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm shadow-sm", m.mine ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm bg-card")}>
+              {!m.mine && <p className="text-xs font-bold opacity-70">{otherName}</p>}
+              <p className="whitespace-pre-wrap break-words">{m.body}</p>
+              <p className="mt-0.5 text-right text-[10px] opacity-60">
+                {new Date(m.created_at).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+              </p>
+            </div>
+          </div>
+        ))}
+        <div ref={bottom} />
+      </div>
+      <form
+        className="flex items-end gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (text.trim()) send();
+        }}
+      >
+        <Textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              if (text.trim()) send();
+            }
+          }}
+          rows={1}
+          maxLength={2000}
+          placeholder="Сообщение…"
+          aria-label="Сообщение"
+          className="min-h-10 resize-none"
+        />
+        <Button type="submit" size="lg" className="h-10" disabled={pending || !text.trim()}>
+          {pending ? "…" : "Отправить"}
+        </Button>
+      </form>
+    </div>
+  );
+}

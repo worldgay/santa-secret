@@ -1,0 +1,43 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+
+export function GroupTabs({ id, drawn }: { id: string; drawn: boolean }) {
+  const path = usePathname();
+  const tabs = [
+    { href: `/g/${id}`, label: "Группа", icon: "🎄" },
+    { href: `/g/${id}/wishlist`, label: "Вишлист", icon: "📝" },
+    ...(drawn
+      ? [
+          { href: `/g/${id}/recipient`, label: "Я дарю", icon: "🎁" },
+          { href: `/g/${id}/santa`, label: "Мой Санта", icon: "🎅" },
+        ]
+      : []),
+  ];
+  return (
+    <nav className="sticky top-[62px] z-10 -mx-4 bg-background/90 px-4 py-2 backdrop-blur" aria-label="Разделы группы">
+      <ul className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+        {tabs.map((t) => {
+          const active = path === t.href;
+          return (
+            <li key={t.href}>
+              <Link
+                href={t.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex flex-col items-center gap-0.5 whitespace-nowrap rounded-2xl px-1 py-1.5 text-xs font-bold ring-1 ring-border transition sm:flex-row sm:justify-center sm:gap-1.5 sm:text-sm",
+                  active ? "bg-primary text-primary-foreground ring-primary" : "bg-card hover:bg-muted",
+                )}
+              >
+                <span aria-hidden className="text-base">{t.icon}</span>
+                {t.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

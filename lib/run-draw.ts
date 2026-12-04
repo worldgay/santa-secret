@@ -1,0 +1,66 @@
+import "server-only";
+import { draw } from "@/lib/draw";
+import { createAdminClient } from "@/lib/supabase/server";
+import { notify } from "@/lib/telegram";
+import { esc, siteUrl, today } from "@/lib/utils";
+
+/**
+ * Runs the draw for a group with the service role. Callers must check rights
+ * (organizer, or draw date reached) before calling. Idempotent: a drawn group
+ * is left untouched.
+ */
+export async function runDraw(groupId: string): Promise<{ error?: string }> {
+  const admin = createAdminClient();
+  const { data: g } = await admin.from("groups").select("id, name, drawn_at").eq("id", groupId).single();
+  if (!g) return { error: "Группа не найдена" };
+  if (g.drawn_at) return {};
+
+  const [{ data: members }, { data: ex }] = await Promise.all([
+    admin.from("members").select("user_id, profiles(name)").eq("group_id", groupId),
+    admin.from("exclusions").select("a, b").eq("group_id", groupId),
+  ]);
+  const ids = (members ?? []).map((m) => m.user_id as string);
+  if (ids.length < 3) return { error: "Для жеребьёвки нужно минимум 3 участника" };
+
+  const res = draw(ids, (ex ?? []).map((e) => [e.a, e.b] as const));
+  if (!res.ok) {
+    const who = members!.find((m) => m.user_id === res.stuck)?.profiles as { name?: string } | null;
+    return {
+      error: `Жеребьёвка невозможна: с такими исключениями для «${who?.name ?? "участника"}» не остаётся получателя. Уберите часть исключений.`,
+    };
+  }
+
+  // claim the group first so two concurrent draws cannot both write
+  const { data: claimed } = await admin
+    .from("groups")
+    .update({ drawn_at: new Date().toISOString() })
+    .eq("id", groupId)
+    .is("drawn_at", null)
+    .select("id");
+  if (!claimed?.length) return {};
+
+  const rows = Object.entries(res.pairs).map(([giver_id, receiver_id]) => ({ group_id: groupId, giver_id, receiver_id }));
+  const { error } = await admin.from("assignments").insert(rows);
+  if (error) {
+    await admin.from("groups").update({ drawn_at: null }).eq("id", groupId);
+    return { error: "Не удалось сохранить жеребьёвку, попробуйте ещё раз" };
+  }
+
+  await notify(
+    ids,
+    `🎅 Жеребьёвка в группе «${esc(g.name)}» прошла!\nУзнайте, кому вы дарите подарок: ${siteUrl()}/g/${groupId}`,
+  );
+  return {};
+}
+
+/** Draws every group whose draw date has come. Used by cron and page visits. */
+export async function runDueDraws(groupId?: string) {
+  const admin = createAdminClient();
+  let q = admin.from("groups").select("id, owner_id, name").is("drawn_at", null).lte("draw_date", today());
+  if (groupId) q = q.eq("id", groupId);
+  const { data } = await q;
+  for (const g of data ?? []) {
+    const { error } = await runDraw(g.id);
+    if (error && !groupId) await notify([g.owner_id], `⚠️ Автожеребьёвка в группе «${esc(g.name)}» не прошла: ${esc(error)}`);
+  }
+}

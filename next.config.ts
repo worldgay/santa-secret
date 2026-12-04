@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  experimental: { serverActions: { bodySizeLimit: "3mb" } }, // avatar uploads up to 2 MB
   turbopack: {
     rules: {
       "*.css": {
