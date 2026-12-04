@@ -11,7 +11,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const nextPath = typeof next === "string" ? next : "/groups";
   if (data.user) redirect(nextPath);
   const register = mode === "register";
-  const t = (await getT()).auth;
+  const tt = await getT();
+  const t = tt.auth;
   const q = (m?: string) => `/login?${new URLSearchParams({ ...(m ? { mode: m } : {}), next: nextPath })}`;
 
   return (
@@ -24,7 +25,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <p className="text-center text-sm text-muted-foreground">
         {register ? t.haveAccount : t.firstTime}
         <Link className="font-semibold text-primary underline-offset-4 hover:underline" href={q(register ? undefined : "register")}>
-          {register ? t.login : t.signUpLink}
+          {register ? tt.login : t.signUpLink}
         </Link>
       </p>
     </div>

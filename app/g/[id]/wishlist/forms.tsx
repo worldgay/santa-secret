@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { addWish, previewLink, saveDontGift } from "@/app/actions";
-import { FormResult, Submit } from "@/components/form-bits";
+import { FormResult, Submit, useKeptAction } from "@/components/form-bits";
 import { useT } from "@/components/i18n";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { LinkPreview } from "@/lib/link-preview";
 
 export function WishForm({ groupId }: { groupId: string }) {
-  const [state, action] = useActionState(addWish.bind(null, groupId), undefined);
+  const [state, action, kept] = useKeptAction(addWish.bind(null, groupId));
   const ref = useRef<HTMLFormElement>(null);
   const [title, setTitle] = useState("");
   const [preview, setPreview] = useState<LinkPreview>({});
@@ -38,7 +38,7 @@ export function WishForm({ groupId }: { groupId: string }) {
     <form ref={ref} action={action} className="space-y-3 rounded-xl border border-dashed p-3">
       <div className="space-y-1.5">
         <Label htmlFor="url">{t.url}</Label>
-        <Input id="url" name="url" type="url" maxLength={1000} placeholder={t.urlPh} onBlur={(e) => pull(e.target.value)} />
+        <Input id="url" name="url" type="url" maxLength={1000} defaultValue={kept("url")} placeholder={t.urlPh} onBlur={(e) => pull(e.target.value)} />
         {loading && <p className="text-xs text-muted-foreground">{t.loading}</p>}
         {(preview.image || preview.price) && (
           <div className="flex items-center gap-3 rounded-lg bg-muted p-2">
@@ -56,7 +56,7 @@ export function WishForm({ groupId }: { groupId: string }) {
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="comment">{t.comment}</Label>
-        <Input id="comment" name="comment" maxLength={1000} placeholder={t.commentPh} />
+        <Input id="comment" name="comment" maxLength={1000} defaultValue={kept("comment")} placeholder={t.commentPh} />
       </div>
       <FormResult state={state} success={t.added} />
       <Submit className="w-full">{t.add}</Submit>
@@ -65,11 +65,11 @@ export function WishForm({ groupId }: { groupId: string }) {
 }
 
 export function DontGiftForm({ groupId, value }: { groupId: string; value: string }) {
-  const [state, action] = useActionState(saveDontGift.bind(null, groupId), undefined);
+  const [state, action, kept] = useKeptAction(saveDontGift.bind(null, groupId));
   const tt = useT();
   return (
     <form action={action} className="space-y-3">
-      <Textarea name="dont_gift" defaultValue={value} maxLength={500} rows={3} aria-label={tt.wish.dontAria} placeholder={tt.wish.dontPh} />
+      <Textarea name="dont_gift" defaultValue={kept("dont_gift") ?? value} maxLength={500} rows={3} aria-label={tt.wish.dontAria} placeholder={tt.wish.dontPh} />
       <FormResult state={state} success={tt.saved} />
       <Submit variant="secondary">{tt.save}</Submit>
     </form>

@@ -1,16 +1,16 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { deleteAccount, updateProfile } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
-import { FormResult, Submit } from "@/components/form-bits";
+import { FormResult, Submit, useKeptAction } from "@/components/form-bits";
 import { useT } from "@/components/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function ProfileForm({ name, avatarUrl, email }: { name: string; avatarUrl: string | null; email: string }) {
-  const [state, action] = useActionState(updateProfile, undefined);
+  const [state, action, kept] = useKeptAction(updateProfile);
   const [preview, setPreview] = useState<string | null>(null);
   const t = useT();
   return (
@@ -37,7 +37,7 @@ export function ProfileForm({ name, avatarUrl, email }: { name: string; avatarUr
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="name">{t.auth.name}</Label>
-        <Input id="name" name="name" defaultValue={name} required maxLength={60} />
+        <Input id="name" name="name" defaultValue={kept("name") ?? name} required maxLength={60} />
       </div>
       <p className="text-sm text-muted-foreground">Email: {email}</p>
       <FormResult state={state} success={t.profile.saved} />
