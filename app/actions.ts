@@ -63,15 +63,13 @@ export async function updateProfile(_: FormState, fd: FormData): Promise<FormSta
 }
 
 export async function deleteAccount() {
-  const { user } = await requireUser();
-  const admin = createAdminClient();
-  const { data: files } = await admin.storage.from("avatars").list(user.id);
-  if (files?.length) await admin.storage.from("avatars").remove(files.map((f) => `${user.id}/${f.name}`));
-  // end the session first: once the user is gone, signOut can no longer clear cookies
-  const supabase = await createClient();
-  await supabase.auth.signOut();
-  const { error } = await admin.auth.admin.deleteUser(user.id); // cascades all user data
+  const { supabase, user } = await requireUser();
+  const { data: files } = await supabase.storage.from("avatars").list(user.id);
+  if (files?.length) await supabase.storage.from("avatars").remove(files.map((f) => `${user.id}/${f.name}`));
+  const { error } = await supabase.rpc("delete_me"); // cascades all user data
   if (error) throw new Error("Не удалось удалить аккаунт");
+  // local scope: just clear cookies, the user no longer exists on the auth server
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/?deleted=1");
 }
 

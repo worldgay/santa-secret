@@ -1,5 +1,7 @@
 // Security checks against a LOCAL Supabase (`npx supabase start`). Skipped otherwise.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { execSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { draw } from "../lib/draw";
@@ -120,5 +122,28 @@ describe.skipIf(!local)("RLS: pairs are visible only to the giver", () => {
     expect((await users[0].c.rpc("reveal_group", { p_group: gid })).error).toBeNull(); // no gift date set
     expect((await users[1].c.rpc("group_reveal", { p_group: gid })).data).toHaveLength(4);
     expect((await outsider.rpc("group_reveal", { p_group: gid })).data).toHaveLength(0);
+  });
+
+  it("app secret header unlocks server access; wrong or missing header does not", async () => {
+    const secret = randomBytes(16).toString("hex");
+    const hash = createHash("sha256").update(secret).digest("hex");
+    execSync(`docker exec supabase_db_santa-secret psql -U postgres -c "insert into private.app_secret values ('${hash}') on conflict do nothing"`);
+    const as = (h: string) => createClient(url, anonKey, { auth: { persistSession: false }, global: { headers: { "x-app-secret": h } } });
+    expect((await as(secret).from("assignments").select("*").eq("group_id", gid)).data).toHaveLength(4);
+    expect((await as("wrong").from("assignments").select("*").eq("group_id", gid)).data ?? []).toHaveLength(0);
+    expect((await as("wrong").from("tg_links").insert({ user_id: users[0].id, chat_id: 1 })).error).not.toBeNull();
+    // signed-in users cannot use it even with the header (policies are for anon only)
+    const { data: sess } = await users[1].c.auth.getSession();
+    const u = createClient(url, anonKey, { auth: { persistSession: false }, global: { headers: { "x-app-secret": secret, Authorization: `Bearer ${sess.session!.access_token}` } } });
+    expect((await u.from("assignments").select("*").eq("group_id", gid)).data).toHaveLength(1);
+    execSync(`docker exec supabase_db_santa-secret psql -U postgres -c "delete from private.app_secret where hash = '${hash}'"`);
+  });
+
+  it("delete_me removes only the caller and their data", async () => {
+    const u = await makeUser(7);
+    expect((await createClient(url, anonKey).rpc("delete_me")).error).not.toBeNull(); // anon cannot
+    expect((await u.c.rpc("delete_me")).error).toBeNull();
+    expect((await admin.from("profiles").select("id").eq("id", u.id)).data).toHaveLength(0);
+    expect((await admin.from("profiles").select("id").eq("id", users[0].id)).data).toHaveLength(1);
   });
 });

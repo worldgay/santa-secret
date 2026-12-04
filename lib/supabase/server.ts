@@ -24,10 +24,15 @@ export async function createClient() {
   );
 }
 
-/** Service-role client. Server only; bypasses RLS — always check rights first. */
+/**
+ * Privileged server client: service_role key if set, otherwise anon key + APP_SECRET
+ * header (rights granted in migration app_secret). Server only — always check rights first.
+ */
 export function createAdminClient() {
-  return createAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return createAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, key ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: key ? {} : { "x-app-secret": process.env.APP_SECRET ?? "" } },
   });
 }
 
