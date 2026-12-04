@@ -4,6 +4,7 @@
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
 create table private.app_secret (hash text primary key);
+alter table private.app_secret enable row level security; -- no policies: read only via is_service()
 
 create function public.is_service() returns boolean
 language sql stable security definer set search_path = '' as $$
