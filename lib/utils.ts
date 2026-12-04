@@ -12,4 +12,8 @@ export function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+/** Same-site path only (blocks //host and /\host open redirects). */
+export const safeNext = (n?: unknown) =>
+  typeof n === "string" && /^\/(?![/\\])/.test(n) ? n : "/groups";
+
 export const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";

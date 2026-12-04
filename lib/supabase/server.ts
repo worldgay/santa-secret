@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient as createAdmin } from "@supabase/supabase-js";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
@@ -40,6 +40,6 @@ export function createAdminClient() {
 export const requireUser = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
-  if (!data.user) redirect("/login");
+  if (!data.user) redirect(`/login?next=${encodeURIComponent((await headers()).get("x-path") ?? "/groups")}`);
   return { supabase, user: data.user };
 });

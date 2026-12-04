@@ -9,7 +9,7 @@ import { fetchPreview, type LinkPreview } from "@/lib/link-preview";
 import { runDraw } from "@/lib/run-draw";
 import { createAdminClient, createClient, requireUser } from "@/lib/supabase/server";
 import { notify } from "@/lib/telegram";
-import { esc, siteUrl } from "@/lib/utils";
+import { esc, safeNext, siteUrl } from "@/lib/utils";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
 
@@ -48,7 +48,6 @@ export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
   redirect(safeNext(str(fd, "next")));
 }
 
-const safeNext = (n: string) => (n.startsWith("/") && !n.startsWith("//") ? n : "/groups");
 
 export async function signOut() {
   const supabase = await createClient();

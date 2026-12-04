@@ -2,13 +2,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getT } from "@/lib/i18n-server";
 import { createClient } from "@/lib/supabase/server";
+import { safeNext } from "@/lib/utils";
 import { AuthForm } from "./auth-form";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { mode, next } = await searchParams;
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
-  const nextPath = typeof next === "string" ? next : "/groups";
+  const nextPath = safeNext(next);
   if (data.user) redirect(nextPath);
   const register = mode === "register";
   const tt = await getT();
