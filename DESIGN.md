@@ -49,4 +49,4 @@ always next to a text label or with an `sr-only` label. No emoji in UI chrome (T
 
 - Button press: `scale-[0.97]` on `:active` (`components/ui/button.tsx`).
 - Snowfall (`.snow`): slow ambient layer from the winter concept, stops under `prefers-reduced-motion`.
-- Reveal cards flip in one by one on the reveal page only; disabled under reduced motion.
+- Reveal page is a story sequence (intro, one pair per slide, outro list): giver enters from above, receiver from below, 420 ms, slides alternate wax/ribbon colour; reduced motion uses a 200 ms fade. Tap right/left or arrow keys; no auto-advance.

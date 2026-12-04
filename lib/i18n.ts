@@ -231,7 +231,8 @@ const ru = {
     chatDesc: "Санта знает, кто вы. Вы — нет. Подскажите размер или любимый цвет.",
   },
 
-  reveal: { title: "Кто кому дарил", thanks: "Спасибо всем Сантам! С Новым годом!", gives: "дарит" },
+  reveal: { title: "Кто кому дарил", thanks: "Спасибо всем Сантам! С Новым годом!", gives: "дарит",
+    pairs: (n: number) => `Пар: ${n}`, tapHint: "Нажмите справа, чтобы открыть первую пару", prev: "Назад", next: "Дальше", again: "Смотреть снова" },
 
   chat: { empty: "Сообщений пока нет. Напишите первым!", placeholder: "Сообщение…", send: "Отправить" },
 
@@ -474,7 +475,8 @@ const en: Dict = {
     chatDesc: "Santa knows who you are. You don't. Share your size or favourite colour.",
   },
 
-  reveal: { title: "Who gave to whom", thanks: "Thanks to all the Santas! Happy New Year!", gives: "gives to" },
+  reveal: { title: "Who gave to whom", thanks: "Thanks to all the Santas! Happy New Year!", gives: "gives to",
+    pairs: (n) => `Pairs: ${n}`, tapHint: "Tap on the right to open the first pair", prev: "Back", next: "Next", again: "Watch again" },
 
   chat: { empty: "No messages yet. Say hi first!", placeholder: "Message…", send: "Send" },
 
@@ -715,7 +717,8 @@ const kk: Dict = {
     chatDesc: "Аяз сіздің кім екеніңізді біледі, сіз оны білмейсіз. Өлшеміңізді немесе сүйікті түсіңізді айтыңыз.",
   },
 
-  reveal: { title: "Кім кімге сыйлады", thanks: "Барлық Аяздарға рахмет! Жаңа жылыңыз құтты болсын!", gives: "сыйлайды" },
+  reveal: { title: "Кім кімге сыйлады", thanks: "Барлық Аяздарға рахмет! Жаңа жылыңыз құтты болсын!", gives: "сыйлайды",
+    pairs: (n) => `Жұптар: ${n}`, tapHint: "Бірінші жұпты ашу үшін оң жағын басыңыз", prev: "Артқа", next: "Әрі қарай", again: "Қайта көру" },
 
   chat: { empty: "Әзірге хабарлама жоқ. Бірінші болып жазыңыз!", placeholder: "Хабарлама…", send: "Жіберу" },
 

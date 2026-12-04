@@ -101,15 +101,17 @@
   .snow { animation: none; }
 }
 
-/* Reveal: cards flip in one by one. */
-.reveal-card {
-  opacity: 0;
-  animation: reveal 0.7s cubic-bezier(0.2, 0.8, 0.2, 1.2) forwards;
+/* Reveal stories: giver drops in from above, receiver rises from below, like a tag turned over. */
+.story-in, .story-from-top, .story-from-bottom {
+  animation: story-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.02) both;
 }
-@keyframes reveal {
-  from { opacity: 0; transform: perspective(600px) rotateX(-80deg) scale(0.9); }
+.story-from-top { --story-y: -16px; }
+.story-from-bottom { --story-y: 16px; }
+@keyframes story-in {
+  from { opacity: 0; transform: translateY(var(--story-y, 6px)) scale(0.97); }
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .reveal-card { animation: none; opacity: 1; }
+  .story-in, .story-from-top, .story-from-bottom { animation: story-fade 200ms ease-out both; }
+  @keyframes story-fade { from { opacity: 0; } to { opacity: 1; } }
 }
