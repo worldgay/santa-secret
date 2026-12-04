@@ -15,18 +15,22 @@ export function ProfileForm({ name, avatarUrl, email }: { name: string; avatarUr
     <form action={action} className="space-y-4">
       <div className="flex items-center gap-4">
         <Avatar name={name} url={preview ?? avatarUrl} size={72} />
-        <div className="space-y-1.5">
-          <Label htmlFor="avatar">Аватар</Label>
-          <Input
-            id="avatar"
-            name="avatar"
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              setPreview(f ? URL.createObjectURL(f) : null);
-            }}
-          />
+        <div className="space-y-1">
+          <label htmlFor="avatar" className="inline-flex h-9 cursor-pointer items-center rounded-lg bg-secondary px-3 text-sm font-semibold text-secondary-foreground focus-within:ring-3 focus-within:ring-ring/50">
+            📷 {preview ? "Выбрать другое фото" : "Загрузить фото"}
+            <input
+              id="avatar"
+              name="avatar"
+              type="file"
+              className="sr-only"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                setPreview(f ? URL.createObjectURL(f) : null);
+              }}
+            />
+          </label>
+          <p className="text-xs text-muted-foreground">PNG, JPG, WEBP или GIF до 2 МБ</p>
         </div>
       </div>
       <div className="space-y-1.5">

@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🎅 Тайный Санта — SantaSecret
 
-## Getting Started
+Веб-приложение для анонимного новогоднего обмена подарками в группе: от создания группы до вручения подарка — без бумажек, путаницы и раскрытой анонимности.
 
-First, run the development server:
+**Демо:** _ссылка появится после деплоя_
+
+## Команда
+
+- **Askar Nurdaulet**
+- **Adil Bakhytbek**
+
+## Что умеет
+
+| Функция | Как сделано |
+| --- | --- |
+| Регистрация и вход | Email + пароль (Supabase Auth, пароли хешируются на стороне Auth). Профиль: имя и аватар (Supabase Storage). |
+| Группы | Название, бюджет, дата жеребьёвки и вручения. Приглашение по ссылке `/join/<код>` или по коду. Один пользователь — в любом числе групп. |
+| Вишлист | Позиции с названием, комментарием и ссылкой + поле «что не дарить». Видит только владелец и его Санта (после жеребьёвки). |
+| Жеребьёвка | На сервере, не на клиенте. Каждый дарит ровно одному и получает ровно от одного, никто не дарит себе. Исключения «пара/семья не дарят друг другу». Если жеребьёвка невозможна — понятное сообщение, с кем возникла проблема. Автоматически в дату жеребьёвки (cron + при открытии группы). |
+| Анонимность | Пара видна только дарителю — ни организатору, ни через API. |
+| Анонимный чат | Даритель ↔ получатель. Получатель видит собеседника как «Тайный Санта». |
+| Статусы | «Подарок куплен» (даритель) и «подарок получен» (получатель). Организатор и группа видят только общие цифры. |
+| Уведомления | Telegram-бот: жеребьёвка прошла, новое сообщение, скоро день вручения. |
+| Удаление аккаунта | В профиле, удаляет все данные пользователя. Собираем минимум: email, имя, аватар (необязательно). |
+
+## Стек
+
+Next.js (App Router, TypeScript) · Tailwind CSS · shadcn/ui · Supabase (Postgres, Auth, Storage) · Vercel (хостинг + Cron) · Vitest · Telegram Bot API.
+
+## Безопасность
+
+- **RLS на каждой таблице.** Таблица `assignments` (пары) читается только по правилу `giver_id = auth.uid()`. Политики для организатора нет — даже он видит только свою пару.
+- Записывать пары может только серверная жеребьёвка с service-role ключом; у клиентов нет прав на `insert/update` этой таблицы.
+- Чат получателя отдаётся через `SECURITY DEFINER`-функцию `santa_messages`, которая не возвращает id дарителя.
+- Прогресс группы — функция `group_progress`, которая возвращает только счётчики.
+- Права на изменение колонок ограничены `GRANT UPDATE (col, …)`: нельзя, например, «сбросить» жеребьёвку или сменить организатора.
+- Ключи только в переменных окружения (`.env.local`, Vercel), в репозитории — `.env.example` без значений.
+
+Проверки лежат в [`tests/rls.test.ts`](tests/rls.test.ts): чужие пары не читаются ни участниками, ни посторонними, ни анонимно; получатель не узнаёт Санту из чата; после жеребьёвки вступить нельзя.
+
+## Алгоритм жеребьёвки
+
+[`lib/draw.ts`](lib/draw.ts) — рандомизированный поиск с возвратом (augmenting paths, алгоритм Куна на перемешанных данных). Всегда находит корректное распределение, если оно существует, и сообщает участника, для которого его нет. Тесты — [`lib/draw.test.ts`](lib/draw.test.ts).
+
+## Локальный запуск
+
+Нужны Node.js 20+ и Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start          # локальные Postgres/Auth/Storage, применяет миграции
+cp .env.example .env.local  # заполнить значениями из `npx supabase status`
+npm run dev                 # http://localhost:3000
+npm test                    # тесты алгоритма + проверки RLS на локальной базе
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Деплой
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Создать проект Supabase, применить `supabase/migrations/*.sql`, в Auth выключить подтверждение email.
+2. Импортировать репозиторий в Vercel, задать переменные из `.env.example`.
+3. Telegram: создать бота у @BotFather, задать `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` и вызвать
+   `https://api.telegram.org/bot<TOKEN>/setWebhook?url=<SITE>/api/telegram&secret_token=<SECRET>`.
+4. Cron (`vercel.json`) раз в сутки запускает автожеребьёвку и напоминания о дне вручения.
