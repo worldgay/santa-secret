@@ -4,31 +4,34 @@ import { Chat } from "@/components/chat";
 import { StatusToggle } from "@/components/status-toggle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getGroup } from "@/lib/group";
+import { getT } from "@/lib/i18n-server";
 
 export default async function SantaPage({ params }: PageProps<"/g/[id]/santa">) {
   const { id } = await params;
   const { supabase } = await getGroup(id);
   const [{ data }, messages] = await Promise.all([supabase.rpc("my_santa", { p_group: id }), loadMessages(id, true)]);
   const me = data?.[0] as { received: boolean } | undefined;
-  if (!me) return <EmptyNote icon="🕊️" text="У вас пока нет Тайного Санты: возможно, он удалил аккаунт." />;
+  const tt = await getT();
+  const t = tt.santa;
+  if (!me) return <EmptyNote icon="🕊️" text={t.none} />;
 
   return (
     <div className="space-y-4">
       <Card className="text-center">
         <CardContent className="space-y-3 py-2">
           <p className="text-6xl" aria-hidden>🎅</p>
-          <p className="text-lg font-extrabold">У вас есть Тайный Санта!</p>
-          <p className="text-sm text-muted-foreground">Кто это — секрет. Получили подарок? Отметьте, чтобы Санта порадовался.</p>
+          <p className="text-lg font-extrabold">{t.have}</p>
+          <p className="text-sm text-muted-foreground">{t.desc}</p>
           <StatusToggle groupId={id} kind="received" value={me.received} />
         </CardContent>
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>💬 Чат с Тайным Сантой</CardTitle>
-          <CardDescription>Санта знает, кто вы. Вы — нет. Подскажите размер или любимый цвет.</CardDescription>
+          <CardTitle>{t.chatTitle}</CardTitle>
+          <CardDescription>{t.chatDesc}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Chat groupId={id} toSanta initial={messages} otherName="Тайный Санта" />
+          <Chat groupId={id} toSanta initial={messages} otherName={tt.appName} />
         </CardContent>
       </Card>
     </div>

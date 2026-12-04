@@ -1,7 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { isLang } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import { fetchPreview, type LinkPreview } from "@/lib/link-preview";
 import { runDraw } from "@/lib/run-draw";
 import { createAdminClient, createClient, requireUser } from "@/lib/supabase/server";
@@ -11,27 +14,37 @@ import { esc, siteUrl } from "@/lib/utils";
 export type FormState = { error?: string; ok?: boolean } | undefined;
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
-const friendly = (msg?: string) =>
-  !msg ? "Что-то пошло не так" : /[а-яё]/i.test(msg) ? msg : msg.includes("check constraint") ? "Проверьте поля формы" : "Что-то пошло не так";
+const friendly = async (msg?: string) => {
+  const t = await getT();
+  if (msg && /[а-яё]/i.test(msg)) return t.db[msg] ?? msg; // messages raised by DB functions
+  return msg?.includes("check constraint") ? t.checkFields : t.genericError;
+};
+
+export async function setLang(fd: FormData) {
+  const lang = fd.get("lang");
+  if (isLang(lang)) (await cookies()).set("lang", lang, { maxAge: 60 * 60 * 24 * 365, path: "/", sameSite: "lax" });
+  revalidatePath("/", "layout");
+}
 
 // ───────── auth ─────────
 export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   const name = str(fd, "name");
   const email = str(fd, "email");
   const password = String(fd.get("password") ?? "");
-  if (!name || name.length > 60) return { error: "Введите имя (до 60 символов)" };
-  if (password.length < 6) return { error: "Пароль — минимум 6 символов" };
+  const t = await getT();
+  if (!name || name.length > 60) return { error: t.auth.nameReq };
+  if (password.length < 6) return { error: t.auth.pwdShort };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name } } });
-  if (error) return { error: error.message.includes("registered") ? "Этот email уже зарегистрирован" : "Не удалось зарегистрироваться: " + error.message };
-  if (!data.session) return { error: "Аккаунт создан, войдите с этим email и паролем" };
+  if (error) return { error: error.message.includes("registered") ? t.auth.emailTaken : t.auth.signUpFailed + error.message };
+  if (!data.session) return { error: t.auth.created };
   redirect(safeNext(str(fd, "next")));
 }
 
 export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email: str(fd, "email"), password: String(fd.get("password") ?? "") });
-  if (error) return { error: "Неверный email или пароль" };
+  if (error) return { error: (await getT()).auth.badCreds };
   redirect(safeNext(str(fd, "next")));
 }
 
@@ -46,18 +59,19 @@ export async function signOut() {
 // ───────── profile ─────────
 export async function updateProfile(_: FormState, fd: FormData): Promise<FormState> {
   const { supabase, user } = await requireUser();
+  const t = await getT();
   const patch: { name: string; avatar_url?: string } = { name: str(fd, "name") };
-  if (!patch.name) return { error: "Имя не может быть пустым" };
+  if (!patch.name) return { error: t.profile.nameEmpty };
   const file = fd.get("avatar");
   if (file instanceof File && file.size > 0) {
-    if (file.size > 2 * 1024 * 1024) return { error: "Аватар — до 2 МБ" };
+    if (file.size > 2 * 1024 * 1024) return { error: t.profile.avatarSize };
     const path = `${user.id}/${Date.now()}`;
     const { error } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type });
-    if (error) return { error: "Не удалось загрузить аватар (PNG, JPG, WEBP, GIF)" };
+    if (error) return { error: t.profile.avatarFailed };
     patch.avatar_url = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
   }
   const { error } = await supabase.from("profiles").update(patch).eq("id", user.id);
-  if (error) return { error: friendly(error.message) };
+  if (error) return { error: await friendly(error.message) };
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -67,7 +81,7 @@ export async function deleteAccount() {
   const { data: files } = await supabase.storage.from("avatars").list(user.id);
   if (files?.length) await supabase.storage.from("avatars").remove(files.map((f) => `${user.id}/${f.name}`));
   const { error } = await supabase.rpc("delete_me"); // cascades all user data
-  if (error) throw new Error("Не удалось удалить аккаунт");
+  if (error) throw new Error((await getT()).profile.deleteFailed);
   // local scope: just clear cookies, the user no longer exists on the auth server
   await supabase.auth.signOut({ scope: "local" });
   redirect("/?deleted=1");
@@ -83,7 +97,7 @@ export async function createGroup(_: FormState, fd: FormData): Promise<FormState
     p_draw_date: str(fd, "draw_date") || null,
     p_gift_date: str(fd, "gift_date") || null,
   });
-  if (error) return { error: friendly(error.message) };
+  if (error) return { error: await friendly(error.message) };
   redirect(`/g/${data}`);
 }
 
@@ -92,13 +106,13 @@ export async function updateGroup(groupId: string, _: FormState, fd: FormData): 
   const budget = str(fd, "budget");
   const draw = str(fd, "draw_date") || null;
   const gift = str(fd, "gift_date") || null;
-  if (draw && gift && gift < draw) return { error: "Дата вручения раньше даты жеребьёвки" };
+  if (draw && gift && gift < draw) return { error: (await getT()).err.giftBeforeDraw };
   const { data, error } = await supabase
     .from("groups")
     .update({ name: str(fd, "name"), budget: budget ? Number(budget) : null, draw_date: draw, gift_date: gift })
     .eq("id", groupId)
     .select("id");
-  if (error || !data?.length) return { error: friendly(error?.message) };
+  if (error || !data?.length) return { error: await friendly(error?.message) };
   revalidatePath(`/g/${groupId}`);
   return { ok: true };
 }
@@ -107,14 +121,14 @@ export async function joinGroup(_: FormState, fd: FormData): Promise<FormState> 
   const { supabase } = await requireUser();
   const code = str(fd, "code").replace(/.*\/join\//, "");
   const { data, error } = await supabase.rpc("join_group", { p_code: code });
-  if (error) return { error: friendly(error.message) };
+  if (error) return { error: await friendly(error.message) };
   redirect(`/g/${data}`);
 }
 
 export async function removeMember(groupId: string, userId: string) {
   const { supabase, user } = await requireUser();
   const { data } = await supabase.from("members").delete().eq("group_id", groupId).eq("user_id", userId).select("user_id");
-  if (!data?.length) return { error: "Нельзя удалить участника (жеребьёвка уже прошла?)" };
+  if (!data?.length) return { error: (await getT()).err.cantRemove };
   if (userId === user.id) redirect("/groups");
   revalidatePath(`/g/${groupId}`);
   return {};
@@ -128,10 +142,11 @@ export async function deleteGroup(groupId: string) {
 
 export async function addExclusion(groupId: string, _: FormState, fd: FormData): Promise<FormState> {
   const { supabase } = await requireUser();
+  const t = await getT();
   const [a, b] = [str(fd, "a"), str(fd, "b")].sort();
-  if (!a || !b || a === b) return { error: "Выберите двух разных участников" };
+  if (!a || !b || a === b) return { error: t.err.pickTwo };
   const { error } = await supabase.from("exclusions").insert({ group_id: groupId, a, b });
-  if (error) return { error: error.code === "23505" ? "Такое исключение уже есть" : "Не удалось добавить исключение" };
+  if (error) return { error: error.code === "23505" ? t.err.exclExists : t.err.exclFailed };
   revalidatePath(`/g/${groupId}`);
   return { ok: true };
 }
@@ -145,8 +160,9 @@ export async function removeExclusion(groupId: string, a: string, b: string) {
 export async function startDraw(groupId: string): Promise<{ error?: string }> {
   const { supabase, user } = await requireUser();
   const { data: g } = await supabase.from("groups").select("owner_id").eq("id", groupId).single();
-  if (g?.owner_id !== user.id) return { error: "Жеребьёвку запускает только организатор" };
-  const res = await runDraw(groupId);
+  const t = await getT();
+  if (g?.owner_id !== user.id) return { error: t.err.onlyOwnerDraw };
+  const res = await runDraw(groupId, t);
   revalidatePath(`/g/${groupId}`);
   return res;
 }
@@ -154,7 +170,7 @@ export async function startDraw(groupId: string): Promise<{ error?: string }> {
 export async function revealGroup(groupId: string): Promise<{ error?: string }> {
   const { supabase } = await requireUser();
   const { error } = await supabase.rpc("reveal_group", { p_group: groupId });
-  if (error) return { error: friendly(error.message) };
+  if (error) return { error: await friendly(error.message) };
   revalidatePath(`/g/${groupId}`, "layout");
   redirect(`/g/${groupId}/reveal`);
 }
@@ -162,8 +178,9 @@ export async function revealGroup(groupId: string): Promise<{ error?: string }> 
 // ───────── wishlist ─────────
 export async function addWish(groupId: string, _: FormState, fd: FormData): Promise<FormState> {
   const { supabase, user } = await requireUser();
+  const t = await getT();
   const url = str(fd, "url");
-  if (url && !/^https?:\/\//i.test(url)) return { error: "Ссылка должна начинаться с http:// или https://" };
+  if (url && !/^https?:\/\//i.test(url)) return { error: t.err.urlScheme };
   const { error } = await supabase.from("wishlist_items").insert({
     group_id: groupId,
     user_id: user.id,
@@ -173,7 +190,7 @@ export async function addWish(groupId: string, _: FormState, fd: FormData): Prom
     image_url: url && str(fd, "image_url").startsWith("https://") ? str(fd, "image_url") : null,
     price: url ? str(fd, "price").slice(0, 40) || null : null,
   });
-  if (error) return { error: str(fd, "title") ? friendly(error.message) : "Введите название" };
+  if (error) return { error: str(fd, "title") ? await friendly(error.message) : t.err.titleReq };
   revalidatePath(`/g/${groupId}/wishlist`);
   return { ok: true };
 }
@@ -192,7 +209,7 @@ export async function deleteWish(groupId: string, id: string) {
 export async function saveDontGift(groupId: string, _: FormState, fd: FormData): Promise<FormState> {
   const { supabase, user } = await requireUser();
   const { error } = await supabase.from("members").update({ dont_gift: str(fd, "dont_gift") }).match({ group_id: groupId, user_id: user.id });
-  if (error) return { error: friendly(error.message) };
+  if (error) return { error: await friendly(error.message) };
   revalidatePath(`/g/${groupId}/wishlist`);
   return { ok: true };
 }
@@ -231,9 +248,9 @@ export async function loadMessages(groupId: string, toSanta: boolean): Promise<C
 export async function sendMessage(groupId: string, toSanta: boolean, body: string): Promise<{ error?: string }> {
   const { supabase, user } = await requireUser();
   const text = body.trim();
-  if (!text || text.length > 2000) return { error: "Сообщение пустое или слишком длинное" };
+  if (!text || text.length > 2000) return { error: (await getT()).err.msgLen };
   const { error } = await supabase.rpc("send_message", { p_group: groupId, p_to_santa: toSanta, p_body: text });
-  if (error) return { error: friendly(error.message) };
+  if (error) return { error: await friendly(error.message) };
 
   // notify the other side without revealing who wrote
   const admin = createAdminClient();

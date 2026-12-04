@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { loadMessages, sendMessage, type ChatMessage } from "@/app/actions";
+import { useLang } from "@/components/i18n";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { dict, fmtTime } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 // ponytail: polls every 4 s; switch to Realtime broadcast if chats get busy
@@ -13,6 +15,8 @@ export function Chat({ groupId, toSanta, initial, otherName }: { groupId: string
   const [text, setText] = useState("");
   const [pending, start] = useTransition();
   const bottom = useRef<HTMLDivElement>(null);
+  const lang = useLang();
+  const t = dict(lang).chat;
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -36,14 +40,14 @@ export function Chat({ groupId, toSanta, initial, otherName }: { groupId: string
   return (
     <div className="space-y-3">
       <div className="max-h-[55vh] min-h-32 space-y-2 overflow-y-auto rounded-xl bg-muted/60 p-3" aria-live="polite">
-        {messages.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">Сообщений пока нет. Напишите первым!</p>}
+        {messages.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{t.empty}</p>}
         {messages.map((m) => (
           <div key={m.id} className={cn("flex", m.mine ? "justify-end" : "justify-start")}>
             <div className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm shadow-sm", m.mine ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm bg-card")}>
               {!m.mine && <p className="text-xs font-bold opacity-70">{otherName}</p>}
               <p className="whitespace-pre-wrap break-words">{m.body}</p>
               <p className="mt-0.5 text-right text-[10px] opacity-60">
-                {new Date(m.created_at).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                {fmtTime(m.created_at, lang)}
               </p>
             </div>
           </div>
@@ -68,12 +72,12 @@ export function Chat({ groupId, toSanta, initial, otherName }: { groupId: string
           }}
           rows={1}
           maxLength={2000}
-          placeholder="Сообщение…"
-          aria-label="Сообщение"
+          placeholder={t.placeholder}
+          aria-label={t.placeholder}
           className="min-h-10 resize-none"
         />
         <Button type="submit" size="lg" className="h-10" disabled={pending || !text.trim()}>
-          {pending ? "…" : "Отправить"}
+          {pending ? "…" : t.send}
         </Button>
       </form>
     </div>

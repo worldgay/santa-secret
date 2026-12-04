@@ -3,18 +3,14 @@
 import { useOptimistic, useTransition } from "react";
 import { toast } from "sonner";
 import { setBought, setReceived } from "@/app/actions";
+import { useT } from "@/components/i18n";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-const TEXT = {
-  bought: { off: "🛍️ Отметить «подарок куплен»", on: "✅ Подарок куплен", toast: "Отлично! Организатор увидит прогресс" },
-  received: { off: "🎁 Отметить «подарок получен»", on: "✅ Подарок получен", toast: "Ура! Санта будет рад 🎉" },
-};
 
 export function StatusToggle({ groupId, kind, value }: { groupId: string; kind: "bought" | "received"; value: boolean }) {
   const [optimistic, setOptimistic] = useOptimistic(value);
   const [pending, start] = useTransition();
-  const t = TEXT[kind];
+  const t = useT().status[kind];
   return (
     <Button
       size="lg"

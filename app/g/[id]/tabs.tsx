@@ -2,22 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useT } from "@/components/i18n";
 import { cn } from "@/lib/utils";
 
 export function GroupTabs({ id, drawn }: { id: string; drawn: boolean }) {
   const path = usePathname();
+  const t = useT().tabs;
   const tabs = [
-    { href: `/g/${id}`, label: "Группа", icon: "🎄" },
-    { href: `/g/${id}/wishlist`, label: "Вишлист", icon: "📝" },
+    { href: `/g/${id}`, label: t.group, icon: "🎄" },
+    { href: `/g/${id}/wishlist`, label: t.wishlist, icon: "📝" },
     ...(drawn
       ? [
-          { href: `/g/${id}/recipient`, label: "Я дарю", icon: "🎁" },
-          { href: `/g/${id}/santa`, label: "Мой Санта", icon: "🎅" },
+          { href: `/g/${id}/recipient`, label: t.iGive, icon: "🎁" },
+          { href: `/g/${id}/santa`, label: t.mySanta, icon: "🎅" },
         ]
       : []),
   ];
   return (
-    <nav className="sticky top-[62px] z-10 -mx-4 bg-background/90 px-4 py-2 backdrop-blur" aria-label="Разделы группы">
+    <nav className="sticky top-[62px] z-10 -mx-4 bg-background/90 px-4 py-2 backdrop-blur" aria-label={t.aria}>
       <ul className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
         {tabs.map((t) => {
           const active = path === t.href;

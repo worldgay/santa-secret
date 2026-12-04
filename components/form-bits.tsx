@@ -3,14 +3,16 @@
 import { useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
+import { useT } from "@/components/i18n";
 import { Button } from "@/components/ui/button";
 import type { FormState } from "@/app/actions";
 
 export function Submit({ children, className, variant }: { children: React.ReactNode; className?: string; variant?: "default" | "secondary" | "outline" | "destructive" }) {
   const { pending } = useFormStatus();
+  const t = useT();
   return (
     <Button type="submit" size="lg" disabled={pending} className={className} variant={variant}>
-      {pending ? "Минутку…" : children}
+      {pending ? t.wait : children}
     </Button>
   );
 }

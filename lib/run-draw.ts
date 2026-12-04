@@ -1,5 +1,6 @@
 import "server-only";
 import { draw } from "@/lib/draw";
+import { dict, type Dict } from "@/lib/i18n";
 import { createAdminClient } from "@/lib/supabase/server";
 import { notify } from "@/lib/telegram";
 import { esc, siteUrl, today } from "@/lib/utils";
@@ -9,10 +10,10 @@ import { esc, siteUrl, today } from "@/lib/utils";
  * (organizer, or draw date reached) before calling. Idempotent: a drawn group
  * is left untouched.
  */
-export async function runDraw(groupId: string): Promise<{ error?: string }> {
+export async function runDraw(groupId: string, t: Dict = dict("ru")): Promise<{ error?: string }> {
   const admin = createAdminClient();
   const { data: g } = await admin.from("groups").select("id, name, drawn_at").eq("id", groupId).single();
-  if (!g) return { error: "Группа не найдена" };
+  if (!g) return { error: t.draw.notFound };
   if (g.drawn_at) return {};
 
   const [{ data: members }, { data: ex }] = await Promise.all([
@@ -20,14 +21,12 @@ export async function runDraw(groupId: string): Promise<{ error?: string }> {
     admin.from("exclusions").select("a, b").eq("group_id", groupId),
   ]);
   const ids = (members ?? []).map((m) => m.user_id as string);
-  if (ids.length < 3) return { error: "Для жеребьёвки нужно минимум 3 участника" };
+  if (ids.length < 3) return { error: t.draw.needThree };
 
   const res = draw(ids, (ex ?? []).map((e) => [e.a, e.b] as const));
   if (!res.ok) {
     const who = members!.find((m) => m.user_id === res.stuck)?.profiles as { name?: string } | null;
-    return {
-      error: `Жеребьёвка невозможна: с такими исключениями для «${who?.name ?? "участника"}» не остаётся получателя. Уберите часть исключений.`,
-    };
+    return { error: t.draw.impossible(who?.name ?? t.draw.member) };
   }
 
   // claim the group first so two concurrent draws cannot both write
@@ -43,7 +42,7 @@ export async function runDraw(groupId: string): Promise<{ error?: string }> {
   const { error } = await admin.from("assignments").insert(rows);
   if (error) {
     await admin.from("groups").update({ drawn_at: null }).eq("id", groupId);
-    return { error: "Не удалось сохранить жеребьёвку, попробуйте ещё раз" };
+    return { error: t.draw.saveFailed };
   }
 
   await notify(

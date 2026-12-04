@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { addWish, previewLink, saveDontGift } from "@/app/actions";
 import { FormResult, Submit } from "@/components/form-bits";
+import { useT } from "@/components/i18n";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,6 +16,7 @@ export function WishForm({ groupId }: { groupId: string }) {
   const [preview, setPreview] = useState<LinkPreview>({});
   const [loading, start] = useTransition();
   const autoTitle = useRef("");
+  const t = useT().wish;
   useEffect(() => {
     if (!state?.ok) return;
     ref.current?.reset();
@@ -35,9 +37,9 @@ export function WishForm({ groupId }: { groupId: string }) {
   return (
     <form ref={ref} action={action} className="space-y-3 rounded-xl border border-dashed p-3">
       <div className="space-y-1.5">
-        <Label htmlFor="url">Ссылка на товар</Label>
-        <Input id="url" name="url" type="url" maxLength={1000} placeholder="https://… — название и фото подтянутся сами" onBlur={(e) => pull(e.target.value)} />
-        {loading && <p className="text-xs text-muted-foreground">Смотрим, что по ссылке…</p>}
+        <Label htmlFor="url">{t.url}</Label>
+        <Input id="url" name="url" type="url" maxLength={1000} placeholder={t.urlPh} onBlur={(e) => pull(e.target.value)} />
+        {loading && <p className="text-xs text-muted-foreground">{t.loading}</p>}
         {(preview.image || preview.price) && (
           <div className="flex items-center gap-3 rounded-lg bg-muted p-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -49,26 +51,27 @@ export function WishForm({ groupId }: { groupId: string }) {
         <input type="hidden" name="price" value={preview.price ?? ""} />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="title">Что хочу</Label>
-        <Input id="title" name="title" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Тёплые носки с оленями" />
+        <Label htmlFor="title">{t.what}</Label>
+        <Input id="title" name="title" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t.whatPh} />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="comment">Комментарий</Label>
-        <Input id="comment" name="comment" maxLength={1000} placeholder="Размер 39, лучше красные" />
+        <Label htmlFor="comment">{t.comment}</Label>
+        <Input id="comment" name="comment" maxLength={1000} placeholder={t.commentPh} />
       </div>
-      <FormResult state={state} success="Добавлено в вишлист" />
-      <Submit className="w-full">+ Добавить</Submit>
+      <FormResult state={state} success={t.added} />
+      <Submit className="w-full">{t.add}</Submit>
     </form>
   );
 }
 
 export function DontGiftForm({ groupId, value }: { groupId: string; value: string }) {
   const [state, action] = useActionState(saveDontGift.bind(null, groupId), undefined);
+  const tt = useT();
   return (
     <form action={action} className="space-y-3">
-      <Textarea name="dont_gift" defaultValue={value} maxLength={500} rows={3} aria-label="Что не дарить" placeholder="Не дарите сладкое и свечи 🙏" />
-      <FormResult state={state} success="Сохранено" />
-      <Submit variant="secondary">Сохранить</Submit>
+      <Textarea name="dont_gift" defaultValue={value} maxLength={500} rows={3} aria-label={tt.wish.dontAria} placeholder={tt.wish.dontPh} />
+      <FormResult state={state} success={tt.saved} />
+      <Submit variant="secondary">{tt.save}</Submit>
     </form>
   );
 }

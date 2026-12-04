@@ -6,14 +6,17 @@ import { StatusToggle } from "@/components/status-toggle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { WishItem } from "@/components/wish-item";
 import { getGroup } from "@/lib/group";
-import { fmtMoney } from "@/lib/utils";
+import { fmtMoney } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n-server";
 
 export default async function RecipientPage({ params }: PageProps<"/g/[id]/recipient">) {
   const { id } = await params;
   const { supabase, user, group } = await getGroup(id);
+  const lang = await getLang();
+  const t = (await getT()).recipient;
   // RLS: only the row where I am the giver is visible
   const { data: a } = await supabase.from("assignments").select("receiver_id, bought, received").match({ group_id: id, giver_id: user.id }).maybeSingle();
-  if (!a) return <EmptyNote icon="🕊️" text="Пары для вас нет: ваш получатель удалил аккаунт или вы присоединились после жеребьёвки." />;
+  if (!a) return <EmptyNote icon="🕊️" text={t.none} />;
 
   const [{ data: profile }, { data: items }, { data: member }, messages] = await Promise.all([
     supabase.from("profiles").select("name, avatar_url").eq("id", a.receiver_id).single(),
@@ -21,29 +24,29 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
     supabase.from("members").select("dont_gift").match({ group_id: id, user_id: a.receiver_id }).single(),
     loadMessages(id, false),
   ]);
-  const name = profile?.name ?? "Получатель";
+  const name = profile?.name ?? t.fallbackName;
 
   return (
     <div className="space-y-4">
       <Card className="overflow-hidden">
         <div className="bg-gradient-to-br from-primary to-[oklch(0.42_0.17_22)] px-5 py-6 text-center text-primary-foreground">
-          <p className="text-sm opacity-90">Вы — Тайный Санта для</p>
+          <p className="text-sm opacity-90">{t.youAreSanta}</p>
           <div className="mt-3 flex justify-center">
             <Avatar name={name} url={profile?.avatar_url} size={88} />
           </div>
           <p className="mt-2 text-2xl font-extrabold">{name}</p>
-          <p className="text-sm opacity-90">Бюджет: {fmtMoney(group.budget)}</p>
+          <p className="text-sm opacity-90">{t.budget(fmtMoney(group.budget, lang))}</p>
         </div>
         <CardContent className="space-y-2 pt-4">
           <StatusToggle groupId={id} kind="bought" value={a.bought} />
-          {a.received && <p className="text-center text-sm font-semibold text-pine">🎉 {name} отметил(а), что подарок получен!</p>}
-          <p className="text-center text-xs text-muted-foreground">Никому не говорите — это видите только вы 🤫</p>
+          {a.received && <p className="text-center text-sm font-semibold text-pine">{t.receivedNote(name)}</p>}
+          <p className="text-center text-xs text-muted-foreground">{t.secret}</p>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>📝 Вишлист</CardTitle>
+          <CardTitle>{t.wishlist}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {items?.length ? (
@@ -53,11 +56,11 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground">Вишлист пока пуст — спросите в чате, что хочется.</p>
+            <p className="text-sm text-muted-foreground">{t.wishEmpty}</p>
           )}
           {member?.dont_gift && (
             <div className="rounded-xl bg-destructive/10 p-3 text-sm">
-              <p className="font-bold text-destructive">🙅 Не дарить</p>
+              <p className="font-bold text-destructive">{t.dontGift}</p>
               <p className="whitespace-pre-wrap">{member.dont_gift}</p>
             </div>
           )}
@@ -66,8 +69,8 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
 
       <Card>
         <CardHeader>
-          <CardTitle>💬 Анонимный чат с {name}</CardTitle>
-          <CardDescription>{name} видит вас как «Тайный Санта».</CardDescription>
+          <CardTitle>{t.chatWith(name)}</CardTitle>
+          <CardDescription>{t.chatDesc(name)}</CardDescription>
         </CardHeader>
         <CardContent>
           <Chat groupId={id} toSanta={false} initial={messages} otherName={name} />

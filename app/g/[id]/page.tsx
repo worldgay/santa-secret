@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getGroup } from "@/lib/group";
+import { getT } from "@/lib/i18n-server";
 import { cn, siteUrl, today } from "@/lib/utils";
 import { ActionButton, CopyInvite, DrawButton, ExclusionForm, RevealButton } from "./client";
 
@@ -15,6 +16,8 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
   const { id } = await params;
   const { supabase, user, group, isOwner } = await getGroup(id);
   const drawn = !!group.drawn_at;
+  const tt = await getT();
+  const t = tt.group;
 
   const [{ data: membersRaw }, { data: progress }, { data: exclusions }] = await Promise.all([
     supabase.from("members").select("user_id, profiles(name, avatar_url)").eq("group_id", id).order("joined_at"),
@@ -30,13 +33,13 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
       {drawn ? (
         <Card className="bg-gradient-to-br from-pine to-[oklch(0.35_0.08_160)] text-white ring-0">
           <CardContent className="space-y-3">
-            <p className="text-lg font-extrabold">🎉 Жеребьёвка прошла!</p>
+            <p className="text-lg font-extrabold">{t.drawnTitle}</p>
             <Link href={`/g/${id}/recipient`} className={cn(buttonVariants({ size: "lg" }), "h-11 w-full bg-white text-base text-pine hover:bg-white/90")}>
-              Узнать, кому я дарю 🎁
+              {t.whoIGive}
             </Link>
             {group.revealed_at ? (
               <Link href={`/g/${id}/reveal`} className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-11 w-full border-white/60 bg-transparent text-base text-white hover:bg-white/10 hover:text-white")}>
-                Кто кому дарил ✨
+                {t.whoGaveWhom}
               </Link>
             ) : (
               isOwner &&
@@ -49,8 +52,8 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle>✉️ Пригласите участников</CardTitle>
-            <CardDescription>Отправьте ссылку или код. Вступить можно до жеребьёвки.</CardDescription>
+            <CardTitle>{t.inviteTitle}</CardTitle>
+            <CardDescription>{t.inviteDesc}</CardDescription>
           </CardHeader>
           <CardContent>
             <CopyInvite link={`${siteUrl()}/join/${group.invite_code}`} code={group.invite_code} />
@@ -61,19 +64,19 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
       {p && (
         <Card>
           <CardHeader>
-            <CardTitle>📊 Прогресс группы</CardTitle>
-            <CardDescription>Только общие цифры — кто кому дарит, не видит никто.</CardDescription>
+            <CardTitle>{t.progressTitle}</CardTitle>
+            <CardDescription>{t.progressDesc}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Progress label="Подарки куплены" value={p.bought} total={p.total} color="bg-gold" />
-            <Progress label="Подарки получены" value={p.received} total={p.total} color="bg-pine" />
+            <Progress label={t.bought} value={p.bought} total={p.total} of={t.of(p.bought, p.total)} color="bg-gold" />
+            <Progress label={t.received} value={p.received} total={p.total} of={t.of(p.received, p.total)} color="bg-pine" />
           </CardContent>
         </Card>
       )}
 
       <Card>
         <CardHeader>
-          <CardTitle>👥 Участники · {members.length}</CardTitle>
+          <CardTitle>{t.members} · {members.length}</CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="divide-y">
@@ -82,18 +85,18 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
                 <Avatar name={m.profiles?.name ?? "?"} url={m.profiles?.avatar_url} size={36} />
                 <span className="flex-1 font-semibold">
                   {m.profiles?.name}
-                  {m.user_id === user.id && <span className="font-normal text-muted-foreground"> (вы)</span>}
+                  {m.user_id === user.id && <span className="font-normal text-muted-foreground">{t.you}</span>}
                 </span>
-                {m.user_id === group.owner_id && <Badge variant="secondary">организатор</Badge>}
+                {m.user_id === group.owner_id && <Badge variant="secondary">{t.organizer}</Badge>}
                 {!drawn && isOwner && m.user_id !== user.id && (
-                  <ActionButton action={removeMember.bind(null, id, m.user_id)} confirm={`Удалить ${m.profiles?.name} из группы?`} label="Удалить" />
+                  <ActionButton action={removeMember.bind(null, id, m.user_id)} confirm={t.removeMember(m.profiles?.name ?? "")} label={tt.remove} />
                 )}
               </li>
             ))}
           </ul>
           {!drawn && !isOwner && (
             <div className="mt-3">
-              <ActionButton action={removeMember.bind(null, id, user.id)} confirm="Выйти из группы?" label="Выйти из группы" />
+              <ActionButton action={removeMember.bind(null, id, user.id)} confirm={t.leaveConfirm} label={t.leave} />
             </div>
           )}
         </CardContent>
@@ -103,9 +106,9 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
         <>
           <Card className="ring-2 ring-primary/30">
             <CardHeader>
-              <CardTitle>🎲 Жеребьёвка</CardTitle>
+              <CardTitle>{t.drawTitle}</CardTitle>
               <CardDescription>
-                Каждый дарит ровно одному и получает от одного. Результат увидит только даритель — даже вы не узнаете чужие пары.
+                {t.drawDesc}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -115,8 +118,8 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
 
           <Card>
             <CardHeader>
-              <CardTitle>🚫 Исключения</CardTitle>
-              <CardDescription>Пары, которые не должны дарить друг другу (например, супруги).</CardDescription>
+              <CardTitle>{t.exclTitle}</CardTitle>
+              <CardDescription>{t.exclDesc}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               {exclusions?.length ? (
@@ -124,7 +127,7 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
                   {exclusions.map((e) => (
                     <li key={e.a + e.b} className="flex items-center justify-between gap-2 rounded-xl bg-muted px-3 py-2 text-sm">
                       <span className="font-semibold">{nameOf(e.a)} ⇄ {nameOf(e.b)}</span>
-                      <ActionButton action={removeExclusion.bind(null, id, e.a, e.b)} label="Убрать" />
+                      <ActionButton action={removeExclusion.bind(null, id, e.a, e.b)} label={t.unexclude} />
                     </li>
                   ))}
                 </ul>
@@ -134,10 +137,10 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
           </Card>
 
           <details className="rounded-2xl bg-card p-4 ring-1 ring-border">
-            <summary className="cursor-pointer font-bold">⚙️ Настройки группы</summary>
+            <summary className="cursor-pointer font-bold">{t.settings}</summary>
             <div className="mt-4 space-y-4">
               <GroupForm group={group} />
-              <ActionButton action={deleteGroup.bind(null, id)} confirm="Удалить группу для всех участников?" label="Удалить группу" />
+              <ActionButton action={deleteGroup.bind(null, id)} confirm={t.deleteConfirm} label={t.deleteGroup} />
             </div>
           </details>
         </>
@@ -146,13 +149,13 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
   );
 }
 
-function Progress({ label, value, total, color }: { label: string; value: number; total: number; color: string }) {
+function Progress({ label, value, total, of, color }: { label: string; value: number; total: number; of: string; color: string }) {
   const pct = total ? Math.round((value / total) * 100) : 0;
   return (
     <div>
       <div className="mb-1 flex justify-between text-sm font-semibold">
         <span>{label}</span>
-        <span>{value} из {total}</span>
+        <span>{of}</span>
       </div>
       <div className="h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
         <div className={cn("h-full rounded-full transition-all", color)} style={{ width: `${pct}%` }} />
