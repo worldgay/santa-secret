@@ -40,6 +40,11 @@ only the main action and the key moments, pine green is the ribbon for secondary
 lucide-react only, line icons at text size (`size-4`, empty states `size-6`), stroke 1.75–2,
 always next to a text label or with an `sr-only` label. No emoji in UI chrome (Telegram texts may use them).
 
+## Signature details
+
+- Invite page (`/join/[code]`) is a gift tag: wine-red seal over the top edge, dashed inner border, facts in one divided row.
+- Group page opens with a 3-stage strip (gathering, draw, gift day): done stages filled with a check, current stage ringed.
+
 ## Motion
 
 - Button press: `scale-[0.97]` on `:active` (`components/ui/button.tsx`).

@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { deleteGroup, removeExclusion, removeMember } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
@@ -28,8 +29,12 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
   const nameOf = (uid: string) => members.find((m) => m.user_id === uid)?.profiles?.name ?? "—";
   const p = progress?.[0] as { total: number; bought: number; received: number } | undefined;
 
+  // 0 gathering members, 1 drawn (buying gifts), 2 gift day reached
+  const stage = !drawn ? 0 : group.gift_date && group.gift_date <= today() ? 2 : 1;
+
   return (
     <div className="space-y-4">
+      <Stages labels={[tt.groups.collecting, t.drawTitle, tt.groups.gift]} current={stage} />
       {drawn ? (
         <Card className="bg-gradient-to-br from-pine to-[oklch(0.35_0.08_160)] text-white ring-0">
           <CardContent className="space-y-3">
@@ -161,5 +166,35 @@ function Progress({ label, value, total, of, color }: { label: string; value: nu
         <div className={cn("h-full rounded-full transition-all", color)} style={{ width: `${pct}%` }} />
       </div>
     </div>
+  );
+}
+
+function Stages({ labels, current }: { labels: string[]; current: number }) {
+  return (
+    <ol className="grid grid-cols-3 gap-2">
+      {labels.map((label, i) => {
+        const done = i < current;
+        const now = i === current;
+        return (
+          <li key={label} aria-current={now ? "step" : undefined} className="relative flex flex-col items-center gap-1.5 text-center">
+            {i > 0 && (
+              <span aria-hidden className={cn("absolute right-1/2 top-3.5 h-0.5 w-[calc(100%+0.5rem)]", i <= current ? "bg-primary" : "bg-border")} />
+            )}
+            <span
+              aria-hidden
+              className={cn(
+                "relative grid size-7 place-items-center rounded-full text-xs font-bold",
+                done && "bg-primary text-primary-foreground",
+                now && "bg-card text-primary ring-2 ring-primary",
+                !done && !now && "bg-muted text-muted-foreground",
+              )}
+            >
+              {done ? <Check className="size-4" strokeWidth={2.5} /> : i + 1}
+            </span>
+            <span className={cn("text-xs leading-tight", now ? "font-bold text-foreground" : "text-muted-foreground")}>{label}</span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

@@ -1,3 +1,4 @@
+import { Gift, Users } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { JoinForm } from "@/app/groups/join-form";
@@ -30,21 +31,37 @@ export default async function JoinPage({ params }: PageProps<"/join/[code]">) {
   }
   if (g.already_member) redirect(`/g/${g.id}`);
 
+  const facts = [
+    [tt.groups.budget, fmtMoney(g.budget, lang)],
+    [t.draw, fmtDate(g.draw_date, lang)],
+    [tt.groups.gift, fmtDate(g.gift_date, lang)],
+  ];
+
+  // Invitation as a gift tag: wax seal on top, perforated inner edge, facts in one row.
   return (
-    <Card>
-      <CardContent className="space-y-4 py-2 text-center">
-        <div>
+    <article className="relative mx-auto mt-6 max-w-md rounded-3xl bg-card p-2 shadow-sm ring-1 ring-border">
+      <span aria-hidden className="absolute -top-5 left-1/2 grid size-10 -translate-x-1/2 place-items-center rounded-full bg-primary text-primary-foreground shadow-md ring-4 ring-background">
+        <Gift className="size-5" strokeWidth={2} />
+      </span>
+      <div className="space-y-6 rounded-[1.25rem] border border-dashed border-primary/30 px-5 pb-5 pt-9 text-center">
+        <div className="space-y-1">
           <p className="text-sm text-muted-foreground">{t.invites(g.owner_name)}</p>
-          <h1 className="text-2xl font-extrabold">{g.name}</h1>
+          <h1 className="text-3xl font-bold text-primary">{g.name}</h1>
         </div>
-        <dl className="grid grid-cols-3 gap-2 text-sm">
-          <div className="rounded-xl bg-muted p-2"><dt className="text-muted-foreground">{tt.groups.budget}</dt><dd className="font-bold">{fmtMoney(g.budget, lang)}</dd></div>
-          <div className="rounded-xl bg-muted p-2"><dt className="text-muted-foreground">{t.draw}</dt><dd className="font-bold">{fmtDate(g.draw_date, lang)}</dd></div>
-          <div className="rounded-xl bg-muted p-2"><dt className="text-muted-foreground">{tt.groups.gift}</dt><dd className="font-bold">{fmtDate(g.gift_date, lang)}</dd></div>
+        <dl className="grid grid-cols-3 divide-x divide-border text-sm">
+          {facts.map(([k, v]) => (
+            <div key={k} className="px-1">
+              <dt className="text-muted-foreground">{k}</dt>
+              <dd className="font-bold">{v}</dd>
+            </div>
+          ))}
         </dl>
-        <p className="text-sm text-muted-foreground">{t.members(g.member_count)}</p>
+        <p className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
+          <Users aria-hidden className="size-4" />
+          {t.members(g.member_count)}
+        </p>
         {g.drawn ? <p className="font-semibold text-destructive">{t.closed}</p> : <JoinForm code={code} />}
-      </CardContent>
-    </Card>
+      </div>
+    </article>
   );
 }
