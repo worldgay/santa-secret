@@ -1,0 +1,22 @@
+# local-only files
+CLAUDE.md
+PLAN.md
+.claude/
+.env*
+!.env.example
+docs/shots/
+docs/TZ.pdf
+
+# deps / build
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# misc
+.DS_Store
+*.log
+.vercel
