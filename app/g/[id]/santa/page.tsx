@@ -1,5 +1,4 @@
-import { Hourglass, VenetianMask } from "lucide-react";
-import { IconBadge } from "@/components/icon-badge";
+import { Hourglass } from "lucide-react";
 import { EmptyNote } from "@/components/empty-note";
 import { loadMessages } from "@/app/actions";
 import { Chat } from "@/components/chat";
@@ -21,8 +20,7 @@ export default async function SantaPage({ params }: PageProps<"/g/[id]/santa">) 
     <div className="space-y-4">
       <Card className="text-center">
         <CardContent className="space-y-3 py-2">
-          <IconBadge icon={VenetianMask} size="lg" />
-          <p className="text-lg font-extrabold">{t.have}</p>
+          <h2 className="text-xl font-bold">{t.have}</h2>
           <p className="text-sm text-muted-foreground">{t.desc}</p>
           <StatusToggle groupId={id} kind="received" value={me.received} />
         </CardContent>

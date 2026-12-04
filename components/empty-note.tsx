@@ -1,11 +1,10 @@
 import type { LucideIcon } from "lucide-react";
-import { IconBadge } from "@/components/icon-badge";
 
-export function EmptyNote({ icon, text }: { icon: LucideIcon; text: string }) {
+export function EmptyNote({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
   return (
     <div className="rounded-2xl bg-card p-6 text-center ring-1 ring-border">
-      <IconBadge icon={icon} size="lg" />
-      <p className="mt-3 text-sm text-muted-foreground">{text}</p>
+      <Icon aria-hidden className="mx-auto size-6 text-muted-foreground" strokeWidth={1.75} />
+      <p className="mt-2 text-sm text-muted-foreground">{text}</p>
     </div>
   );
 }
