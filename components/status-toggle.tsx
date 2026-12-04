@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleCheck, CircleDashed } from "lucide-react";
 import { useOptimistic, useTransition } from "react";
 import { toast } from "sonner";
 import { setBought, setReceived } from "@/app/actions";
@@ -17,7 +18,7 @@ export function StatusToggle({ groupId, kind, value }: { groupId: string; kind: 
       variant={optimistic ? "secondary" : "default"}
       aria-pressed={optimistic}
       disabled={pending}
-      className={cn("h-11 w-full text-base", optimistic && "text-pine")}
+      className={cn("h-11 w-full gap-2 text-base", optimistic && "text-pine")}
       onClick={() =>
         start(async () => {
           setOptimistic(!optimistic);
@@ -26,6 +27,7 @@ export function StatusToggle({ groupId, kind, value }: { groupId: string; kind: 
         })
       }
     >
+      {optimistic ? <CircleCheck aria-hidden /> : <CircleDashed aria-hidden />}
       {optimistic ? t.on : t.off}
     </Button>
   );

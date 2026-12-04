@@ -1,5 +1,6 @@
 "use client";
 
+import { Tag } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { addWish, previewLink, saveDontGift } from "@/app/actions";
 import { FormResult, Submit, useKeptAction } from "@/components/form-bits";
@@ -44,7 +45,7 @@ export function WishForm({ groupId }: { groupId: string }) {
           <div className="flex items-center gap-3 rounded-lg bg-muted p-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {preview.image && <img src={preview.image} alt="" className="size-14 rounded-md object-cover" />}
-            {preview.price && <p className="text-sm font-bold">💰 {preview.price}</p>}
+            {preview.price && <p className="flex items-center gap-1 text-sm font-bold"><Tag aria-hidden className="size-3.5" />{preview.price}</p>}
           </div>
         )}
         <input type="hidden" name="image_url" value={preview.image ?? ""} />

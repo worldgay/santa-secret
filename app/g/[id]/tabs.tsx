@@ -1,5 +1,6 @@
 "use client";
 
+import { Gift, ListChecks, TreePine, VenetianMask } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "@/components/i18n";
@@ -9,17 +10,17 @@ export function GroupTabs({ id, drawn }: { id: string; drawn: boolean }) {
   const path = usePathname();
   const t = useT().tabs;
   const tabs = [
-    { href: `/g/${id}`, label: t.group, icon: "🎄" },
-    { href: `/g/${id}/wishlist`, label: t.wishlist, icon: "📝" },
+    { href: `/g/${id}`, label: t.group, icon: TreePine },
+    { href: `/g/${id}/wishlist`, label: t.wishlist, icon: ListChecks },
     ...(drawn
       ? [
-          { href: `/g/${id}/recipient`, label: t.iGive, icon: "🎁" },
-          { href: `/g/${id}/santa`, label: t.mySanta, icon: "🎅" },
+          { href: `/g/${id}/recipient`, label: t.iGive, icon: Gift },
+          { href: `/g/${id}/santa`, label: t.mySanta, icon: VenetianMask },
         ]
       : []),
   ];
   return (
-    <nav className="sticky top-[62px] z-10 -mx-4 bg-background/90 px-4 py-2 backdrop-blur" aria-label={t.aria}>
+    <nav className="sticky top-[57px] z-10 -mx-4 bg-background/90 px-4 py-2 backdrop-blur" aria-label={t.aria}>
       <ul className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
         {tabs.map((t) => {
           const active = path === t.href;
@@ -33,7 +34,7 @@ export function GroupTabs({ id, drawn }: { id: string; drawn: boolean }) {
                   active ? "bg-primary text-primary-foreground ring-primary" : "bg-card hover:bg-muted",
                 )}
               >
-                <span aria-hidden className="text-base">{t.icon}</span>
+                <t.icon aria-hidden className="size-4" strokeWidth={2} />
                 {t.label}
               </Link>
             </li>

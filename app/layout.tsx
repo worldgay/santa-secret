@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito } from "next/font/google";
+import { Gift } from "lucide-react";
+import { Lora, Nunito } from "next/font/google";
 import Link from "next/link";
 import { setLang } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
@@ -11,14 +12,16 @@ import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin", "cyrillic"] });
+// cyrillic-ext carries the Kazakh letters (ә, ғ, қ, ң, ө, ұ, ү, һ, і).
+const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin", "cyrillic", "cyrillic-ext"] });
+const lora = Lora({ variable: "--font-lora", subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["600", "700"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return { title: t.metaTitle, description: t.metaDesc };
 }
 
-export const viewport: Viewport = { themeColor: "#c0392b", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#fcfaf6", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const supabase = await createClient();
@@ -30,14 +33,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     : null;
 
   return (
-    <html lang={lang} className={`${nunito.variable} h-full antialiased`}>
+    <html lang={lang} className={`${nunito.variable} ${lora.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <I18nProvider lang={lang}>
           <div className="snow" aria-hidden />
-          <header className="sticky top-0 z-20 bg-primary text-primary-foreground shadow-md">
+          <header className="sticky top-0 z-20 border-b border-border bg-card/90 backdrop-blur">
             <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
-              <Link href={uid ? "/groups" : "/"} className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
-                <span aria-hidden>🎅</span> {t.appName}
+              <Link href={uid ? "/groups" : "/"} className="flex items-center gap-2 font-heading text-lg font-bold tracking-tight text-primary">
+                <span aria-hidden className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground"><Gift className="size-4" strokeWidth={2} /></span>
+                {t.appName}
               </Link>
               {profile ? (
                 <Link href="/profile" className="flex items-center gap-2 text-sm font-semibold" aria-label={t.profileAria}>
@@ -45,10 +49,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   <Avatar name={profile.name} url={profile.avatar_url} size={34} />
                 </Link>
               ) : (
-                <Link href="/login" className="text-sm font-semibold underline-offset-4 hover:underline">{t.login}</Link>
+                <Link href="/login" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">{t.login}</Link>
               )}
             </div>
-            <div className="h-1.5 bg-[repeating-linear-gradient(90deg,var(--gold)_0_14px,white_14px_28px,var(--pine)_28px_42px,white_42px_56px)]" aria-hidden />
           </header>
           <main className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>
           <footer className="relative z-10 space-y-2 py-6 text-center text-xs text-muted-foreground">

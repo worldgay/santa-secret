@@ -1,3 +1,5 @@
+import { TreePine } from "lucide-react";
+import { IconBadge } from "@/components/icon-badge";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -31,7 +33,7 @@ export default async function GroupsPage() {
       {groups.length === 0 ? (
         <Card>
           <CardContent className="py-6 text-center">
-            <div className="text-5xl" aria-hidden>🎄</div>
+            <IconBadge icon={TreePine} size="lg" />
             <p className="mt-3 font-semibold">{t.emptyTitle}</p>
             <p className="text-sm text-muted-foreground">{t.emptyText}</p>
           </CardContent>

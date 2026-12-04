@@ -19,8 +19,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div className="mx-auto max-w-sm space-y-5">
       <div className="text-center">
-        <div className="text-5xl" aria-hidden>{register ? "🦌" : "🎅"}</div>
-        <h1 className="mt-2 text-2xl font-extrabold">{register ? t.register : t.login}</h1>
+        <h1 className="text-3xl font-bold">{register ? t.register : t.login}</h1>
       </div>
       <AuthForm register={register} next={nextPath} />
       <p className="text-center text-sm text-muted-foreground">

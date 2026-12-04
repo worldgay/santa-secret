@@ -1,17 +1,20 @@
+import { Gift, Shuffle, Wallet } from "lucide-react";
 import { getGroup } from "@/lib/group";
 import { fmtDate, fmtMoney } from "@/lib/i18n";
-import { getLang } from "@/lib/i18n-server";
+import { getLang, getT } from "@/lib/i18n-server";
 import { GroupTabs } from "./tabs";
 
 export default async function GroupLayout({ children, params }: LayoutProps<"/g/[id]">) {
   const { id } = await params;
-  const [{ group }, lang] = await Promise.all([getGroup(id), getLang()]);
+  const [{ group }, lang, tt] = await Promise.all([getGroup(id), getLang(), getT()]);
   return (
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-extrabold leading-tight">{group.name}</h1>
-        <p className="text-sm text-muted-foreground">
-          💰 {fmtMoney(group.budget, lang)} · 🎲 {fmtDate(group.draw_date, lang)} · 🎁 {fmtDate(group.gift_date, lang)}
+        <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <span className="inline-flex items-center gap-1"><Wallet aria-hidden className="size-4" /><span className="sr-only">{tt.groups.budget}:</span>{fmtMoney(group.budget, lang)}</span>
+          <span className="inline-flex items-center gap-1"><Shuffle aria-hidden className="size-4" /><span className="sr-only">{tt.join.draw}:</span>{fmtDate(group.draw_date, lang)}</span>
+          <span className="inline-flex items-center gap-1"><Gift aria-hidden className="size-4" /><span className="sr-only">{tt.groups.gift}:</span>{fmtDate(group.gift_date, lang)}</span>
         </p>
       </div>
       <GroupTabs id={id} drawn={!!group.drawn_at} />

@@ -1,3 +1,4 @@
+import { Hourglass } from "lucide-react";
 import { EmptyNote } from "@/components/empty-note";
 import { loadMessages } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
@@ -16,7 +17,7 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
   const t = (await getT()).recipient;
   // RLS: only the row where I am the giver is visible
   const { data: a } = await supabase.from("assignments").select("receiver_id, bought, received").match({ group_id: id, giver_id: user.id }).maybeSingle();
-  if (!a) return <EmptyNote icon="🕊️" text={t.none} />;
+  if (!a) return <EmptyNote icon={Hourglass} text={t.none} />;
 
   const [{ data: profile }, { data: items }, { data: member }, messages] = await Promise.all([
     supabase.from("profiles").select("name, avatar_url").eq("id", a.receiver_id).single(),

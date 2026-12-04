@@ -1,5 +1,6 @@
 "use client";
 
+import { Camera } from "lucide-react";
 import { useState } from "react";
 import { deleteAccount, updateProfile } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
@@ -19,7 +20,7 @@ export function ProfileForm({ name, avatarUrl, email }: { name: string; avatarUr
         <Avatar name={name} url={preview ?? avatarUrl} size={72} />
         <div className="space-y-1">
           <label htmlFor="avatar" className="inline-flex h-9 cursor-pointer items-center rounded-lg bg-secondary px-3 text-sm font-semibold text-secondary-foreground focus-within:ring-3 focus-within:ring-ring/50">
-            📷 {preview ? t.profile.photoChange : t.profile.photoUpload}
+            <Camera aria-hidden className="mr-1.5 size-4" />{preview ? t.profile.photoChange : t.profile.photoUpload}
             <input
               id="avatar"
               name="avatar"

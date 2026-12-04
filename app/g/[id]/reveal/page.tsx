@@ -1,3 +1,5 @@
+import { Gift, PartyPopper } from "lucide-react";
+import { IconBadge } from "@/components/icon-badge";
 import { redirect } from "next/navigation";
 import { Avatar } from "@/components/avatar";
 import { getGroup } from "@/lib/group";
@@ -16,7 +18,7 @@ export default async function RevealPage({ params }: PageProps<"/g/[id]/reveal">
   return (
     <div className="space-y-4">
       <div className="text-center">
-        <p className="text-5xl" aria-hidden>🎉</p>
+        <IconBadge icon={PartyPopper} size="lg" />
         <h2 className="mt-2 text-2xl font-extrabold">{t.title}</h2>
         <p className="text-sm text-muted-foreground">{t.thanks}</p>
       </div>
@@ -32,7 +34,7 @@ export default async function RevealPage({ params }: PageProps<"/g/[id]/reveal">
               <p className="mt-1 truncate text-sm font-bold">{p.giver_name}</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl" aria-hidden>🎁</p>
+              <Gift aria-hidden className="mx-auto size-6 text-primary" />
               <p className="text-xs text-muted-foreground">{t.gives}</p>
             </div>
             <div className="flex min-w-0 flex-1 flex-col items-center text-center">
