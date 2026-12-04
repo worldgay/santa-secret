@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.metaTitle, description: t.metaDesc };
 }
 
-export const viewport: Viewport = { themeColor: "#fcfaf6", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#fcfaf6", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const supabase = await createClient();

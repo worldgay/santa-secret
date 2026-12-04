@@ -45,6 +45,10 @@ always next to a text label or with an `sr-only` label. No emoji in UI chrome (T
 - Invite page (`/join/[code]`) is a gift tag: wine-red seal over the top edge, dashed inner border, facts in one divided row.
 - Group page opens with a 3-stage strip (gathering, draw, gift day): done stages filled with a check, current stage ringed.
 
+## Navigation
+
+- Group tabs: bottom tab bar on phones (< 640 px, safe-area padded, active tab = wine text + tinted pill behind the icon); sticky pill row under the header from `sm` up.
+
 ## Motion
 
 - Button press: `scale-[0.97]` on `:active` (`components/ui/button.tsx`).

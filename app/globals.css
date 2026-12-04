@@ -77,6 +77,11 @@
   }
 }
 
+/* Room for the fixed bottom tab bar on phones (group pages only). */
+@media (width < 40rem) {
+  body:has([data-bottom-tabs]) { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+}
+
 /* Gentle snowfall drawn with two layers of radial-gradient dots. */
 .snow {
   position: fixed;
