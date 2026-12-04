@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { fetchPreview, type LinkPreview } from "@/lib/link-preview";
 import { runDraw } from "@/lib/run-draw";
 import { createAdminClient, createClient, requireUser } from "@/lib/supabase/server";
 import { notify } from "@/lib/telegram";
@@ -171,10 +172,17 @@ export async function addWish(groupId: string, _: FormState, fd: FormData): Prom
     title: str(fd, "title"),
     comment: str(fd, "comment"),
     url: url || null,
+    image_url: url && str(fd, "image_url").startsWith("https://") ? str(fd, "image_url") : null,
+    price: url ? str(fd, "price").slice(0, 40) || null : null,
   });
   if (error) return { error: str(fd, "title") ? friendly(error.message) : "Введите название" };
   revalidatePath(`/g/${groupId}/wishlist`);
   return { ok: true };
+}
+
+export async function previewLink(url: string): Promise<LinkPreview> {
+  await requireUser();
+  return fetchPreview(url);
 }
 
 export async function deleteWish(groupId: string, id: string) {

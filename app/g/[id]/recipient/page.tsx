@@ -4,6 +4,7 @@ import { Avatar } from "@/components/avatar";
 import { Chat } from "@/components/chat";
 import { StatusToggle } from "@/components/status-toggle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { WishItem } from "@/components/wish-item";
 import { getGroup } from "@/lib/group";
 import { fmtMoney } from "@/lib/utils";
 
@@ -16,7 +17,7 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
 
   const [{ data: profile }, { data: items }, { data: member }, messages] = await Promise.all([
     supabase.from("profiles").select("name, avatar_url").eq("id", a.receiver_id).single(),
-    supabase.from("wishlist_items").select("id, title, comment, url").eq("group_id", id).eq("user_id", a.receiver_id).order("created_at"),
+    supabase.from("wishlist_items").select("id, title, comment, url, image_url, price").eq("group_id", id).eq("user_id", a.receiver_id).order("created_at"),
     supabase.from("members").select("dont_gift").match({ group_id: id, user_id: a.receiver_id }).single(),
     loadMessages(id, false),
   ]);
@@ -48,15 +49,7 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
           {items?.length ? (
             <ul className="space-y-2">
               {items.map((w) => (
-                <li key={w.id} className="rounded-xl bg-muted p-3">
-                  <p className="font-bold">{w.title}</p>
-                  {w.comment && <p className="text-sm text-muted-foreground">{w.comment}</p>}
-                  {w.url && (
-                    <a href={w.url} target="_blank" rel="noopener noreferrer nofollow" className="block truncate text-sm text-primary underline">
-                      {w.url}
-                    </a>
-                  )}
-                </li>
+                <WishItem key={w.id} w={w} />
               ))}
             </ul>
           ) : (

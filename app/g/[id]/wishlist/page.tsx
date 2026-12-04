@@ -1,5 +1,6 @@
 import { deleteWish } from "@/app/actions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { WishItem } from "@/components/wish-item";
 import { getGroup } from "@/lib/group";
 import { ActionButton } from "../client";
 import { DontGiftForm, WishForm } from "./forms";
@@ -8,7 +9,7 @@ export default async function WishlistPage({ params }: PageProps<"/g/[id]/wishli
   const { id } = await params;
   const { supabase, user } = await getGroup(id);
   const [{ data: items }, { data: me }] = await Promise.all([
-    supabase.from("wishlist_items").select("id, title, comment, url").eq("group_id", id).eq("user_id", user.id).order("created_at"),
+    supabase.from("wishlist_items").select("id, title, comment, url, image_url, price").eq("group_id", id).eq("user_id", user.id).order("created_at"),
     supabase.from("members").select("dont_gift").match({ group_id: id, user_id: user.id }).single(),
   ]);
 
@@ -23,18 +24,9 @@ export default async function WishlistPage({ params }: PageProps<"/g/[id]/wishli
           {items?.length ? (
             <ul className="space-y-2">
               {items.map((w) => (
-                <li key={w.id} className="flex items-start gap-2 rounded-xl bg-muted p-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-bold">{w.title}</p>
-                    {w.comment && <p className="text-sm text-muted-foreground">{w.comment}</p>}
-                    {w.url && (
-                      <a href={w.url} target="_blank" rel="noopener noreferrer nofollow" className="block truncate text-sm text-primary underline">
-                        {w.url}
-                      </a>
-                    )}
-                  </div>
+                <WishItem key={w.id} w={w}>
                   <ActionButton action={deleteWish.bind(null, id, w.id)} label="Удалить" />
-                </li>
+                </WishItem>
               ))}
             </ul>
           ) : (
