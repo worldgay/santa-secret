@@ -97,3 +97,16 @@
 @media (prefers-reduced-motion: reduce) {
   .snow { animation: none; }
 }
+
+/* Reveal: cards flip in one by one. */
+.reveal-card {
+  opacity: 0;
+  animation: reveal 0.7s cubic-bezier(0.2, 0.8, 0.2, 1.2) forwards;
+}
+@keyframes reveal {
+  from { opacity: 0; transform: perspective(600px) rotateX(-80deg) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-card { animation: none; opacity: 1; }
+}

@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { EmptyNote } from "@/components/empty-note";
 import { loadMessages } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { StatusToggle } from "@/components/status-toggle";
@@ -10,7 +10,7 @@ export default async function SantaPage({ params }: PageProps<"/g/[id]/santa">) 
   const { supabase } = await getGroup(id);
   const [{ data }, messages] = await Promise.all([supabase.rpc("my_santa", { p_group: id }), loadMessages(id, true)]);
   const me = data?.[0] as { received: boolean } | undefined;
-  if (!me) notFound();
+  if (!me) return <EmptyNote icon="🕊️" text="У вас пока нет Тайного Санты: возможно, он удалил аккаунт." />;
 
   return (
     <div className="space-y-4">

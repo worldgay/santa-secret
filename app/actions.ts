@@ -66,10 +66,11 @@ export async function deleteAccount() {
   const admin = createAdminClient();
   const { data: files } = await admin.storage.from("avatars").list(user.id);
   if (files?.length) await admin.storage.from("avatars").remove(files.map((f) => `${user.id}/${f.name}`));
-  const { error } = await admin.auth.admin.deleteUser(user.id); // cascades all user data
-  if (error) throw new Error("Не удалось удалить аккаунт");
+  // end the session first: once the user is gone, signOut can no longer clear cookies
   const supabase = await createClient();
   await supabase.auth.signOut();
+  const { error } = await admin.auth.admin.deleteUser(user.id); // cascades all user data
+  if (error) throw new Error("Не удалось удалить аккаунт");
   redirect("/?deleted=1");
 }
 
@@ -149,6 +150,14 @@ export async function startDraw(groupId: string): Promise<{ error?: string }> {
   const res = await runDraw(groupId);
   revalidatePath(`/g/${groupId}`);
   return res;
+}
+
+export async function revealGroup(groupId: string): Promise<{ error?: string }> {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("reveal_group", { p_group: groupId });
+  if (error) return { error: friendly(error.message) };
+  revalidatePath(`/g/${groupId}`, "layout");
+  redirect(`/g/${groupId}/reveal`);
 }
 
 // ───────── wishlist ─────────

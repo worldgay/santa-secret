@@ -113,4 +113,12 @@ describe.skipIf(!local)("RLS: pairs are visible only to the giver", () => {
     const { error } = await outsider.rpc("join_group", { p_code: g!.invite_code });
     expect(error?.message).toContain("уже прошла");
   });
+
+  it("reveal: hidden until the organizer opens it, then members only", async () => {
+    expect((await users[1].c.rpc("group_reveal", { p_group: gid })).data).toHaveLength(0);
+    expect((await users[1].c.rpc("reveal_group", { p_group: gid })).error).not.toBeNull(); // not organizer
+    expect((await users[0].c.rpc("reveal_group", { p_group: gid })).error).toBeNull(); // no gift date set
+    expect((await users[1].c.rpc("group_reveal", { p_group: gid })).data).toHaveLength(4);
+    expect((await outsider.rpc("group_reveal", { p_group: gid })).data).toHaveLength(0);
+  });
 });

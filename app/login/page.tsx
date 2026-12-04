@@ -6,9 +6,9 @@ import { AuthForm } from "./auth-form";
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { mode, next } = await searchParams;
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getUser();
   const nextPath = typeof next === "string" ? next : "/groups";
-  if (data?.claims) redirect(nextPath);
+  if (data.user) redirect(nextPath);
   const register = mode === "register";
   const q = (m?: string) => `/login?${new URLSearchParams({ ...(m ? { mode: m } : {}), next: nextPath })}`;
 

@@ -14,6 +14,7 @@ export type Group = {
   invite_code: string;
   owner_id: string;
   drawn_at: string | null;
+  revealed_at: string | null;
 };
 
 /** Group visible to the current member (RLS), with auto-draw once the date has come. */

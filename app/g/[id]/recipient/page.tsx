@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { EmptyNote } from "@/components/empty-note";
 import { loadMessages } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { Chat } from "@/components/chat";
@@ -12,7 +12,7 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
   const { supabase, user, group } = await getGroup(id);
   // RLS: only the row where I am the giver is visible
   const { data: a } = await supabase.from("assignments").select("receiver_id, bought, received").match({ group_id: id, giver_id: user.id }).maybeSingle();
-  if (!a) notFound();
+  if (!a) return <EmptyNote icon="🕊️" text="Пары для вас нет: ваш получатель удалил аккаунт или вы присоединились после жеребьёвки." />;
 
   const [{ data: profile }, { data: items }, { data: member }, messages] = await Promise.all([
     supabase.from("profiles").select("name, avatar_url").eq("id", a.receiver_id).single(),

@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { addExclusion, startDraw } from "@/app/actions";
+import { addExclusion, revealGroup, startDraw } from "@/app/actions";
 import { FormResult, Submit } from "@/components/form-bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -111,6 +111,27 @@ export function ActionButton({ action, label, confirm }: { action: () => Promise
       }}
     >
       {pending ? "…" : label}
+    </Button>
+  );
+}
+
+export function RevealButton({ groupId }: { groupId: string }) {
+  const [pending, start] = useTransition();
+  return (
+    <Button
+      size="lg"
+      variant="outline"
+      className="h-11 w-full border-white/60 bg-transparent text-base text-white hover:bg-white/10 hover:text-white"
+      disabled={pending}
+      onClick={() => {
+        if (!window.confirm("Раскрыть всей группе, кто кому дарил? Отменить нельзя.")) return;
+        start(async () => {
+          const res = await revealGroup(groupId);
+          if (res?.error) toast.error(res.error);
+        });
+      }}
+    >
+      {pending ? "Раскрываем…" : "✨ Раскрыть, кто кому дарил"}
     </Button>
   );
 }

@@ -6,8 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getGroup } from "@/lib/group";
-import { cn, siteUrl } from "@/lib/utils";
-import { ActionButton, CopyInvite, DrawButton, ExclusionForm } from "./client";
+import { cn, siteUrl, today } from "@/lib/utils";
+import { ActionButton, CopyInvite, DrawButton, ExclusionForm, RevealButton } from "./client";
 
 type Member = { user_id: string; profiles: { name: string; avatar_url: string | null } | null };
 
@@ -34,6 +34,16 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
             <Link href={`/g/${id}/recipient`} className={cn(buttonVariants({ size: "lg" }), "h-11 w-full bg-white text-base text-pine hover:bg-white/90")}>
               Узнать, кому я дарю 🎁
             </Link>
+            {group.revealed_at ? (
+              <Link href={`/g/${id}/reveal`} className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-11 w-full border-white/60 bg-transparent text-base text-white hover:bg-white/10 hover:text-white")}>
+                Кто кому дарил ✨
+              </Link>
+            ) : (
+              isOwner &&
+              (!group.gift_date || group.gift_date <= today()) && (
+                <RevealButton groupId={id} />
+              )
+            )}
           </CardContent>
         </Card>
       ) : (

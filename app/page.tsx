@@ -15,8 +15,8 @@ const STEPS = [
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  if (data?.claims) redirect("/groups");
+  const { data } = await supabase.auth.getUser();
+  if (data.user) redirect("/groups");
   const { deleted } = await searchParams;
 
   return (
