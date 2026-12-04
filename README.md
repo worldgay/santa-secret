@@ -30,7 +30,7 @@ Next.js (App Router, TypeScript) · Tailwind CSS · shadcn/ui · Supabase (Postg
 ## Безопасность
 
 - **RLS на каждой таблице.** Таблица `assignments` (пары) читается только по правилу `giver_id = auth.uid()`. Политики для организатора нет — даже он видит только свою пару.
-- Записывать пары может только серверная жеребьёвка с service-role ключом; у клиентов нет прав на `insert/update` этой таблицы.
+- Записывать пары может только серверная жеребьёвка: сервер работает либо с service-role ключом, либо со своим секретом `APP_SECRET` (в базе хранится только его sha256, права выданы ровно под жеребьёвку, напоминания и Telegram). У клиентов нет прав на `insert/update` этой таблицы.
 - Чат получателя отдаётся через `SECURITY DEFINER`-функцию `santa_messages`, которая не возвращает id дарителя.
 - Прогресс группы — функция `group_progress`, которая возвращает только счётчики.
 - Права на изменение колонок ограничены `GRANT UPDATE (col, …)`: нельзя, например, «сбросить» жеребьёвку или сменить организатора.
@@ -57,7 +57,7 @@ npm test                    # тесты алгоритма + проверки R
 ## Деплой
 
 1. Создать проект Supabase, применить `supabase/migrations/*.sql`, в Auth выключить подтверждение email.
-2. Импортировать репозиторий в Vercel, задать переменные из `.env.example`.
+2. Импортировать репозиторий в Vercel, задать переменные из `.env.example`. Вместо service-role ключа можно задать `APP_SECRET` и записать его sha256 в `private.app_secret`.
 3. Telegram: создать бота у @BotFather, задать `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` и вызвать
    `https://api.telegram.org/bot<TOKEN>/setWebhook?url=<SITE>/api/telegram&secret_token=<SECRET>`.
 4. Cron (`vercel.json`) раз в сутки запускает автожеребьёвку и напоминания о дне вручения.
