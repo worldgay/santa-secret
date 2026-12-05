@@ -1,3 +1,5 @@
+import { CircleHelp } from "lucide-react";
+import Link from "next/link";
 import { signOut } from "@/app/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +16,8 @@ export default async function ProfilePage() {
     supabase.from("tg_links").select("user_id").eq("user_id", user.id).maybeSingle(),
   ]);
   const bot = process.env.TELEGRAM_BOT_USERNAME;
-  const t = (await getT()).profile;
+  const tt = await getT();
+  const t = tt.profile;
 
   return (
     <div className="space-y-4">
@@ -58,6 +61,10 @@ export default async function ProfilePage() {
         </CardContent>
       </Card>
 
+      <Link href="/help" className={buttonVariants({ variant: "secondary", size: "lg", className: "w-full" })}>
+        <CircleHelp aria-hidden data-icon="inline-start" />
+        {tt.helpLink}
+      </Link>
       <form action={signOut}>
         <Button type="submit" variant="outline" size="lg" className="w-full">{t.signOut}</Button>
       </form>

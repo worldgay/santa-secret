@@ -7,13 +7,13 @@ import { cn } from "@/lib/utils";
 
 export const isDark = async () => (await cookies()).get("theme")?.value !== "light"; // dark by default
 
-/** Language as text links, theme as an icon. Guest footer and the profile page. 44px targets. */
-export async function Prefs({ className }: { className?: string }) {
+/** Language as text links (optional), theme as an icon. Guest footer and the profile page. 44px targets. */
+export async function Prefs({ className, lang: showLang = true }: { className?: string; lang?: boolean }) {
   const [lang, dark, t] = await Promise.all([getLang(), isDark(), getT()]);
   const themeLabel = dark ? t.toLight : t.toDark;
   return (
     <div className={cn("flex items-center gap-1 text-sm text-muted-foreground", className)}>
-      <form action={setLang} className="flex" aria-label={t.language}>
+      {showLang && <><form action={setLang} className="flex" aria-label={t.language}>
         {LANGS.map((l) => (
           <button
             key={l}
@@ -26,7 +26,7 @@ export async function Prefs({ className }: { className?: string }) {
           </button>
         ))}
       </form>
-      <span aria-hidden className="h-4 w-px bg-border" />
+      <span aria-hidden className="h-4 w-px bg-border" /></>}
       <form action={setTheme}>
         <button
           name="theme"

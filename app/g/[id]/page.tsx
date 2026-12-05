@@ -1,7 +1,9 @@
 import { ArrowLeftRight, Check } from "lucide-react";
 import Link from "next/link";
+import QRCode from "qrcode";
 import { deleteGroup, leaveGroup, removeExclusion, removeMember } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
+import { Countdown } from "@/components/countdown";
 import { GroupForm } from "@/components/group-form";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -34,10 +36,16 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
 
   // 0 gathering members, 1 drawn (buying gifts), 2 gift day reached
   const stage = !drawn ? 0 : group.gift_date && group.gift_date <= today() ? 2 : 1;
+  // Dates are whole days in Almaty (UTC+5, no DST): the draw and gift day start at local midnight.
+  const next = !drawn ? group.draw_date : stage === 1 ? group.gift_date : null;
+  const target = next && new Date(`${next}T00:00:00+05:00`) > new Date() ? `${next}T00:00:00+05:00` : null;
+  const link = `${siteUrl()}/join/${group.invite_code}`;
+  const qr = drawn ? "" : await QRCode.toString(link, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
 
   return (
     <div className="space-y-4">
       <Stages labels={[tt.groups.collecting, t.drawTitle, tt.groups.gift]} current={stage} />
+      {target && <Countdown target={target} label={drawn ? t.untilGift : t.untilDraw} units={t.units} />}
       {drawn ? (
         <Card className="relative overflow-hidden bg-ribbon text-ribbon-foreground ring-0">
           <div aria-hidden className="snow" />
@@ -65,7 +73,7 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
             <CardDescription>{t.inviteDesc}</CardDescription>
           </CardHeader>
           <CardContent>
-            <CopyInvite link={`${siteUrl()}/join/${group.invite_code}`} code={group.invite_code} />
+            <CopyInvite link={link} code={group.invite_code} qr={qr} />
           </CardContent>
         </Card>
       )}

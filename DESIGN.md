@@ -66,7 +66,8 @@ always next to a text label or with an `sr-only` label. No emoji in UI chrome (T
 - Festive fall (`components/festive.tsx`): twelve gifts, candy canes, stars and baubles (26–36px) drift down behind the content, stars spin, the rest tumble; six on phones.
 - Hanging baubles: from `lg` up, red, gold and pine glass balls on strings hang from the header into the side margins (4 per side at `2xl`), sway idly and swing with the garland on scroll.
 - Snow falls inside the landing gift tag, the "draw done" ribbon card and the recipient wax hero, and sparsely on the page ground.
-- Group page opens with a 3-stage strip (gathering, draw, gift day): done stages filled with a check, current stage ringed.
+- Group page opens with a 3-stage strip (gathering, draw, gift day): done stages filled with a check, current stage ringed. Under it a live countdown to the draw (before it) or to gift day (after it), local midnight in Almaty; at zero the page refreshes so the due draw runs.
+- Invite card: link, code, share, and a "Show QR code" disclosure (dark on white, 224px, downloadable SVG) for a room of people.
 
 ## Controls and actions
 
@@ -93,6 +94,9 @@ always next to a text label or with an `sr-only` label. No emoji in UI chrome (T
 - Errors say what happened and what to do, without "извините" or blame (GOV.UK, NN/g).
 
 ## Navigation
+
+- Header: brand left; language select (globe, native `<select>`, saves on change) and profile/sign-in right, on every page.
+- Help: `/help`, FAQ as native disclosures in one surface; linked from the guest footer and the profile.
 
 - Group tabs: bottom tab bar on phones (< 640 px, safe-area padded, active tab = red text + tinted pill behind the icon); sticky pill row under the header from `sm` up.
 

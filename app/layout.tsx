@@ -7,6 +7,7 @@ import { Garland } from "@/components/garland";
 import { WinterGround } from "@/components/winter-ground";
 import { Baubles, FestiveFall } from "@/components/festive";
 import { I18nProvider } from "@/components/i18n";
+import { LangSelect } from "@/components/lang-select";
 import { LoginLink } from "@/components/login-link";
 import { TgMiniApp } from "@/components/tg-mini-app";
 import { isDark, Prefs } from "@/components/prefs";
@@ -48,6 +49,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <span aria-hidden className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground"><Gift className="size-4" strokeWidth={2} /></span>
                 {t.appName}
               </Link>
+              <div className="flex items-center gap-1">
+              <LangSelect />
               {profile ? (
                 <Link href="/profile" className="-mr-1 flex h-11 min-w-11 items-center justify-end gap-2 px-1 text-sm font-semibold" aria-label={t.profileAria}>
                   <span className="hidden sm:inline">{profile.name}</span>
@@ -56,13 +59,20 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               ) : (
                 <LoginLink label={t.login} />
               )}
+              </div>
             </div>
             <Garland />
             <Baubles />
           </header>
           <main className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>
-          {/* Signed-in users find language and theme in the profile, like a settings screen. */}
-          {!uid && <footer className="relative z-10 py-4"><Prefs className="justify-center" /></footer>}
+          {/* Language lives in the header for everyone; signed-in users find the theme in the profile. */}
+          {!uid && (
+            <footer className="relative z-10 flex items-center justify-center gap-1 py-4 text-sm text-muted-foreground">
+              <Link href="/help" className="inline-flex h-11 items-center px-2.5 hover:text-foreground">{t.helpLink}</Link>
+              <span aria-hidden className="h-4 w-px bg-border" />
+              <Prefs lang={false} />
+            </footer>
+          )}
           <Toaster position="top-center" richColors theme={dark ? "dark" : "light"} />
         </I18nProvider>
         <TgMiniApp dark={dark} />

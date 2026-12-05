@@ -25,6 +25,7 @@ const ru = {
   genericError: "Что-то пошло не так",
   retry: "Попробовать снова",
   errorHint: "Страница не загрузилась. Проверьте интернет и попробуйте снова.",
+  helpLink: "Помощь",
   checkFields: "Проверьте поля формы",
   db: {} as Record<string, string>,
 
@@ -145,6 +146,20 @@ const ru = {
     closed: "Жеребьёвка уже прошла, вступить нельзя.",
   },
 
+  help: {
+    title: "Помощь",
+    items: [
+      ["Как вступить в группу?", "Откройте ссылку-приглашение от организатора или введите код на странице «Мои группы». Вступить можно до жеребьёвки."],
+      ["Кто видит, кто кому дарит?", "Только даритель видит своего получателя. Организатор видит лишь общий счёт: сколько подарков куплено и получено. Всем пары открываются, только если так выбрано в настройке «Раскрытие пар»."],
+      ["Когда пройдёт жеребьёвка?", "Организатор может провести её в любой момент, когда в группе 3 участника или больше. Если указана дата, жеребьёвка пройдёт сама в этот день."],
+      ["Жеребьёвка не проходит. Что делать?", "Нужно минимум 3 участника. Если исключений слишком много, пары составить нельзя: приложение покажет, для кого не нашлось получателя. Уберите одно исключение и попробуйте снова."],
+      ["Как узнать, что подарить?", "Посмотрите вишлист получателя во вкладке «Я дарю» или спросите в анонимном чате там же. Получатель увидит сообщение от «Тайного Санты» и ответит во вкладке «Мой Санта»."],
+      ["Можно ли менять вишлист после жеребьёвки?", "Да, Санта сразу увидит изменения."],
+      ["Как получать уведомления в Telegram?", "В профиле нажмите «Подключить Telegram» и запустите бота. Он напишет о жеребьёвке, новых сообщениях и приближении дня вручения."],
+      ["Как удалить аккаунт?", "В профиле, в самом низу. Удалятся профиль, вишлисты, сообщения и группы, где вы организатор."],
+    ] as [string, string][],
+  },
+
   tabs: { group: "Группа", wishlist: "Вишлист", iGive: "Я дарю", mySanta: "Мой Санта", aria: "Разделы группы" },
 
   group: {
@@ -193,6 +208,12 @@ const ru = {
     secondAria: "Второй участник",
     exclAdded: "Исключение добавлено",
     exclAdd: "Добавить исключение",
+    untilDraw: "До жеребьёвки",
+    untilGift: "До вручения",
+    units: ["д", "ч", "мин", "с"],
+    qrShow: "Показать QR-код",
+    qrDownload: "Скачать QR-код",
+    qrAlt: "QR-код приглашения в группу",
     revealConfirm: "Раскрыть всей группе, кто кому дарил? Отменить нельзя.",
     revealing: "Раскрываем…",
     reveal: "Раскрыть, кто кому дарил",
@@ -297,6 +318,7 @@ const en: Dict = {
   genericError: "Something went wrong",
   retry: "Try again",
   errorHint: "The page didn't load. Check your connection and try again.",
+  helpLink: "Help",
   checkFields: "Please check the form fields",
   db: {
     "Группа с таким кодом не найдена": "No group with this code",
@@ -423,6 +445,20 @@ const en: Dict = {
     closed: "The draw has already happened, joining is closed.",
   },
 
+  help: {
+    title: "Help",
+    items: [
+      ["How do I join a group?", "Open the invite link from the organizer or enter the code on the “My groups” page. You can join until the draw."],
+      ["Who can see who gives to whom?", "Only the giver sees their recipient. The organizer sees just the totals: how many gifts are bought and received. Pairs are shown to everyone only if the “Reveal pairs” setting says so."],
+      ["When does the draw happen?", "The organizer can run it any time once the group has 3 or more members. If a draw date is set, the draw runs by itself on that day."],
+      ["The draw fails. What now?", "You need at least 3 members. With too many exclusions no pairing is possible: the app shows who has no recipient left. Remove one exclusion and try again."],
+      ["How do I know what to give?", "Check your recipient’s wishlist on the “I give” tab or ask in the anonymous chat there. They see a message from “Secret Santa” and reply on the “My Santa” tab."],
+      ["Can I change my wishlist after the draw?", "Yes, your Santa sees the changes right away."],
+      ["How do I get Telegram notifications?", "In your profile tap “Connect Telegram” and start the bot. It tells you about the draw, new messages and the coming gift day."],
+      ["How do I delete my account?", "In your profile, at the very bottom. Your profile, wishlists, messages and the groups you organize are deleted."],
+    ] as [string, string][],
+  },
+
   tabs: { group: "Group", wishlist: "Wishlist", iGive: "I give", mySanta: "My Santa", aria: "Group sections" },
 
   group: {
@@ -471,6 +507,12 @@ const en: Dict = {
     secondAria: "Second member",
     exclAdded: "Exclusion added",
     exclAdd: "Add exclusion",
+    untilDraw: "Until the draw",
+    untilGift: "Until gift day",
+    units: ["d", "h", "min", "s"],
+    qrShow: "Show QR code",
+    qrDownload: "Download QR code",
+    qrAlt: "Group invite QR code",
     revealConfirm: "Reveal to the whole group who gave to whom? This can't be undone.",
     revealing: "Revealing…",
     reveal: "Reveal who gave to whom",
@@ -572,6 +614,7 @@ const kk: Dict = {
   genericError: "Бірдеңе дұрыс болмады",
   retry: "Қайталау",
   errorHint: "Бет жүктелмеді. Интернетті тексеріп, қайталап көріңіз.",
+  helpLink: "Көмек",
   checkFields: "Форма өрістерін тексеріңіз",
   db: {
     "Группа с таким кодом не найдена": "Мұндай коды бар топ табылмады",
@@ -698,6 +741,20 @@ const kk: Dict = {
     closed: "Жеребе тартылып қойған, қосылу мүмкін емес.",
   },
 
+  help: {
+    title: "Көмек",
+    items: [
+      ["Топқа қалай қосыламын?", "Ұйымдастырушы жіберген шақыру сілтемесін ашыңыз немесе «Менің топтарым» бетінде кодты енгізіңіз. Жеребеге дейін қосылуға болады."],
+      ["Кім кімге сыйлайтынын кім көреді?", "Өз алушысын тек сыйлаушы көреді. Ұйымдастырушы тек жалпы санды көреді: қанша сыйлық алынды және тапсырылды. Жұптар барлығына «Жұптарды ашу» баптауы солай болса ғана ашылады."],
+      ["Жеребе қашан өтеді?", "Топта 3 немесе одан көп қатысушы болғанда, ұйымдастырушы оны кез келген уақытта өткізе алады. Күні көрсетілсе, жеребе сол күні өзі өтеді."],
+      ["Жеребе өтпей жатыр. Не істеу керек?", "Кемінде 3 қатысушы керек. Ерекшеліктер тым көп болса, жұп құру мүмкін емес: қолданба кімге алушы табылмағанын көрсетеді. Бір ерекшелікті алып тастап, қайта көріңіз."],
+      ["Не сыйлау керегін қалай білемін?", "«Сыйлаймын» қойындысында алушының тілектер тізімін қараңыз немесе сол жердегі жасырын чатта сұраңыз. Алушы хабарды «Құпия Аяз Атадан» көреді және «Аязым» қойындысында жауап береді."],
+      ["Жеребеден кейін тілектер тізімін өзгертуге бола ма?", "Иә, Аяз Ата өзгерісті бірден көреді."],
+      ["Telegram-да хабарландыруды қалай аламын?", "Профильде «Telegram қосу» батырмасын басып, ботты іске қосыңыз. Ол жеребе, жаңа хабарлар және сыйлық күні жақындағаны туралы жазады."],
+      ["Аккаунтты қалай жоямын?", "Профильдің ең төменгі жағында. Профиль, тілектер тізімі, хабарлар және сіз ұйымдастырған топтар жойылады."],
+    ] as [string, string][],
+  },
+
   tabs: { group: "Топ", wishlist: "Тілектер", iGive: "Сыйлаймын", mySanta: "Аязым", aria: "Топ бөлімдері" },
 
   group: {
@@ -746,6 +803,12 @@ const kk: Dict = {
     secondAria: "Екінші қатысушы",
     exclAdded: "Ерекшелік қосылды",
     exclAdd: "Ерекшелік қосу",
+    untilDraw: "Жеребеге дейін",
+    untilGift: "Сыйлық күніне дейін",
+    units: ["к", "сағ", "мин", "с"],
+    qrShow: "QR-кодты көрсету",
+    qrDownload: "QR-кодты жүктеу",
+    qrAlt: "Топқа шақыру QR-коды",
     revealConfirm: "Кім кімге сыйлағанын бүкіл топқа ашасыз ба? Қайтару мүмкін емес.",
     revealing: "Ашудамыз…",
     reveal: "Кім кімге сыйлағанын ашу",

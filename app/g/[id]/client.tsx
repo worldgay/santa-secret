@@ -1,15 +1,15 @@
 "use client";
 
-import { ArrowLeftRight, Share2, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Download, QrCode, Share2, Trash2 } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { addExclusion, revealGroup, startDraw } from "@/app/actions";
 import { FormResult, Submit } from "@/components/form-bits";
 import { useT } from "@/components/i18n";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export function CopyInvite({ link, code }: { link: string; code: string }) {
+export function CopyInvite({ link, code, qr }: { link: string; code: string; qr: string }) {
   const tt = useT();
   const t = tt.group;
   const copy = async (text: string) => {
@@ -32,6 +32,24 @@ export function CopyInvite({ link, code }: { link: string; code: string }) {
           {t.share}
         </Button>
       </div>
+      {/* QR for a room full of people: point a phone at the screen or print it. Always dark on white for scanners. */}
+      <details className="group/qr">
+        <summary className="flex h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full px-3 -ml-3 text-sm font-semibold text-primary hover:bg-accent [&::-webkit-details-marker]:hidden">
+          <QrCode aria-hidden className="size-4" />
+          {t.qrShow}
+        </summary>
+        <div className="mt-2 flex flex-col items-center gap-3">
+          <div role="img" aria-label={t.qrAlt} className="w-56 rounded-xl bg-white p-3 [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: qr }} />
+          <a
+            href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`}
+            download={`invite-${code}.svg`}
+            className={buttonVariants({ variant: "secondary" })}
+          >
+            <Download aria-hidden data-icon="inline-start" />
+            {t.qrDownload}
+          </a>
+        </div>
+      </details>
     </div>
   );
 }
