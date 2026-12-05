@@ -6,13 +6,13 @@ export function Avatar({ name, url, size = 40, className }: { name: string; url?
   const style = { width: size, height: size };
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={url} alt="" style={style} className={cn("shrink-0 rounded-full object-cover ring-2 ring-white", className)} />;
+    return <img src={url} alt="" style={style} className={cn("shrink-0 rounded-full object-cover ring-2 ring-card", className)} />;
   }
   const color = COLORS[[...name].reduce((s, c) => s + c.charCodeAt(0), 0) % COLORS.length];
   return (
     <span
       style={{ ...style, fontSize: size * 0.42 }}
-      className={cn("inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white ring-2 ring-white", color, className)}
+      className={cn("inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white ring-2 ring-card", color, className)}
       aria-hidden
     >
       {name.trim().charAt(0).toUpperCase() || "?"}

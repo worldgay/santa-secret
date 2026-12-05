@@ -24,7 +24,7 @@ export function GroupTabs({ id, drawn }: { id: string; drawn: boolean }) {
     <nav
       data-bottom-tabs
       aria-label={t.aria}
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] backdrop-blur sm:sticky sm:top-[57px] sm:bottom-auto sm:z-10 sm:-mx-4 sm:border-0 sm:bg-background/90 sm:px-4 sm:py-2"
+      className="fixed inset-x-0 bottom-0 z-20 max-sm:mb-0 border-t border-border bg-card/95 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] backdrop-blur sm:sticky sm:top-[57px] sm:bottom-auto sm:z-10 sm:-mx-4 sm:border-0 sm:bg-background/90 sm:px-4 sm:py-2"
     >
       <ul className="grid gap-1 sm:gap-1.5" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
         {tabs.map((t) => {

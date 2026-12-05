@@ -30,7 +30,7 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
   return (
     <div className="space-y-4">
       <Card className="overflow-hidden">
-        <div className="bg-gradient-to-br from-primary to-[oklch(0.42_0.17_22)] px-5 py-6 text-center text-primary-foreground">
+        <div className="bg-wax px-5 py-6 text-center text-wax-foreground">
           <p className="text-sm opacity-90">{t.youAreSanta}</p>
           <div className="mt-3 flex justify-center">
             <Avatar name={name} url={profile?.avatar_url} size={88} />

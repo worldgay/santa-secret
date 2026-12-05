@@ -36,14 +36,14 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
     <div className="space-y-4">
       <Stages labels={[tt.groups.collecting, t.drawTitle, tt.groups.gift]} current={stage} />
       {drawn ? (
-        <Card className="bg-gradient-to-br from-pine to-[oklch(0.35_0.08_160)] text-white ring-0">
+        <Card className="bg-ribbon text-ribbon-foreground ring-0">
           <CardContent className="space-y-3">
             <p className="text-lg font-extrabold">{t.drawnTitle}</p>
-            <Link href={`/g/${id}/recipient`} className={cn(buttonVariants({ size: "lg" }), "h-11 w-full bg-white text-base text-pine hover:bg-white/90")}>
+            <Link href={`/g/${id}/recipient`} className={cn(buttonVariants({ size: "lg" }), "h-11 w-full bg-card text-base text-foreground hover:bg-card/90")}>
               {t.whoIGive}
             </Link>
             {group.revealed_at ? (
-              <Link href={`/g/${id}/reveal`} className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-11 w-full border-white/60 bg-transparent text-base text-white hover:bg-white/10 hover:text-white")}>
+              <Link href={`/g/${id}/reveal`} className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-11 w-full border-current/40 bg-transparent text-base text-inherit hover:bg-current/10 hover:text-inherit")}>
                 {t.whoGaveWhom}
               </Link>
             ) : (

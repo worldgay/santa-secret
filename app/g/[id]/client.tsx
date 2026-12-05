@@ -128,7 +128,7 @@ export function RevealButton({ groupId }: { groupId: string }) {
     <Button
       size="lg"
       variant="outline"
-      className="h-11 w-full border-white/60 bg-transparent text-base text-white hover:bg-white/10 hover:text-white"
+      className="h-11 w-full border-current/40 bg-transparent text-base text-inherit hover:bg-current/10 hover:text-inherit"
       disabled={pending}
       onClick={() => {
         if (!window.confirm(t.revealConfirm)) return;

@@ -26,6 +26,12 @@ export async function setLang(fd: FormData) {
   revalidatePath("/", "layout");
 }
 
+export async function setTheme(fd: FormData) {
+  const theme = fd.get("theme") === "light" ? "light" : "dark";
+  (await cookies()).set("theme", theme, { maxAge: 60 * 60 * 24 * 365, path: "/", sameSite: "lax" });
+  revalidatePath("/", "layout");
+}
+
 // ───────── auth ─────────
 export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   const name = str(fd, "name");

@@ -20,7 +20,12 @@ only the main action and the key moments, pine green is the ribbon for secondary
 | Muted ink | `--muted-foreground` | 0.46 0.025 40 | secondary text (≥ 4.5:1 on paper) |
 | Wax (accent) | `--primary` | 0.42 0.13 15 | primary buttons, brand, active tab, key steps |
 | Ribbon | `--secondary` / `--secondary-foreground` / `--pine` | 0.93 0.03 160 / 0.34 0.07 160 / 0.4 0.08 160 | secondary buttons, done states, prices |
+| Wax / ribbon surfaces | `--wax`, `--ribbon` (+ `-foreground`) | light = primary/pine; dark 0.36 0.1 15 / 0.34 0.065 160 | large accent surfaces: drawn card, recipient hero, story slides |
 | Gold | `--gold` | 0.8 0.14 85 | progress bar only |
+
+## Dark theme (default)
+
+Winter night: `.dark` on `<html>`, chosen by the `theme` cookie (missing = dark), toggle in the footer. Ground oklch(0.19 0.025 255), cards 0.24, ink 0.95 warm. Primary is lifted to 0.72 with dark ink on it so wine text stays readable on the night ground; large surfaces use the deep `--wax`/`--ribbon` instead.
 
 ## Type
 

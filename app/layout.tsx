@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Gift } from "lucide-react";
+import { Gift, Moon, Sun } from "lucide-react";
+import { cookies } from "next/headers";
 import { Lora, Nunito } from "next/font/google";
 import Link from "next/link";
-import { setLang } from "@/app/actions";
+import { setLang, setTheme } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { I18nProvider } from "@/components/i18n";
 import { Toaster } from "@/components/ui/sonner";
@@ -21,11 +22,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.metaTitle, description: t.metaDesc };
 }
 
-export const viewport: Viewport = { themeColor: "#fcfaf6", width: "device-width", initialScale: 1, viewportFit: "cover" };
+const isDark = async () => (await cookies()).get("theme")?.value !== "light"; // dark by default
+
+export async function generateViewport(): Promise<Viewport> {
+  return { themeColor: (await isDark()) ? "#1b2230" : "#fcfaf6", width: "device-width", initialScale: 1, viewportFit: "cover" };
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const supabase = await createClient();
-  const [{ data }, lang] = await Promise.all([supabase.auth.getClaims(), getLang()]);
+  const [{ data }, lang, dark] = await Promise.all([supabase.auth.getClaims(), getLang(), isDark()]);
   const t = await getT();
   const uid = data?.claims?.sub;
   const profile = uid
@@ -33,7 +38,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     : null;
 
   return (
-    <html lang={lang} className={`${nunito.variable} ${lora.variable} h-full antialiased`}>
+    <html lang={lang} className={cn(nunito.variable, lora.variable, "h-full antialiased", dark && "dark")}>
       <body className="min-h-full flex flex-col">
         <I18nProvider lang={lang}>
           <div className="snow" aria-hidden />
@@ -54,7 +59,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </header>
           <main className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>
-          <footer className="relative z-10 space-y-2 py-6 text-center text-xs text-muted-foreground">
+          <footer className="relative z-0 space-y-2 py-6 text-center text-xs text-muted-foreground">
             <form action={setLang} className="flex justify-center gap-1" aria-label={t.language}>
               {LANGS.map((l) => (
                 <button
@@ -68,9 +73,19 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 </button>
               ))}
             </form>
+            <form action={setTheme} className="flex justify-center">
+              <button
+                name="theme"
+                value={dark ? "light" : "dark"}
+                className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 font-bold ring-1 ring-border transition-colors hover:bg-muted active:scale-[0.97]"
+              >
+                {dark ? <Sun aria-hidden className="size-3.5" /> : <Moon aria-hidden className="size-3.5" />}
+                {dark ? t.toLight : t.toDark}
+              </button>
+            </form>
             <p>{t.footer}</p>
           </footer>
-          <Toaster position="top-center" richColors />
+          <Toaster position="top-center" richColors theme={dark ? "dark" : "light"} />
         </I18nProvider>
       </body>
     </html>

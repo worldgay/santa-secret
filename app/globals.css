@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -25,6 +27,10 @@
   --color-card: var(--card);
   --color-pine: var(--pine);
   --color-gold: var(--gold);
+  --color-wax: var(--wax);
+  --color-wax-foreground: var(--wax-foreground);
+  --color-ribbon: var(--ribbon);
+  --color-ribbon-foreground: var(--ribbon-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -56,7 +62,41 @@
   --ring: oklch(0.42 0.13 15);
   --pine: oklch(0.4 0.08 160);
   --gold: oklch(0.8 0.14 85);
+  /* Large accent surfaces (hero cards, story slides). */
+  --wax: oklch(0.42 0.13 15);
+  --wax-foreground: oklch(0.98 0.01 85);
+  --ribbon: oklch(0.4 0.08 160);
+  --ribbon-foreground: oklch(0.98 0.01 85);
   --radius: 0.9rem;
+}
+
+/* Winter night (default): night-sky ground, snow-white ink; wax and ribbon lifted so text on them stays dark and readable. */
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.19 0.025 255);
+  --foreground: oklch(0.95 0.01 85);
+  --card: oklch(0.24 0.025 255);
+  --card-foreground: oklch(0.95 0.01 85);
+  --popover: oklch(0.24 0.025 255);
+  --popover-foreground: oklch(0.95 0.01 85);
+  --primary: oklch(0.72 0.13 15);
+  --primary-foreground: oklch(0.2 0.04 15);
+  --secondary: oklch(0.3 0.05 165);
+  --secondary-foreground: oklch(0.87 0.07 160);
+  --muted: oklch(0.28 0.02 255);
+  --muted-foreground: oklch(0.76 0.02 255);
+  --accent: oklch(0.3 0.04 85);
+  --accent-foreground: oklch(0.9 0.06 85);
+  --destructive: oklch(0.7 0.19 22);
+  --border: oklch(0.33 0.025 255);
+  --input: oklch(0.36 0.025 255);
+  --ring: oklch(0.72 0.13 15);
+  --pine: oklch(0.76 0.1 160);
+  --gold: oklch(0.82 0.13 85);
+  --wax: oklch(0.36 0.1 15);
+  --wax-foreground: oklch(0.96 0.015 15);
+  --ribbon: oklch(0.34 0.065 160);
+  --ribbon-foreground: oklch(0.96 0.015 160);
 }
 
 @layer base {

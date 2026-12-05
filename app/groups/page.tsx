@@ -42,7 +42,7 @@ export default async function GroupsPage() {
               <Link href={`/g/${g.id}`} className="block rounded-2xl bg-card p-4 shadow-sm ring-1 ring-border transition hover:shadow-md hover:ring-primary/40">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-lg font-bold">{g.name}</p>
-                  {g.drawn_at ? <Badge className="bg-pine text-white">{t.drawn}</Badge> : <Badge variant="secondary">{t.collecting}</Badge>}
+                  {g.drawn_at ? <Badge className="bg-pine text-primary-foreground">{t.drawn}</Badge> : <Badge variant="secondary">{t.collecting}</Badge>}
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {t.budget}: {fmtMoney(g.budget, lang)} · {t.gift}: {fmtDate(g.gift_date, lang)}
