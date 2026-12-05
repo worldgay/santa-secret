@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 
-const COLORS = ["bg-red-600", "bg-emerald-700", "bg-amber-500", "bg-sky-700", "bg-rose-500", "bg-teal-600"];
+// 700 shades keep the white initial above 4.5:1.
+const COLORS = ["bg-red-700", "bg-emerald-700", "bg-amber-700", "bg-sky-700", "bg-rose-700", "bg-teal-700"];
 
 export function Avatar({ name, url, size = 40, className }: { name: string; url?: string | null; size?: number; className?: string }) {
   const style = { width: size, height: size };

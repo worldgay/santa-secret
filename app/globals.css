@@ -56,9 +56,10 @@
   --muted-foreground: oklch(0.46 0.025 40);
   --accent: oklch(0.94 0.035 85);
   --accent-foreground: oklch(0.34 0.06 60);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.52 0.2 27);
   --border: oklch(0.9 0.02 60);
-  --input: oklch(0.88 0.02 60);
+  /* Field borders need 3:1 against the card (WCAG 1.4.11); decorative borders stay soft. */
+  --input: oklch(0.62 0.025 60);
   --ring: oklch(0.42 0.13 15);
   --pine: oklch(0.4 0.08 160);
   --gold: oklch(0.8 0.14 85);
@@ -89,7 +90,7 @@
   --accent-foreground: oklch(0.9 0.06 85);
   --destructive: oklch(0.7 0.19 22);
   --border: oklch(0.33 0.025 255);
-  --input: oklch(0.36 0.025 255);
+  --input: oklch(0.56 0.03 255);
   --ring: oklch(0.72 0.13 15);
   --pine: oklch(0.76 0.1 160);
   --gold: oklch(0.82 0.13 85);
