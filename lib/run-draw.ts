@@ -12,12 +12,12 @@ import { esc, siteUrl, today } from "@/lib/utils";
  */
 export async function runDraw(groupId: string, t: Dict = dict("ru")): Promise<{ error?: string }> {
   const admin = createAdminClient();
-  const { data: g } = await admin.from("groups").select("id, name, drawn_at").eq("id", groupId).single();
+  const { data: g } = await admin.from("groups").select("id, name, drawn_at, anonymous").eq("id", groupId).single();
   if (!g) return { error: t.draw.notFound };
   if (g.drawn_at) return {};
 
   const [{ data: members }, { data: ex }] = await Promise.all([
-    admin.from("members").select("user_id, profiles(name)").eq("group_id", groupId),
+    admin.from("members").select("user_id, alias, profiles(name)").eq("group_id", groupId),
     admin.from("exclusions").select("a, b").eq("group_id", groupId),
   ]);
   const ids = (members ?? []).map((m) => m.user_id as string);
@@ -25,8 +25,9 @@ export async function runDraw(groupId: string, t: Dict = dict("ru")): Promise<{ 
 
   const res = draw(ids, (ex ?? []).map((e) => [e.a, e.b] as const));
   if (!res.ok) {
-    const who = members!.find((m) => m.user_id === res.stuck)?.profiles as { name?: string } | null;
-    return { error: t.draw.impossible(who?.name ?? t.draw.member) };
+    const m = members!.find((x) => x.user_id === res.stuck);
+    const who = g.anonymous ? (m && t.group.member(m.alias)) : (m?.profiles as { name?: string } | null)?.name;
+    return { error: t.draw.impossible(who ?? t.draw.member) };
   }
 
   // claim the group first so two concurrent draws cannot both write

@@ -14,18 +14,21 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
   const { id } = await params;
   const { supabase, user, group } = await getGroup(id);
   const lang = await getLang();
-  const t = (await getT()).recipient;
-  // RLS: only the row where I am the giver is visible
-  const { data: a } = await supabase.from("assignments").select("receiver_id, bought, received").match({ group_id: id, giver_id: user.id }).maybeSingle();
+  const tt = await getT();
+  const t = tt.recipient;
+  // only my own pair; in anonymous groups the database leaves out the name and id
+  const { data } = await supabase.rpc("my_recipient", { p_group: id });
+  const a = data?.[0] as
+    | { name: string | null; avatar_url: string | null; alias: string; dont_gift: string; bought: boolean; received: boolean }
+    | undefined;
   if (!a) return <EmptyNote icon={Hourglass} text={t.none} />;
 
-  const [{ data: profile }, { data: items }, { data: member }, messages] = await Promise.all([
-    supabase.from("profiles").select("name, avatar_url").eq("id", a.receiver_id).single(),
-    supabase.from("wishlist_items").select("id, title, comment, url, image_url, price").eq("group_id", id).eq("user_id", a.receiver_id).order("created_at"),
-    supabase.from("members").select("dont_gift").match({ group_id: id, user_id: a.receiver_id }).single(),
+  // RLS shows me my own items and my receiver's, nobody else's
+  const [{ data: items }, messages] = await Promise.all([
+    supabase.from("wishlist_items").select("id, title, comment, url, image_url, price").eq("group_id", id).neq("user_id", user.id).order("created_at"),
     loadMessages(id, false),
   ]);
-  const name = profile?.name ?? t.fallbackName;
+  const name = group.anonymous ? tt.group.member(a.alias) : (a.name ?? t.fallbackName);
 
   return (
     <div className="space-y-4">
@@ -33,10 +36,11 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
         <div className="bg-wax px-5 py-6 text-center text-wax-foreground">
           <p className="text-sm opacity-90">{t.youAreSanta}</p>
           <div className="mt-3 flex justify-center">
-            <Avatar name={name} url={profile?.avatar_url} size={88} />
+            <Avatar name={a.name ?? "#"} url={a.avatar_url} size={88} />
           </div>
           <p className="mt-2 font-heading text-2xl font-bold">{name}</p>
           <p className="text-sm opacity-90">{t.budget(fmtMoney(group.budget, lang))}</p>
+          {group.anonymous && <p className="mt-1 text-xs opacity-90">{t.anonHint}</p>}
         </div>
         <CardContent className="space-y-2 pt-4">
           <StatusToggle groupId={id} kind="bought" value={a.bought} />
@@ -59,10 +63,10 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
           ) : (
             <p className="text-sm text-muted-foreground">{t.wishEmpty}</p>
           )}
-          {member?.dont_gift && (
+          {a.dont_gift && (
             <div className="rounded-xl bg-destructive/10 p-3 text-sm">
               <p className="font-bold text-destructive">{t.dontGift}</p>
-              <p className="whitespace-pre-wrap">{member.dont_gift}</p>
+              <p className="whitespace-pre-wrap">{a.dont_gift}</p>
             </div>
           )}
         </CardContent>

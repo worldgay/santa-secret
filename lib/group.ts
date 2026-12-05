@@ -15,7 +15,17 @@ export type Group = {
   owner_id: string;
   drawn_at: string | null;
   revealed_at: string | null;
+  reveal_mode: RevealMode;
+  anonymous: boolean;
 };
+
+export const REVEAL_MODES = ["manual", "auto", "personal", "off"] as const;
+export type RevealMode = (typeof REVEAL_MODES)[number];
+
+/** Whether "who gave whom" is open to the group (the database checks the same rule). */
+export const revealOpen = (g: Group) =>
+  (g.reveal_mode === "manual" && !!g.revealed_at) ||
+  (g.reveal_mode === "auto" && !!g.drawn_at && (!g.gift_date || g.gift_date <= today()));
 
 /** Group visible to the current member (RLS), with auto-draw once the date has come. */
 export const getGroup = cache(async (id: string) => {

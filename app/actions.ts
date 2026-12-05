@@ -101,6 +101,8 @@ export async function createGroup(_: FormState, fd: FormData): Promise<FormState
     p_budget: budget ? Number(budget) : null,
     p_draw_date: str(fd, "draw_date") || null,
     p_gift_date: str(fd, "gift_date") || null,
+    p_reveal_mode: str(fd, "reveal_mode") || "manual",
+    p_anonymous: fd.get("anonymous") === "on",
   });
   if (error) return { error: await friendly(error.message) };
   redirect(`/g/${data}`);
@@ -112,9 +114,13 @@ export async function updateGroup(groupId: string, _: FormState, fd: FormData): 
   const draw = str(fd, "draw_date") || null;
   const gift = str(fd, "gift_date") || null;
   if (draw && gift && gift < draw) return { error: (await getT()).err.giftBeforeDraw };
+  const patch: Record<string, unknown> = { name: str(fd, "name"), budget: budget ? Number(budget) : null, draw_date: draw, gift_date: gift };
+  if (fd.has("reveal_mode")) patch.reveal_mode = str(fd, "reveal_mode");
+  // the checkbox is only rendered before the draw; after it, anonymity stays as it was
+  if (fd.has("anonymous_shown")) patch.anonymous = fd.get("anonymous") === "on";
   const { data, error } = await supabase
     .from("groups")
-    .update({ name: str(fd, "name"), budget: budget ? Number(budget) : null, draw_date: draw, gift_date: gift })
+    .update(patch)
     .eq("id", groupId)
     .select("id");
   if (error || !data?.length) return { error: await friendly(error?.message) };
@@ -130,13 +136,20 @@ export async function joinGroup(_: FormState, fd: FormData): Promise<FormState> 
   redirect(`/g/${data}`);
 }
 
-export async function removeMember(groupId: string, userId: string) {
-  const { supabase, user } = await requireUser();
-  const { data } = await supabase.from("members").delete().eq("group_id", groupId).eq("user_id", userId).select("user_id");
-  if (!data?.length) return { error: (await getT()).err.cantRemove };
-  if (userId === user.id) redirect("/groups");
+/** Organizer removes a member by their group code (works in anonymous groups too). */
+export async function removeMember(groupId: string, alias: string) {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("remove_member", { p_group: groupId, p_alias: alias });
+  if (error) return { error: (await getT()).err.cantRemove };
   revalidatePath(`/g/${groupId}`);
   return {};
+}
+
+export async function leaveGroup(groupId: string) {
+  const { supabase, user } = await requireUser();
+  const { data } = await supabase.from("members").delete().eq("group_id", groupId).eq("user_id", user.id).select("user_id");
+  if (!data?.length) return { error: (await getT()).err.cantRemove };
+  redirect("/groups");
 }
 
 export async function deleteGroup(groupId: string) {

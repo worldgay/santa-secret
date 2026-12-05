@@ -105,6 +105,15 @@ const ru = {
   },
 
   groupForm: {
+    revealMode: "Раскрытие пар",
+    modes: {
+      manual: "Организатор откроет в день вручения",
+      auto: "Откроются сами в день вручения",
+      personal: "Каждый узнает только своего Санту, получив подарок",
+      off: "Никогда не раскрывать",
+    },
+    anonymous: "Анонимная группа",
+    anonymousHint: "Имена скрыты, участники видны только по коду. Даже Санта не узнает имя получателя. После жеребьёвки не меняется.",
     name: "Название",
     namePh: "Офис 2027, Семья, Друзья…",
     budget: "Бюджет подарка, ₸",
@@ -127,6 +136,9 @@ const ru = {
   tabs: { group: "Группа", wishlist: "Вишлист", iGive: "Я дарю", mySanta: "Мой Санта", aria: "Разделы группы" },
 
   group: {
+    member: (alias: string) => `Участник #${alias}`,
+    yourCode: (alias: string) => `Ваш код в группе: #${alias}`,
+    anonNote: "Анонимная группа: имена скрыты, участники видны только по коду.",
     drawnTitle: "Жеребьёвка прошла!",
     whoIGive: "Узнать, кому я дарю",
     whoGaveWhom: "Кто кому дарил",
@@ -216,6 +228,7 @@ const ru = {
   },
 
   recipient: {
+    anonHint: "Анонимная группа: имя скрыто. Ориентируйтесь на вишлист и чат.",
     none: "Пары для вас нет: ваш получатель удалил аккаунт или вы присоединились после жеребьёвки.",
     youAreSanta: "Вы — Тайный Санта для",
     fallbackName: "Получатель",
@@ -230,6 +243,8 @@ const ru = {
   },
 
   santa: {
+    yourCode: (alias: string) => `Ваш код в группе: #${alias}`,
+    santaIs: (name: string) => `Ваш Санта — ${name}`,
     none: "У вас пока нет Тайного Санты: возможно, он удалил аккаунт.",
     have: "У вас есть Тайный Санта",
     desc: "Кто это — секрет. Получили подарок? Отметьте, чтобы Санта порадовался.",
@@ -356,6 +371,15 @@ const en: Dict = {
   },
 
   groupForm: {
+    revealMode: "Reveal pairs",
+    modes: {
+      manual: "The organizer opens them on gift day",
+      auto: "They open by themselves on gift day",
+      personal: "Each person learns only their own Santa after receiving the gift",
+      off: "Never reveal",
+    },
+    anonymous: "Anonymous group",
+    anonymousHint: "Names are hidden; members are shown only by a code. Even the Santa does not learn the receiver's name. Cannot change after the draw.",
     name: "Name",
     namePh: "Office 2027, Family, Friends…",
     budget: "Gift budget, ₸",
@@ -378,6 +402,9 @@ const en: Dict = {
   tabs: { group: "Group", wishlist: "Wishlist", iGive: "I give", mySanta: "My Santa", aria: "Group sections" },
 
   group: {
+    member: (alias: string) => `Member #${alias}`,
+    yourCode: (alias: string) => `Your code in the group: #${alias}`,
+    anonNote: "Anonymous group: names are hidden, members are shown only by a code.",
     drawnTitle: "The draw is done!",
     whoIGive: "See who I'm giving to",
     whoGaveWhom: "Who gave to whom",
@@ -466,6 +493,7 @@ const en: Dict = {
   },
 
   recipient: {
+    anonHint: "Anonymous group: the name is hidden. Use the wishlist and the chat.",
     none: "No pair for you: your recipient deleted their account or you joined after the draw.",
     youAreSanta: "You are the Secret Santa for",
     fallbackName: "Recipient",
@@ -480,6 +508,8 @@ const en: Dict = {
   },
 
   santa: {
+    yourCode: (alias: string) => `Your code in the group: #${alias}`,
+    santaIs: (name: string) => `Your Santa is ${name}`,
     none: "You don't have a Secret Santa yet: they may have deleted their account.",
     have: "You have a Secret Santa",
     desc: "Who it is stays a secret. Got your gift? Mark it to make your Santa happy.",
@@ -604,6 +634,15 @@ const kk: Dict = {
   },
 
   groupForm: {
+    revealMode: "Жұптарды ашу",
+    modes: {
+      manual: "Ұйымдастырушы сыйлық күні ашады",
+      auto: "Сыйлық күні өздігінен ашылады",
+      personal: "Әркім сыйлықты алған соң тек өз Сантасын біледі",
+      off: "Ешқашан ашпау",
+    },
+    anonymous: "Анонимді топ",
+    anonymousHint: "Аттар жасырын, қатысушылар тек код арқылы көрінеді. Санта да алушының атын білмейді. Жеребеден кейін өзгермейді.",
     name: "Атауы",
     namePh: "Кеңсе 2027, Отбасы, Достар…",
     budget: "Сыйлық бюджеті, ₸",
@@ -626,6 +665,9 @@ const kk: Dict = {
   tabs: { group: "Топ", wishlist: "Тілектер", iGive: "Сыйлаймын", mySanta: "Аязым", aria: "Топ бөлімдері" },
 
   group: {
+    member: (alias: string) => `Қатысушы #${alias}`,
+    yourCode: (alias: string) => `Топтағы кодыңыз: #${alias}`,
+    anonNote: "Анонимді топ: аттар жасырын, қатысушылар тек код арқылы көрінеді.",
     drawnTitle: "Жеребе тартылды!",
     whoIGive: "Кімге сыйлайтынымды білу",
     whoGaveWhom: "Кім кімге сыйлады",
@@ -714,6 +756,7 @@ const kk: Dict = {
   },
 
   recipient: {
+    anonHint: "Анонимді топ: аты жасырын. Тілектер тізімі мен чатқа сүйеніңіз.",
     none: "Сізге жұп жоқ: алушыңыз аккаунтын жойған немесе сіз жеребеден кейін қосылғансыз.",
     youAreSanta: "Сіз мына адамның Құпия Аязысыз:",
     fallbackName: "Алушы",
@@ -728,6 +771,8 @@ const kk: Dict = {
   },
 
   santa: {
+    yourCode: (alias: string) => `Топтағы кодыңыз: #${alias}`,
+    santaIs: (name: string) => `Сіздің Сантаңыз — ${name}`,
     none: "Сізде әзірге Құпия Аяз жоқ: ол аккаунтын жойған болуы мүмкін.",
     have: "Сізде Құпия Аяз Ата бар!",
     desc: "Оның кім екені — құпия. Сыйлықты алдыңыз ба? Аяз қуансын деп белгілеңіз.",

@@ -1,6 +1,7 @@
 import { Hourglass } from "lucide-react";
 import { EmptyNote } from "@/components/empty-note";
 import { loadMessages } from "@/app/actions";
+import { Avatar } from "@/components/avatar";
 import { Chat } from "@/components/chat";
 import { StatusToggle } from "@/components/status-toggle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,9 +10,9 @@ import { getT } from "@/lib/i18n-server";
 
 export default async function SantaPage({ params }: PageProps<"/g/[id]/santa">) {
   const { id } = await params;
-  const { supabase } = await getGroup(id);
+  const { supabase, group } = await getGroup(id);
   const [{ data }, messages] = await Promise.all([supabase.rpc("my_santa", { p_group: id }), loadMessages(id, true)]);
-  const me = data?.[0] as { received: boolean } | undefined;
+  const me = data?.[0] as { received: boolean; my_alias: string; santa_name: string | null; santa_avatar: string | null } | undefined;
   const tt = await getT();
   const t = tt.santa;
   if (!me) return <EmptyNote icon={Hourglass} text={t.none} />;
@@ -23,6 +24,13 @@ export default async function SantaPage({ params }: PageProps<"/g/[id]/santa">) 
           <h2 className="text-xl font-bold">{t.have}</h2>
           <p className="text-sm text-muted-foreground">{t.desc}</p>
           <StatusToggle groupId={id} kind="received" value={me.received} />
+          {me.santa_name && (
+            <div className="flex items-center justify-center gap-2 pt-1">
+              {!group.anonymous && <Avatar name={me.santa_name} url={me.santa_avatar} size={32} />}
+              <p className="font-semibold">{t.santaIs(me.santa_name)}</p>
+            </div>
+          )}
+          {group.anonymous && <p className="text-xs text-muted-foreground">{t.yourCode(me.my_alias)}</p>}
         </CardContent>
       </Card>
       <Card>

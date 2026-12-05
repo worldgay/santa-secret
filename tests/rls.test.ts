@@ -47,17 +47,19 @@ describe.skipIf(!local)("RLS: pairs are visible only to the giver", () => {
 
   it("each member (organizer included) reads exactly their own pair", async () => {
     for (const u of users) {
-      const { data } = await u.c.from("assignments").select("*").eq("group_id", gid);
+      const { data } = await u.c.rpc("my_recipient", { p_group: gid });
       expect(data).toHaveLength(1);
-      expect(data![0].giver_id).toBe(u.id);
       expect(data![0].receiver_id).toBe(pairs[u.id]);
+      expect((await u.c.from("assignments").select("giver_id").eq("group_id", gid)).data).toHaveLength(1);
+      // receiver_id is not readable directly any more
+      expect((await u.c.from("assignments").select("receiver_id").eq("group_id", gid)).error).not.toBeNull();
     }
   });
 
   it("anon and outsiders read nothing", async () => {
     const anon = createClient(url, anonKey, { auth: { persistSession: false } });
     expect((await anon.from("assignments").select("*")).data ?? []).toHaveLength(0);
-    expect((await outsider.from("assignments").select("*")).data).toHaveLength(0);
+    expect((await outsider.from("assignments").select("giver_id")).data).toHaveLength(0);
     expect((await outsider.from("groups").select("*").eq("id", gid)).data).toHaveLength(0);
     expect((await outsider.from("members").select("*").eq("group_id", gid)).data).toHaveLength(0);
     expect((await outsider.rpc("group_progress", { p_group: gid })).data ?? []).toHaveLength(0);
@@ -135,13 +137,71 @@ describe.skipIf(!local)("RLS: pairs are visible only to the giver", () => {
     // signed-in users cannot use it even with the header (policies are for anon only)
     const { data: sess } = await users[1].c.auth.getSession();
     const u = createClient(url, anonKey, { auth: { persistSession: false }, global: { headers: { "x-app-secret": secret, Authorization: `Bearer ${sess.session!.access_token}` } } });
-    expect((await u.from("assignments").select("*").eq("group_id", gid)).data).toHaveLength(1);
+    expect((await u.from("assignments").select("giver_id").eq("group_id", gid)).data).toHaveLength(1);
     // emails: server only; wrong secret gets nothing, signed-in users cannot call it
     const ids = users.map((x) => x.id);
     expect((await as(secret).rpc("svc_user_emails", { p_ids: ids })).data).toHaveLength(4);
     expect((await as("wrong").rpc("svc_user_emails", { p_ids: ids })).data ?? []).toHaveLength(0);
     expect((await u.rpc("svc_user_emails", { p_ids: ids })).error).not.toBeNull();
     execSync(`docker exec supabase_db_santa-secret psql -U postgres -c "delete from private.app_secret where hash = '${hash}'"`);
+  });
+
+  it("anonymous group: members are codes, the giver never learns the receiver", async () => {
+    const [a, b, c] = [await makeUser(11), await makeUser(12), await makeUser(13)];
+    const { data: ag, error } = await a.c.rpc("create_group", { p_name: "Anon", p_budget: null, p_draw_date: null, p_gift_date: null, p_reveal_mode: "auto", p_anonymous: true });
+    expect(error).toBeNull();
+    const { data: g } = await a.c.from("groups").select("invite_code, anonymous").eq("id", ag).single();
+    expect(g!.anonymous).toBe(true);
+    for (const u of [b, c]) await u.c.rpc("join_group", { p_code: g!.invite_code });
+
+    // others are visible only by code
+    expect((await b.c.from("members").select("user_id").eq("group_id", ag)).data).toEqual([{ user_id: b.id }]);
+    const { data: list } = await b.c.rpc("group_members", { p_group: ag });
+    expect(list).toHaveLength(3);
+    expect(JSON.stringify(list)).not.toContain(a.id);
+    expect(JSON.stringify(list)).not.toContain("User 11");
+    expect(list!.filter((m: { is_owner: boolean }) => m.is_owner)).toHaveLength(0); // organizer hidden too
+    expect((await b.c.from("profiles").select("id").eq("id", c.id)).data).toHaveLength(0);
+
+    // organizer removes by code only; members cannot
+    const cAlias = (await c.c.rpc("group_members", { p_group: ag })).data!.find((m: { is_me: boolean }) => m.is_me).alias;
+    expect((await b.c.rpc("remove_member", { p_group: ag, p_alias: cAlias })).error).not.toBeNull();
+
+    const p = { [a.id]: b.id, [b.id]: c.id, [c.id]: a.id };
+    await admin.from("assignments").insert(Object.entries(p).map(([giver_id, receiver_id]) => ({ group_id: ag, giver_id, receiver_id })));
+    await admin.from("groups").update({ drawn_at: new Date().toISOString() }).eq("id", ag);
+
+    await b.c.from("wishlist_items").insert({ group_id: ag, user_id: b.id, title: "Шарф" });
+    const { data: mine } = await a.c.rpc("my_recipient", { p_group: ag });
+    expect(mine![0].receiver_id).toBeNull();
+    expect(mine![0].name).toBeNull();
+    expect((await a.c.from("wishlist_items").select("title").eq("group_id", ag).neq("user_id", a.id)).data).toEqual([{ title: "Шарф" }]);
+    expect((await c.c.from("wishlist_items").select("title").eq("group_id", ag)).data).toHaveLength(0);
+
+    // anonymity is locked after the draw; reveal (auto, no gift date) shows codes, not names
+    expect((await a.c.from("groups").update({ anonymous: false }).eq("id", ag)).error).not.toBeNull();
+    const { data: rev } = await c.c.rpc("group_reveal", { p_group: ag });
+    expect(rev).toHaveLength(3);
+    expect(JSON.stringify(rev)).not.toContain("User 1");
+    expect(rev!.every((r: { giver_name: string }) => r.giver_name.startsWith("#"))).toBe(true);
+  });
+
+  it("reveal modes: off never opens, personal shows only my own Santa after receiving", async () => {
+    const [a, b, c] = [await makeUser(21), await makeUser(22), await makeUser(23)];
+    const { data: og } = await a.c.rpc("create_group", { p_name: "Off", p_budget: null, p_draw_date: null, p_gift_date: null, p_reveal_mode: "off" });
+    const { data: g } = await a.c.from("groups").select("invite_code").eq("id", og).single();
+    for (const u of [b, c]) await u.c.rpc("join_group", { p_code: g!.invite_code });
+    const p = { [a.id]: b.id, [b.id]: c.id, [c.id]: a.id };
+    await admin.from("assignments").insert(Object.entries(p).map(([giver_id, receiver_id]) => ({ group_id: og, giver_id, receiver_id })));
+    await admin.from("groups").update({ drawn_at: new Date().toISOString() }).eq("id", og);
+    expect((await a.c.rpc("reveal_group", { p_group: og })).error).not.toBeNull();
+    expect((await a.c.rpc("group_reveal", { p_group: og })).data).toHaveLength(0);
+
+    expect((await a.c.from("groups").update({ reveal_mode: "personal" }).eq("id", og)).error).toBeNull();
+    expect((await b.c.rpc("my_santa", { p_group: og })).data![0].santa_name).toBeNull();
+    await b.c.rpc("set_received", { p_group: og, p_value: true });
+    expect((await b.c.rpc("my_santa", { p_group: og })).data![0].santa_name).toBe("User 21");
+    expect((await b.c.rpc("group_reveal", { p_group: og })).data).toHaveLength(0);
   });
 
   it("delete_me removes only the caller and their data", async () => {
