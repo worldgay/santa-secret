@@ -10,7 +10,9 @@ export function LangSelect() {
   const lang = useLang();
   const t = useT();
   return (
-    <form action={setLang} className="relative flex h-11 items-center text-sm font-semibold text-muted-foreground hover:text-foreground">
+    // key: React resets a form after its action runs, back to the old defaultValue; a new key per
+    // language remounts the select so it shows the language the page now has.
+    <form key={lang} action={setLang} className="relative flex h-11 items-center text-sm font-semibold text-muted-foreground hover:text-foreground">
       <Globe aria-hidden className="pointer-events-none absolute left-2 size-4" />
       <select
         name="lang"
