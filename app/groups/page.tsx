@@ -28,12 +28,21 @@ export default async function GroupsPage() {
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t.title}</h1>
         {groups.length > 0 && (
-          <Link href="/groups/new" className={buttonVariants()}>
+          <Link href="/groups/new" className={cn(buttonVariants(), "max-sm:hidden")}>
             <Plus aria-hidden data-icon="inline-start" />
             {t.new}
           </Link>
         )}
       </div>
+      {groups.length > 0 && (
+        // Phones: the main action sits at the bottom, within thumb reach.
+        <div data-bottom-tabs className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden">
+          <Link href="/groups/new" className={cn(buttonVariants({ size: "lg" }), "w-full")}>
+            <Plus aria-hidden data-icon="inline-start" />
+            {t.new}
+          </Link>
+        </div>
+      )}
 
       {groups.length === 0 ? (
         // Empty state carries the one primary action instead of the header button.
