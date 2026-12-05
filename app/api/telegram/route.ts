@@ -2,6 +2,21 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { parseLinkPayload, tgSend } from "@/lib/telegram";
 import { siteUrl } from "@/lib/utils";
 
+// Points the bot at this deployment. Idempotent and harmless to repeat: it can only
+// set our own URL with our own secret, so open the route once after setting the env vars.
+export async function GET() {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (!token || !secret) return Response.json({ ok: false, error: "bot not configured" }, { status: 503 });
+  const res = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ url: `${siteUrl()}/api/telegram`, secret_token: secret, allowed_updates: ["message"] }),
+  });
+  const { ok, description } = (await res.json().catch(() => ({}))) as { ok?: boolean; description?: string };
+  return Response.json({ ok: !!ok, description });
+}
+
 // Telegram webhook: links a chat to a user via /start <signed payload>.
 export async function POST(req: Request) {
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET;

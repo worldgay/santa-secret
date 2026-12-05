@@ -65,6 +65,5 @@ npm test                    # тесты алгоритма + проверки R
 1. Создать проект Supabase, применить `supabase/migrations/*.sql`. В Auth → URL Configuration указать адрес сайта и добавить `<SITE>/auth/confirm**` в Redirect URLs (нужно для сброса пароля). Для писем Auth лучше подключить свой SMTP (например, Brevo): встроенный отправляет всего несколько писем в час.
 2. Импортировать репозиторий в Vercel, задать переменные из `.env.example`. Вместо service-role ключа можно задать `APP_SECRET` и записать его sha256 в `private.app_secret`.
 3. Email-уведомления: задать `BREVO_API_KEY` и `EMAIL_FROM` (подтверждённый в Brevo отправитель). Без них уведомления уходят только в Telegram.
-4. Telegram: создать бота у @BotFather, задать `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` и вызвать
-   `https://api.telegram.org/bot<TOKEN>/setWebhook?url=<SITE>/api/telegram&secret_token=<SECRET>`.
+4. Telegram: создать бота у @BotFather, задать `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` (любая случайная строка), задеплоить и один раз открыть `<SITE>/api/telegram` — сайт сам подключит вебхук.
 5. Cron (`vercel.json`) раз в сутки запускает автожеребьёвку и напоминания о дне вручения.
