@@ -33,14 +33,17 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
   return (
     <div className="space-y-4">
       <Card className="overflow-hidden">
-        <div className="bg-wax px-5 py-6 text-center text-wax-foreground">
-          <p className="text-sm opacity-90">{t.youAreSanta}</p>
-          <div className="mt-3 flex justify-center">
-            <Avatar name={a.name ?? "#"} url={a.avatar_url} size={88} />
+        <div className="relative overflow-hidden bg-wax px-5 py-6 text-center text-wax-foreground">
+          <div aria-hidden className="snow" />
+          <div className="relative">
+            <p className="text-sm opacity-90">{t.youAreSanta}</p>
+            <div className="mt-3 flex justify-center">
+              <Avatar name={a.name ?? "#"} url={a.avatar_url} size={88} />
+            </div>
+            <p className="mt-2 font-heading text-2xl font-bold">{name}</p>
+            <p className="text-sm opacity-90">{t.budget(fmtMoney(group.budget, lang))}</p>
+            {group.anonymous && <p className="mt-1 text-xs opacity-90">{t.anonHint}</p>}
           </div>
-          <p className="mt-2 font-heading text-2xl font-bold">{name}</p>
-          <p className="text-sm opacity-90">{t.budget(fmtMoney(group.budget, lang))}</p>
-          {group.anonymous && <p className="mt-1 text-xs opacity-90">{t.anonHint}</p>}
         </div>
         <CardContent className="space-y-2 pt-4">
           <StatusToggle groupId={id} kind="bought" value={a.bought} />

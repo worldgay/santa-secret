@@ -32,6 +32,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={lang} className={cn("h-full antialiased", dark && "dark")}>
       <body className="min-h-full flex flex-col">
+        <div aria-hidden className="snow-ground" />
         <I18nProvider lang={lang}>
           <header className="sticky top-0 z-20 border-b border-border bg-card/90 backdrop-blur">
             <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
@@ -48,10 +49,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <LoginLink label={t.login} />
               )}
             </div>
+            <div aria-hidden className="garland"><span /><span /><span /></div>
           </header>
           <main className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>
           {/* Signed-in users find language and theme in the profile, like a settings screen. */}
-          {!uid && <footer className="py-4"><Prefs className="justify-center" /></footer>}
+          {!uid && <footer className="relative z-10 py-4"><Prefs className="justify-center" /></footer>}
           <Toaster position="top-center" richColors theme={dark ? "dark" : "light"} />
         </I18nProvider>
       </body>

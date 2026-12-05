@@ -39,8 +39,9 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
     <div className="space-y-4">
       <Stages labels={[tt.groups.collecting, t.drawTitle, tt.groups.gift]} current={stage} />
       {drawn ? (
-        <Card className="bg-ribbon text-ribbon-foreground ring-0">
-          <CardContent className="space-y-3">
+        <Card className="relative overflow-hidden bg-ribbon text-ribbon-foreground ring-0">
+          <div aria-hidden className="snow" />
+          <CardContent className="relative space-y-3">
             <p className="font-heading text-xl font-bold">{t.drawnTitle}</p>
             {/* One big action per state; "who I give to" is also a tab, so after the reveal it steps aside. */}
             {revealOpen(group) ? (

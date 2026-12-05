@@ -6,7 +6,8 @@ Source of truth for interface values. Code tokens live in `app/globals.css`; kee
 
 Apple-like and neutral: grey ground, white (light) or raised grey (dark) grouped surfaces without borders,
 one festive red for actions, green only for "done". The festive part lives in a few signature surfaces
-(gift tag, wax seal, story slides), not in the whole palette.
+(gift tag, wax seal, story slides) plus one quiet layer on every page (header garland, sparse snow on the ground),
+not in the whole palette.
 
 - Target: calm, premium, trustworthy about secrecy.
 - Avoid: several accent colours on one screen, coloured avatars, borders around every block, emoji as icons, marketing filler.
@@ -25,6 +26,8 @@ one festive red for actions, green only for "done". The festive part lives in a 
 | Danger | `--destructive` | same red light / 0.7 0.19 22 dark | delete and errors, always as text or tint, never filled |
 | Done | `--pine` | 0.52 0.14 150 / 0.78 0.17 150 | done badges (`bg-pine/15 text-pine`), progress, prices |
 | Signature surfaces | `--wax`, `--ribbon` | deep red / deep green, white text | recipient hero, drawn card, story slides |
+| Garland gold | `--gold` | 0.8 0.14 85 / 0.82 0.13 85 | garland bulb, gift-tag accents |
+| Snow | `--snow` | 0.8 0.03 250 / white 45% | ground snow dots (decorative, no contrast requirement) |
 
 Avatars without a photo are grey gradient monograms (zinc 500 to 600, white letter >= 4.8:1), as in Contacts.
 
@@ -57,6 +60,8 @@ always next to a text label or with an `sr-only` label. No emoji in UI chrome (T
 
 - Landing shows the same gift tag as a preview of what the giver sees, with snow kept inside it.
 - Invite page (`/join/[code]`) is a gift tag: red seal over the top edge, dashed inner border, facts in one divided row.
+- Header garland: the header border is the wire; red, gold and pine bulbs every 22px hang from it on every page.
+- Snow falls inside the landing gift tag, the "draw done" ribbon card and the recipient wax hero, and sparsely on the page ground.
 - Group page opens with a 3-stage strip (gathering, draw, gift day): done stages filled with a check, current stage ringed.
 
 ## Controls and actions
@@ -90,7 +95,9 @@ always next to a text label or with an `sr-only` label. No emoji in UI chrome (T
 ## Motion
 
 - Button press: `scale-[0.97]` on `:active` (`components/ui/button.tsx`).
-- Snowfall (`.snow`): only inside the landing gift-tag preview, never over text; stops under `prefers-reduced-motion`.
+- Snowfall (`.snow`): inside signature surfaces (landing gift tag, drawn card, recipient hero), always under the content layer; stops under `prefers-reduced-motion`.
+- Ground snow (`.snow-ground`): fixed layer behind `main`, 48 s per cycle, visible only between opaque surfaces; static under reduced motion.
+- Garland (`.garland`): bulbs breathe to 45% opacity over 3.2 s, three colours out of phase; the only ambient loop allowed in chrome; static under reduced motion.
 - Reveal page is a story sequence (intro, one pair per slide, outro list): giver enters from above, receiver from below, 420 ms, slides alternate wax/ribbon colour; reduced motion uses a 200 ms fade. Tap right/left or arrow keys; no auto-advance.
 
 ## Rules from major design systems
