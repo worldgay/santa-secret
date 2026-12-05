@@ -27,10 +27,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </Link>
       </section>
 
-      {/* What the giver sees after the draw: the gift tag, with snow kept inside it. */}
-      <figure aria-hidden className="relative overflow-hidden rounded-3xl bg-secondary/40 px-6 pb-8 pt-10">
-        <div className="snow" />
-        <div className="relative mx-auto max-w-xs rounded-3xl bg-card p-2 shadow-lg">
+      {/* Example of what the giver sees after the draw, captioned so guests don't read it as their own pair. */}
+      <figure className="relative overflow-hidden rounded-3xl bg-secondary/40 px-6 pb-6 pt-10">
+        <div className="snow" aria-hidden />
+        <div aria-hidden className="relative mx-auto max-w-xs rounded-3xl bg-card p-2 shadow-lg">
           <span className="absolute -top-5 left-1/2 grid size-10 -translate-x-1/2 place-items-center rounded-full bg-primary text-primary-foreground ring-4 ring-card">
             <Gift className="size-5" strokeWidth={2} />
           </span>
@@ -47,6 +47,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </ul>
           </div>
         </div>
+        <figcaption className="relative mt-5 text-center text-sm text-muted-foreground">{t.demoCaption}</figcaption>
       </figure>
 
       <section>
