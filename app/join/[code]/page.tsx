@@ -41,7 +41,7 @@ export default async function JoinPage({ params }: PageProps<"/join/[code]">) {
 
   // Invitation as a gift tag: wax seal on top, perforated inner edge, facts in one row.
   return (
-    <article className="relative mx-auto mt-6 max-w-md rounded-3xl bg-card p-2 shadow-sm ring-1 ring-border">
+    <article className="relative mx-auto mt-6 max-w-md rounded-3xl bg-card p-2 ring-1 ring-border">
       <span aria-hidden className="absolute -top-5 left-1/2 grid size-10 -translate-x-1/2 place-items-center rounded-full bg-primary text-primary-foreground shadow-md ring-4 ring-background">
         <Gift className="size-5" strokeWidth={2} />
       </span>

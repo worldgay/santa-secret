@@ -35,7 +35,7 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
           <div className="mt-3 flex justify-center">
             <Avatar name={name} url={profile?.avatar_url} size={88} />
           </div>
-          <p className="mt-2 text-2xl font-extrabold">{name}</p>
+          <p className="mt-2 font-heading text-2xl font-bold">{name}</p>
           <p className="text-sm opacity-90">{t.budget(fmtMoney(group.budget, lang))}</p>
         </div>
         <CardContent className="space-y-2 pt-4">

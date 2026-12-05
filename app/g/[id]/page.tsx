@@ -38,7 +38,7 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
       {drawn ? (
         <Card className="bg-ribbon text-ribbon-foreground ring-0">
           <CardContent className="space-y-3">
-            <p className="text-lg font-extrabold">{t.drawnTitle}</p>
+            <p className="font-heading text-xl font-bold">{t.drawnTitle}</p>
             <Link href={`/g/${id}/recipient`} className={cn(buttonVariants({ size: "lg" }), "w-full bg-card text-foreground hover:bg-card/90")}>
               {t.whoIGive}
             </Link>

@@ -36,7 +36,7 @@ export function GroupTabs({ id, drawn }: { id: string; drawn: boolean }) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "group flex flex-col items-center gap-1 whitespace-nowrap py-0.5 text-xs font-semibold transition-colors",
-                  "sm:flex-row sm:justify-center sm:gap-1.5 sm:rounded-2xl sm:px-1 sm:py-1.5 sm:text-sm sm:font-bold sm:ring-1",
+                  "sm:flex-row sm:justify-center sm:gap-1.5 sm:h-11 sm:rounded-full sm:px-1 sm:text-sm sm:font-bold sm:ring-1",
                   active
                     ? "text-primary sm:bg-primary sm:text-primary-foreground sm:ring-primary"
                     : "text-muted-foreground sm:bg-card sm:text-foreground sm:ring-border sm:hover:bg-muted",

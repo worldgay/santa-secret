@@ -29,7 +29,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </Link>
         </div>
       </section>
-      <section className="rounded-3xl bg-card p-6 ring-1 ring-border sm:p-8">
+      <section className="rounded-xl bg-card p-6 ring-1 ring-foreground/10 sm:p-8">
         <h2 className="text-xl font-bold">{t.howTitle}</h2>
         <ol className="mt-5">
           {t.steps.map(([title, text], i) => (
