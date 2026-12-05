@@ -39,18 +39,18 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
         <Card className="bg-ribbon text-ribbon-foreground ring-0">
           <CardContent className="space-y-3">
             <p className="font-heading text-xl font-bold">{t.drawnTitle}</p>
-            <Link href={`/g/${id}/recipient`} className={cn(buttonVariants({ size: "lg" }), "w-full bg-ribbon-foreground text-ribbon hover:bg-ribbon-foreground/90")}>
-              {t.whoIGive}
-            </Link>
+            {/* One big action per state; "who I give to" is also a tab, so after the reveal it steps aside. */}
             {group.revealed_at ? (
-              <Link href={`/g/${id}/reveal`} className={cn(buttonVariants({ variant: "outline" }), "w-full border-current/40 bg-transparent text-inherit hover:bg-current/10 hover:text-inherit dark:border-current/40 dark:bg-transparent")}>
+              <Link href={`/g/${id}/reveal`} className={cn(buttonVariants({ size: "lg" }), "w-full bg-ribbon-foreground text-ribbon hover:bg-ribbon-foreground/90")}>
                 {t.whoGaveWhom}
               </Link>
             ) : (
-              isOwner &&
-              (!group.gift_date || group.gift_date <= today()) && (
-                <RevealButton groupId={id} />
-              )
+              <>
+                <Link href={`/g/${id}/recipient`} className={cn(buttonVariants({ size: "lg" }), "w-full bg-ribbon-foreground text-ribbon hover:bg-ribbon-foreground/90")}>
+                  {t.whoIGive}
+                </Link>
+                {isOwner && (!group.gift_date || group.gift_date <= today()) && <RevealButton groupId={id} />}
+              </>
             )}
           </CardContent>
         </Card>
@@ -73,7 +73,7 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
             <CardDescription>{t.progressDesc}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Progress label={t.bought} value={p.bought} total={p.total} of={t.of(p.bought, p.total)} color="bg-gold" />
+            <Progress label={t.bought} value={p.bought} total={p.total} of={t.of(p.bought, p.total)} color="bg-pine" />
             <Progress label={t.received} value={p.received} total={p.total} of={t.of(p.received, p.total)} color="bg-pine" />
           </CardContent>
         </Card>

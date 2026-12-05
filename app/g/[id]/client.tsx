@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Share2 } from "lucide-react";
+import { ArrowLeftRight, Share2, Trash2 } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { addExclusion, revealGroup, startDraw } from "@/app/actions";
@@ -101,13 +101,15 @@ export function ExclusionForm({ groupId, members }: { groupId: string; members: 
 }
 
 /** Small button that calls a bound server action, optionally after confirm(). */
-export function ActionButton({ action, label, confirm }: { action: () => Promise<unknown>; label: string; confirm?: string }) {
+export function ActionButton({ action, label, confirm, icon }: { action: () => Promise<unknown>; label: string; confirm?: string; icon?: boolean }) {
   const [pending, start] = useTransition();
   return (
     <Button
       variant="ghost"
-      size="sm"
-      className="text-destructive hover:text-destructive"
+      size={icon ? "icon" : "sm"}
+      aria-label={icon ? label : undefined}
+      title={icon ? label : undefined}
+      className={icon ? "-my-1 text-muted-foreground hover:text-destructive" : "text-destructive hover:text-destructive"}
       disabled={pending}
       onClick={() => {
         if (confirm && !window.confirm(confirm)) return;
@@ -117,7 +119,7 @@ export function ActionButton({ action, label, confirm }: { action: () => Promise
         });
       }}
     >
-      {pending ? "…" : label}
+      {pending ? "…" : icon ? <Trash2 aria-hidden className="size-4" /> : label}
     </Button>
   );
 }
@@ -127,8 +129,8 @@ export function RevealButton({ groupId }: { groupId: string }) {
   const t = useT().group;
   return (
     <Button
-      variant="outline"
-      className="w-full border-current/40 bg-transparent text-inherit hover:bg-current/10 hover:text-inherit dark:border-current/40 dark:bg-transparent"
+      variant="ghost"
+      className="w-full text-inherit underline underline-offset-4 hover:bg-current/10 hover:text-inherit dark:hover:bg-current/10"
       disabled={pending}
       onClick={() => {
         if (!window.confirm(t.revealConfirm)) return;

@@ -1,8 +1,11 @@
+import { Plus } from "lucide-react";
 import { deleteWish } from "@/app/actions";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { WishItem } from "@/components/wish-item";
 import { getGroup } from "@/lib/group";
 import { getT } from "@/lib/i18n-server";
+import { cn } from "@/lib/utils";
 import { ActionButton } from "../client";
 import { DontGiftForm, WishForm } from "./forms";
 
@@ -28,14 +31,21 @@ export default async function WishlistPage({ params }: PageProps<"/g/[id]/wishli
             <ul className="space-y-2">
               {items.map((w) => (
                 <WishItem key={w.id} w={w}>
-                  <ActionButton action={deleteWish.bind(null, id, w.id)} label={tt.remove} />
+                  <ActionButton action={deleteWish.bind(null, id, w.id)} label={tt.remove} icon />
                 </WishItem>
               ))}
             </ul>
           ) : (
             <p className="text-sm text-muted-foreground">{t.empty}</p>
           )}
-          <WishForm groupId={id} />
+          {/* Collapsed behind one button once there is something in the list. */}
+          <details open={!items?.length} className="group">
+            <summary className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full cursor-pointer list-none group-open:hidden [&::-webkit-details-marker]:hidden")}>
+              <Plus aria-hidden data-icon="inline-start" />
+              {t.addMore}
+            </summary>
+            <WishForm groupId={id} />
+          </details>
         </CardContent>
       </Card>
 

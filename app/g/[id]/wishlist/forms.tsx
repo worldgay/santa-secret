@@ -36,7 +36,11 @@ export function WishForm({ groupId }: { groupId: string }) {
   };
 
   return (
-    <form ref={ref} action={action} className="space-y-3 border-t border-dashed pt-4">
+    <form ref={ref} action={action} className="space-y-3 pt-2">
+      <div className="space-y-1.5">
+        <Label htmlFor="title">{t.what}</Label>
+        <Input id="title" name="title" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t.whatPh} />
+      </div>
       <div className="space-y-1.5">
         <Label htmlFor="url">{t.url}</Label>
         <Input id="url" name="url" type="url" maxLength={1000} defaultValue={kept("url")} placeholder={t.urlPh} onBlur={(e) => pull(e.target.value)} />
@@ -50,10 +54,6 @@ export function WishForm({ groupId }: { groupId: string }) {
         )}
         <input type="hidden" name="image_url" value={preview.image ?? ""} />
         <input type="hidden" name="price" value={preview.price ?? ""} />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="title">{t.what}</Label>
-        <Input id="title" name="title" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t.whatPh} />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="comment">{t.comment}</Label>
