@@ -55,11 +55,12 @@ export async function runDraw(groupId: string, t: Dict = dict("ru")): Promise<{ 
 /** Draws every group whose draw date has come. Used by cron and page visits. */
 export async function runDueDraws(groupId?: string) {
   const admin = createAdminClient();
-  let q = admin.from("groups").select("id, owner_id, name").is("drawn_at", null).lte("draw_date", today());
+  let q = admin.from("groups").select("id, owner_id, name, draw_date").is("drawn_at", null).lte("draw_date", today());
   if (groupId) q = q.eq("id", groupId);
   const { data } = await q;
   for (const g of data ?? []) {
     const { error } = await runDraw(g.id);
-    if (error && !groupId) await notify([g.owner_id], `⚠️ Автожеребьёвка в группе «${esc(g.name)}» не прошла: ${esc(error)}`);
+    // Retried daily until it succeeds, but the owner hears about a failure once: on the draw date itself.
+    if (error && !groupId && g.draw_date === today()) await notify([g.owner_id], `⚠️ Автожеребьёвка в группе «${esc(g.name)}» не прошла: ${esc(error)}`);
   }
 }
