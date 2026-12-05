@@ -224,7 +224,7 @@
     radial-gradient(2px 2px at 110px 250px, var(--snow), transparent),
     radial-gradient(3px 3px at 330px 290px, var(--snow), transparent);
   background-size: 360px 320px;
-  animation: snow-ground 48s linear infinite;
+  animation: snow-ground 18s linear infinite;
 }
 @keyframes snow-ground {
   to { background-position: 80px 320px; }
