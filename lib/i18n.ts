@@ -24,6 +24,8 @@ const ru = {
   remove: "Удалить",
   noLimit: "без лимита",
   genericError: "Что-то пошло не так",
+  retry: "Попробовать снова",
+  errorHint: "Страница не загрузилась. Проверьте интернет и попробуйте снова.",
   checkFields: "Проверьте поля формы",
   db: {} as Record<string, string>,
 
@@ -265,6 +267,8 @@ const en: Dict = {
   remove: "Remove",
   noLimit: "no limit",
   genericError: "Something went wrong",
+  retry: "Try again",
+  errorHint: "The page didn't load. Check your connection and try again.",
   checkFields: "Please check the form fields",
   db: {
     "Группа с таким кодом не найдена": "No group with this code",
@@ -509,6 +513,8 @@ const kk: Dict = {
   remove: "Жою",
   noLimit: "шектеусіз",
   genericError: "Бірдеңе дұрыс болмады",
+  retry: "Қайталау",
+  errorHint: "Бет жүктелмеді. Интернетті тексеріп, қайталап көріңіз.",
   checkFields: "Форма өрістерін тексеріңіз",
   db: {
     "Группа с таким кодом не найдена": "Мұндай коды бар топ табылмады",
