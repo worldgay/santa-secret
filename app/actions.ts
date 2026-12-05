@@ -33,6 +33,10 @@ export async function setTheme(fd: FormData) {
 }
 
 // ───────── auth ─────────
+/** Server-side lookup; with email confirmation on, Supabase itself does not say whether an email is taken. */
+const emailExists = async (email: string) =>
+  !!(await createAdminClient().rpc("svc_email_exists", { p_email: email })).data;
+
 export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   const name = str(fd, "name");
   const email = str(fd, "email");
@@ -40,6 +44,7 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   const t = await getT();
   if (!name || name.length > 60) return { error: t.auth.nameReq };
   if (password.length < 6) return { error: t.auth.pwdShort };
+  if (await emailExists(email)) return { error: t.auth.emailTaken };
   const supabase = await createClient();
   const next = safeNext(str(fd, "next"));
   const { data, error } = await supabase.auth.signUp({
@@ -54,18 +59,23 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
 
 export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email: str(fd, "email"), password: String(fd.get("password") ?? "") });
+  const email = str(fd, "email");
+  const { error } = await supabase.auth.signInWithPassword({ email, password: String(fd.get("password") ?? "") });
   if (error) {
     const t = (await getT()).auth;
-    return { error: error.code === "email_not_confirmed" ? t.notConfirmed : t.badCreds };
+    if (error.code === "email_not_confirmed") return { error: t.notConfirmed };
+    return { error: (await emailExists(email)) ? t.badCreds : t.noAccount };
   }
   redirect(safeNext(str(fd, "next")));
 }
 
-/** Always answers the same, so the form does not reveal which emails have accounts. */
 export async function requestReset(_: FormState, fd: FormData): Promise<FormState> {
+  const email = str(fd, "email");
+  const t = (await getT()).auth;
+  if (!(await emailExists(email))) return { error: t.noAccount };
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(str(fd, "email"), { redirectTo: `${siteUrl()}/auth/confirm?next=/reset` });
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${siteUrl()}/auth/confirm?next=/reset` });
+  if (error) return { error: error.status === 429 ? t.tooMany : t.signUpFailed + error.message };
   return { ok: true };
 }
 

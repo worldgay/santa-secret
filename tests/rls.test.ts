@@ -143,6 +143,11 @@ describe.skipIf(!local)("RLS: pairs are visible only to the giver", () => {
     expect((await as(secret).rpc("svc_user_emails", { p_ids: ids })).data).toHaveLength(4);
     expect((await as("wrong").rpc("svc_user_emails", { p_ids: ids })).data ?? []).toHaveLength(0);
     expect((await u.rpc("svc_user_emails", { p_ids: ids })).error).not.toBeNull();
+    const { data: me } = await admin.auth.admin.getUserById(users[0].id);
+    expect((await as(secret).rpc("svc_email_exists", { p_email: me.user!.email!.toUpperCase() })).data).toBe(true);
+    expect((await as(secret).rpc("svc_email_exists", { p_email: "nobody@test.local" })).data).toBe(false);
+    expect((await as("wrong").rpc("svc_email_exists", { p_email: me.user!.email! })).data).toBe(false);
+    expect((await u.rpc("svc_email_exists", { p_email: me.user!.email! })).error).not.toBeNull();
     execSync(`docker exec supabase_db_santa-secret psql -U postgres -c "delete from private.app_secret where hash = '${hash}'"`);
   });
 
