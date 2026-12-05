@@ -8,7 +8,7 @@ export async function GET(req: Request) {
   if (!process.env.CRON_SECRET || req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
     return new Response("forbidden", { status: 403 });
   }
-  await runDueDraws();
+  await runDueDraws(undefined, true);
 
   const admin = createAdminClient();
   const { data: groups } = await admin
