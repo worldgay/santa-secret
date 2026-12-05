@@ -42,6 +42,12 @@ export async function POST(req: Request) {
     await tgSend(chatId, "Уведомления отключены. Включить снова можно в профиле на сайте.");
     return Response.json({ ok: true });
   }
-  await tgSend(chatId, `Привет! Я бот «Тайного Санты» 🎄\nЧтобы получать уведомления, нажмите «Подключить Telegram» в профиле: ${siteUrl()}/profile`);
+  const { data: linked } = await createAdminClient().from("tg_links").select("chat_id").eq("chat_id", chatId).limit(1);
+  await tgSend(
+    chatId,
+    linked?.length
+      ? `Уведомления уже подключены 🎄 Пишите Санте и получателю на сайте: ${siteUrl()}/groups\nОтключить уведомления: /stop`
+      : `Привет! Я бот «Тайного Санты» 🎄\nЧтобы получать уведомления, нажмите «Подключить Telegram» в профиле: ${siteUrl()}/profile`,
+  );
   return Response.json({ ok: true });
 }
