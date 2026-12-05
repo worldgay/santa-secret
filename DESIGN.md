@@ -61,8 +61,10 @@ always next to a text label or with an `sr-only` label. No emoji in UI chrome (T
 
 - Landing shows the same gift tag as a preview of what the giver sees, with snow kept inside it.
 - Invite page (`/join/[code]`) is a gift tag: red seal over the top edge, dashed inner border, facts in one divided row.
-- Header garland: a twisted green wire sags under the header; red, gold and pine bulbs hang from it every 14px on every page. Wire and bulbs are Blender renders (public/garland/*.webp, 4x density); halos are CSS.
+- Header garland: a twisted green wire sags under the header; red, gold and pine bulbs (15px) hang from it every 22px on every page. Wire and bulbs are Blender renders (public/garland/*.webp, 4x density); halos are CSS.
 - Winter horizon (`components/winter-ground.tsx`): two snowy ridges of flat spruce silhouettes with snow caps and a front drift, fixed to the bottom of the viewport behind the snow and all content (110–170px, raised above the bottom bar on phones). Static, generated from a fixed seed.
+- Festive fall (`components/festive.tsx`): twelve gifts, candy canes, stars and baubles (26–36px) drift down behind the content, stars spin, the rest tumble; six on phones.
+- Hanging baubles: from `lg` up, red, gold and pine glass balls on strings hang from the header into the side margins (4 per side at `2xl`), sway idly and swing with the garland on scroll.
 - Snow falls inside the landing gift tag, the "draw done" ribbon card and the recipient wax hero, and sparsely on the page ground.
 - Group page opens with a 3-stage strip (gathering, draw, gift day): done stages filled with a check, current stage ringed.
 
@@ -99,7 +101,8 @@ always next to a text label or with an `sr-only` label. No emoji in UI chrome (T
 - Button press: `scale-[0.97]` on `:active` (`components/ui/button.tsx`).
 - Snowfall (`.snow`): inside signature surfaces (landing gift tag, drawn card, recipient hero), always under the content layer; stops under `prefers-reduced-motion`.
 - Ground snow (`.snow-ground`): fixed layer behind `main`, 48 s per cycle, visible only between opaque surfaces; static under reduced motion.
-- Garland (`.garland`, components/garland.tsx): bulbs dim and their halos fade over 3.2 s, three colours out of phase; scrolling pushes the bulbs and a damped spring swings them back (max 22 deg, about 2 s). The only ambient loop allowed in chrome; no swing and no glow loop under reduced motion.
+- Garland (`.garland`, components/garland.tsx): bulbs dim and their halos fade over 3.2 s, three colours out of phase; scrolling pushes the bulbs and a damped spring swings them back (max 22 deg, about 2 s). No swing and no glow loop under reduced motion.
+- Festive fall: 21–33 s per item, linear, behind content; hanging baubles sway ±6 deg over 4–5.5 s. Both exist because the user asked for a livelier page; the fall is hidden and the sway stops under reduced motion.
 - Reveal page is a story sequence (intro, one pair per slide, outro list): giver enters from above, receiver from below, 420 ms, slides alternate wax/ribbon colour; reduced motion uses a 200 ms fade. Tap right/left or arrow keys; no auto-advance.
 
 ## Rules from major design systems

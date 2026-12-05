@@ -5,6 +5,7 @@ import Script from "next/script";
 import { Avatar } from "@/components/avatar";
 import { Garland } from "@/components/garland";
 import { WinterGround } from "@/components/winter-ground";
+import { Baubles, FestiveFall } from "@/components/festive";
 import { I18nProvider } from "@/components/i18n";
 import { LoginLink } from "@/components/login-link";
 import { TgMiniApp } from "@/components/tg-mini-app";
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={lang} className={cn("h-full antialiased", dark && "dark")} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
         <WinterGround />
+        <FestiveFall />
         <div aria-hidden className="snow-ground" />
         <I18nProvider lang={lang}>
           <header className="sticky top-0 z-20 border-b border-border bg-card/90 backdrop-blur">
@@ -56,6 +58,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               )}
             </div>
             <Garland />
+            <Baubles />
           </header>
           <main className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>
           {/* Signed-in users find language and theme in the profile, like a settings screen. */}
