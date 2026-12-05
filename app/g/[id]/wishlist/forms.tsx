@@ -1,6 +1,6 @@
 "use client";
 
-import { Tag } from "lucide-react";
+import { Plus, Tag } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { addWish, previewLink, saveDontGift } from "@/app/actions";
 import { FormResult, Submit, useKeptAction } from "@/components/form-bits";
@@ -36,7 +36,7 @@ export function WishForm({ groupId }: { groupId: string }) {
   };
 
   return (
-    <form ref={ref} action={action} className="space-y-3 rounded-xl border border-dashed p-3">
+    <form ref={ref} action={action} className="space-y-3 border-t border-dashed pt-4">
       <div className="space-y-1.5">
         <Label htmlFor="url">{t.url}</Label>
         <Input id="url" name="url" type="url" maxLength={1000} defaultValue={kept("url")} placeholder={t.urlPh} onBlur={(e) => pull(e.target.value)} />
@@ -60,7 +60,10 @@ export function WishForm({ groupId }: { groupId: string }) {
         <Input id="comment" name="comment" maxLength={1000} defaultValue={kept("comment")} placeholder={t.commentPh} />
       </div>
       <FormResult state={state} success={t.added} />
-      <Submit className="w-full">{t.add}</Submit>
+      <Submit className="w-full">
+        <Plus aria-hidden data-icon="inline-start" />
+        {t.add}
+      </Submit>
     </form>
   );
 }
@@ -72,7 +75,7 @@ export function DontGiftForm({ groupId, value }: { groupId: string; value: strin
     <form action={action} className="space-y-3">
       <Textarea name="dont_gift" defaultValue={kept("dont_gift") ?? value} maxLength={500} rows={3} aria-label={tt.wish.dontAria} placeholder={tt.wish.dontPh} />
       <FormResult state={state} success={tt.saved} />
-      <Submit variant="secondary">{tt.save}</Submit>
+      <Submit variant="secondary" className="w-full sm:w-auto">{tt.save}</Submit>
     </form>
   );
 }

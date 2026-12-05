@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { ArrowLeftRight, Check } from "lucide-react";
 import Link from "next/link";
 import { deleteGroup, removeExclusion, removeMember } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
@@ -39,11 +39,11 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
         <Card className="bg-ribbon text-ribbon-foreground ring-0">
           <CardContent className="space-y-3">
             <p className="text-lg font-extrabold">{t.drawnTitle}</p>
-            <Link href={`/g/${id}/recipient`} className={cn(buttonVariants({ size: "lg" }), "h-11 w-full bg-card text-base text-foreground hover:bg-card/90")}>
+            <Link href={`/g/${id}/recipient`} className={cn(buttonVariants({ size: "lg" }), "w-full bg-card text-foreground hover:bg-card/90")}>
               {t.whoIGive}
             </Link>
             {group.revealed_at ? (
-              <Link href={`/g/${id}/reveal`} className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-11 w-full border-current/40 bg-transparent text-base text-inherit hover:bg-current/10 hover:text-inherit")}>
+              <Link href={`/g/${id}/reveal`} className={cn(buttonVariants({ variant: "outline" }), "w-full border-current/40 bg-transparent text-inherit hover:bg-current/10 hover:text-inherit dark:border-current/40 dark:bg-transparent")}>
                 {t.whoGaveWhom}
               </Link>
             ) : (
@@ -130,8 +130,8 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
               {exclusions?.length ? (
                 <ul className="space-y-2">
                   {exclusions.map((e) => (
-                    <li key={e.a + e.b} className="flex items-center justify-between gap-2 rounded-xl bg-muted px-3 py-2 text-sm">
-                      <span className="font-semibold">{nameOf(e.a)} ⇄ {nameOf(e.b)}</span>
+                    <li key={e.a + e.b} className="flex items-center justify-between gap-2 rounded-lg bg-muted py-1 pl-3 pr-1 text-sm">
+                      <span className="flex min-w-0 items-center gap-1.5 font-semibold">{nameOf(e.a)}<ArrowLeftRight aria-hidden className="size-4 shrink-0 text-muted-foreground" /><span className="sr-only">, </span>{nameOf(e.b)}</span>
                       <ActionButton action={removeExclusion.bind(null, id, e.a, e.b)} label={t.unexclude} />
                     </li>
                   ))}
@@ -141,9 +141,9 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
             </CardContent>
           </Card>
 
-          <details className="rounded-2xl bg-card p-4 ring-1 ring-border">
-            <summary className="cursor-pointer font-bold">{t.settings}</summary>
-            <div className="mt-4 space-y-4">
+          <details className="rounded-xl bg-card px-4 ring-1 ring-foreground/10">
+            <summary className="flex min-h-12 cursor-pointer items-center font-heading font-semibold">{t.settings}</summary>
+            <div className="space-y-4 pb-4">
               <GroupForm group={group} />
               <ActionButton action={deleteGroup.bind(null, id)} confirm={t.deleteConfirm} label={t.deleteGroup} />
             </div>

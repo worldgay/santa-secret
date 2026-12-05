@@ -21,10 +21,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <h1 className="max-w-md text-4xl font-bold leading-tight text-primary sm:text-5xl">{t.title}</h1>
         <p className="mt-4 max-w-md text-base text-muted-foreground">{t.lead}</p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Link href="/login?mode=register" className={cn(buttonVariants({ size: "lg" }), "h-11 px-6 text-base")}>
+          <Link href="/login?mode=register" className={buttonVariants({ size: "lg" })}>
             {t.start}
           </Link>
-          <Link href="/login" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-11 px-6 text-base")}>
+          <Link href="/login" className={buttonVariants({ size: "lg", variant: "outline" })}>
             {t.haveAccount}
           </Link>
         </div>

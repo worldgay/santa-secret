@@ -86,7 +86,7 @@ const ru = {
 
   groups: {
     title: "Мои группы",
-    new: "+ Новая группа",
+    new: "Новая группа",
     newTitle: "Новая группа",
     emptyTitle: "Пока нет групп",
     emptyText: "Создайте свою или вступите по коду приглашения.",
@@ -208,7 +208,7 @@ const ru = {
     comment: "Комментарий",
     commentPh: "Размер 39, лучше красные",
     added: "Добавлено в вишлист",
-    add: "+ Добавить",
+    add: "Добавить",
   },
 
   recipient: {
@@ -333,7 +333,7 @@ const en: Dict = {
 
   groups: {
     title: "My groups",
-    new: "+ New group",
+    new: "New group",
     newTitle: "New group",
     emptyTitle: "No groups yet",
     emptyText: "Create your own or join with an invite code.",
@@ -454,7 +454,7 @@ const en: Dict = {
     comment: "Comment",
     commentPh: "Size 39, red preferred",
     added: "Added to wishlist",
-    add: "+ Add",
+    add: "Add",
   },
 
   recipient: {
@@ -577,7 +577,7 @@ const kk: Dict = {
 
   groups: {
     title: "Менің топтарым",
-    new: "+ Жаңа топ",
+    new: "Жаңа топ",
     newTitle: "Жаңа топ",
     emptyTitle: "Әзірге топтар жоқ",
     emptyText: "Өз тобыңызды құрыңыз немесе шақыру коды арқылы қосылыңыз.",
@@ -698,7 +698,7 @@ const kk: Dict = {
     comment: "Түсініктеме",
     commentPh: "Өлшемі 39, қызылы жақсы",
     added: "Тілектер тізіміне қосылды",
-    add: "+ Қосу",
+    add: "Қосу",
   },
 
   recipient: {

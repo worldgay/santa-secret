@@ -13,10 +13,11 @@ export function JoinForm({ code }: { code?: string }) {
       {code ? (
         <input type="hidden" name="code" value={code} />
       ) : (
-        <Input name="code" required defaultValue={kept("code")} placeholder={t.codePh} aria-label={t.codeAria} className="h-10 uppercase" />
+        <Input name="code" required defaultValue={kept("code")} placeholder={t.codePh} aria-label={t.codeAria} className="uppercase" />
       )}
       <FormResult state={state} />
-      <Submit className="h-10 w-full">{t.join}</Submit>
+      {/* With a code from the invite link joining is the only action; on /groups it sits under "New group". */}
+      <Submit size={code ? "lg" : "default"} variant={code ? "default" : "secondary"} className="w-full">{t.join}</Submit>
     </form>
   );
 }

@@ -33,9 +33,14 @@ export function GroupForm({ group }: { group?: Group }) {
           <Input id="gift_date" name="gift_date" type="date" defaultValue={kept("gift_date") ?? group?.gift_date ?? ""} />
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">{t.hint}</p>
+      <p className="text-sm text-muted-foreground">{t.hint}</p>
       <FormResult state={state} success={tt.saved} />
-      <Submit className="h-11 w-full text-base">{group ? tt.save : t.create}</Submit>
+      {/* Editing lives in collapsed settings under the draw card, so it stays secondary there. */}
+      {group ? (
+        <Submit variant="secondary" className="w-full sm:w-auto">{tt.save}</Submit>
+      ) : (
+        <Submit size="lg" className="w-full">{t.create}</Submit>
+      )}
     </form>
   );
 }

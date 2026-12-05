@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeftRight, Share2 } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { addExclusion, revealGroup, startDraw } from "@/app/actions";
@@ -18,19 +19,18 @@ export function CopyInvite({ link, code }: { link: string; code: string }) {
   return (
     <div className="space-y-2">
       <div className="flex gap-2">
-        <Input readOnly value={link} aria-label={t.inviteAria} className="h-10" onFocus={(e) => e.target.select()} />
-        <Button size="lg" className="h-10" onClick={() => copy(link)}>{t.copy}</Button>
+        <Input readOnly value={link} aria-label={t.inviteAria} onFocus={(e) => e.target.select()} />
+        <Button variant="secondary" onClick={() => copy(link)}>{t.copy}</Button>
       </div>
       <div className="flex items-center gap-2 text-sm">
         <span className="text-muted-foreground">{t.code}</span>
-        <button type="button" onClick={() => copy(code)} className="rounded-lg bg-accent px-2.5 py-1 font-mono text-base font-bold tracking-widest">
+        <button type="button" onClick={() => copy(code)} className="h-11 rounded-lg bg-accent px-3 font-mono text-base font-bold tracking-widest text-accent-foreground">
           {code}
         </button>
-        {(
-          <Button variant="outline" size="sm" onClick={() => ("share" in navigator ? navigator.share({ title: tt.appName, text: t.shareText, url: link }).catch(() => {}) : copy(link))}>
-            {t.share}
-          </Button>
-        )}
+        <Button variant="outline" className="ml-auto" onClick={() => ("share" in navigator ? navigator.share({ title: tt.appName, text: t.shareText, url: link }).catch(() => {}) : copy(link))}>
+          <Share2 aria-hidden data-icon="inline-start" />
+          {t.share}
+        </Button>
       </div>
     </div>
   );
@@ -47,10 +47,12 @@ export function DrawButton({ groupId, count }: { groupId: string; count: number 
     <div className="space-y-2">
       {error && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">{error}</p>}
       {sure ? (
+        // Confirm row: cancel first, the committing action last (right), as in HIG and Carbon dialogs.
         <div className="flex gap-2">
+          <Button size="lg" variant="outline" onClick={() => setSure(false)}>{tt.cancel}</Button>
           <Button
             size="lg"
-            className="h-11 flex-1 text-base"
+            className="flex-1"
             disabled={pending}
             onClick={() =>
               start(async () => {
@@ -63,14 +65,13 @@ export function DrawButton({ groupId, count }: { groupId: string; count: number 
           >
             {pending ? t.drawing : t.drawYes}
           </Button>
-          <Button size="lg" variant="outline" className="h-11" onClick={() => setSure(false)}>{tt.cancel}</Button>
         </div>
       ) : (
-        <Button size="lg" className="h-11 w-full text-base" onClick={() => setSure(true)}>
+        <Button size="lg" className="w-full" onClick={() => setSure(true)}>
           {t.runDraw(count)}
         </Button>
       )}
-      <p className="text-xs text-muted-foreground">{t.drawLock}</p>
+      <p className="text-sm text-muted-foreground">{t.drawLock}</p>
     </div>
   );
 }
@@ -79,7 +80,7 @@ export function ExclusionForm({ groupId, members }: { groupId: string; members: 
   const [state, action] = useActionState(addExclusion.bind(null, groupId), undefined);
   const t = useT().group;
   if (members.length < 2) return null;
-  const select = "h-10 w-full rounded-lg border border-input bg-background px-2 text-sm";
+  const select = "h-11 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base md:text-sm";
   return (
     <form action={action} className="space-y-2">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
@@ -87,7 +88,7 @@ export function ExclusionForm({ groupId, members }: { groupId: string; members: 
           <option value="" disabled>{t.who}</option>
           {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </select>
-        <span aria-hidden>⇄</span>
+        <ArrowLeftRight aria-hidden className="size-4 text-muted-foreground" />
         <select name="b" aria-label={t.secondAria} className={select} required defaultValue="">
           <option value="" disabled>{t.withWhom}</option>
           {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
@@ -106,7 +107,7 @@ export function ActionButton({ action, label, confirm }: { action: () => Promise
     <Button
       variant="ghost"
       size="sm"
-      className="text-destructive"
+      className="text-destructive hover:text-destructive"
       disabled={pending}
       onClick={() => {
         if (confirm && !window.confirm(confirm)) return;
@@ -126,9 +127,8 @@ export function RevealButton({ groupId }: { groupId: string }) {
   const t = useT().group;
   return (
     <Button
-      size="lg"
       variant="outline"
-      className="h-11 w-full border-current/40 bg-transparent text-base text-inherit hover:bg-current/10 hover:text-inherit"
+      className="w-full border-current/40 bg-transparent text-inherit hover:bg-current/10 hover:text-inherit dark:border-current/40 dark:bg-transparent"
       disabled={pending}
       onClick={() => {
         if (!window.confirm(t.revealConfirm)) return;

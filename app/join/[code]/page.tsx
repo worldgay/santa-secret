@@ -2,10 +2,12 @@ import { Gift, Users } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { JoinForm } from "@/app/groups/join-form";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDate, fmtMoney } from "@/lib/i18n";
 import { getLang, getT } from "@/lib/i18n-server";
+import { cn } from "@/lib/utils";
 
 export default async function JoinPage({ params }: PageProps<"/join/[code]">) {
   const { code } = await params;
@@ -24,7 +26,7 @@ export default async function JoinPage({ params }: PageProps<"/join/[code]">) {
         <CardContent className="py-6 text-center">
           <p className="font-bold">{t.notFound}</p>
           <p className="text-sm text-muted-foreground">{t.notFoundHint}</p>
-          <Link className="mt-3 inline-block text-primary underline" href="/groups">{t.toGroups}</Link>
+          <Link className={cn(buttonVariants({ variant: "outline" }), "mt-4")} href="/groups">{t.toGroups}</Link>
         </CardContent>
       </Card>
     );

@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,30 +19,40 @@ export default async function GroupsPage() {
     .eq("user_id", user.id)
     .order("joined_at", { ascending: false });
   const lang = await getLang();
-  const t = (await getT()).groups;
+  const tt = await getT();
+  const t = tt.groups;
   const groups = (data ?? []).map((m) => m.groups as unknown as G).filter(Boolean);
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold">{t.title}</h1>
-        <Link href="/groups/new" className={cn(buttonVariants({ size: "lg" }), "h-10 px-4")}>{t.new}</Link>
+        <h1 className="text-2xl font-bold">{t.title}</h1>
+        {groups.length > 0 && (
+          <Link href="/groups/new" className={buttonVariants()}>
+            <Plus aria-hidden data-icon="inline-start" />
+            {t.new}
+          </Link>
+        )}
       </div>
 
       {groups.length === 0 ? (
+        // Empty state carries the one primary action instead of the header button.
         <Card>
-          <CardContent className="py-6 text-center">
-            <p className="font-semibold">{t.emptyTitle}</p>
-            <p className="text-sm text-muted-foreground">{t.emptyText}</p>
+          <CardContent className="space-y-4 py-2">
+            <div>
+              <p className="font-heading text-lg font-semibold">{t.emptyTitle}</p>
+              <p className="text-sm text-muted-foreground">{t.emptyText}</p>
+            </div>
+            <Link href="/groups/new" className={cn(buttonVariants({ size: "lg" }), "w-full")}>{tt.groupForm.create}</Link>
           </CardContent>
         </Card>
       ) : (
         <ul className="space-y-3">
           {groups.map((g) => (
             <li key={g.id}>
-              <Link href={`/g/${g.id}`} className="block rounded-2xl bg-card p-4 shadow-sm ring-1 ring-border transition hover:shadow-md hover:ring-primary/40">
+              <Link href={`/g/${g.id}`} className="block rounded-xl bg-card p-4 ring-1 ring-foreground/10 transition-colors hover:ring-primary/50 active:bg-muted">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-lg font-bold">{g.name}</p>
+                  <p className="font-heading text-lg font-semibold">{g.name}</p>
                   {g.drawn_at ? <Badge className="bg-pine text-primary-foreground">{t.drawn}</Badge> : <Badge variant="secondary">{t.collecting}</Badge>}
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -56,7 +67,7 @@ export default async function GroupsPage() {
 
       <Card>
         <CardContent className="space-y-2">
-          <p className="font-bold">{t.haveCode}</p>
+          <p className="font-heading font-semibold">{t.haveCode}</p>
           <JoinForm />
         </CardContent>
       </Card>

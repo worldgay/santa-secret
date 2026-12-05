@@ -7,7 +7,7 @@ export default async function NewGroupPage() {
   await requireUser();
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold">{(await getT()).groups.newTitle}</h1>
+      <h1 className="text-2xl font-bold">{(await getT()).groups.newTitle}</h1>
       <Card>
         <CardContent>
           <GroupForm />
