@@ -13,7 +13,7 @@ export function JoinForm({ code }: { code?: string }) {
       {code ? (
         <input type="hidden" name="code" value={code} />
       ) : (
-        <Input name="code" required defaultValue={kept("code")} placeholder={t.codePh} aria-label={t.codeAria} className="uppercase" />
+        <Input name="code" required defaultValue={kept("code")} placeholder={t.codePh} aria-label={t.codeAria} className="uppercase placeholder:normal-case" />
       )}
       <FormResult state={state} />
       {/* With a code from the invite link joining is the only action; on /groups it sits under "New group". */}
