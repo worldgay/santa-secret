@@ -1,0 +1,39 @@
+"use client";
+
+import { Bell as BellIcon } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { useT } from "@/components/i18n";
+import { createClient } from "@/lib/supabase/client";
+
+/** Header bell: unread count from the server, live increments over Realtime (RLS lets only the owner receive rows). */
+export function Bell({ uid, unread }: { uid: string; unread: number }) {
+  const t = useT().notif;
+  const [count, setCount] = useState(unread);
+
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`bell:${uid}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${uid}` }, (p) => {
+        setCount((c) => c + 1);
+        toast((p.new as { body: string }).body);
+      })
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [uid]);
+
+  return (
+    <Link href="/notifications" aria-label={t.aria(count)} className="relative grid size-11 place-items-center rounded-full text-muted-foreground hover:text-foreground">
+      <BellIcon aria-hidden className="size-5" />
+      {count > 0 && (
+        <span aria-hidden className="absolute right-1 top-1 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[0.6875rem] font-bold leading-none text-primary-foreground">
+          {count > 9 ? "9+" : count}
+        </span>
+      )}
+    </Link>
+  );
+}

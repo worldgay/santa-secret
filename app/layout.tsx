@@ -3,6 +3,7 @@ import { Gift } from "lucide-react";
 import Link from "next/link";
 import Script from "next/script";
 import { Avatar } from "@/components/avatar";
+import { Bell } from "@/components/bell";
 import { Garland } from "@/components/garland";
 import { WinterGround } from "@/components/winter-ground";
 import { Baubles, FestiveFall } from "@/components/festive";
@@ -31,9 +32,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [{ data }, lang, dark] = await Promise.all([supabase.auth.getClaims(), getLang(), isDark()]);
   const t = await getT();
   const uid = data?.claims?.sub;
-  const profile = uid
-    ? (await supabase.from("profiles").select("name, avatar_url").eq("id", uid).single()).data
-    : null;
+  const [profile, unread] = uid
+    ? await Promise.all([
+        supabase.from("profiles").select("name, avatar_url").eq("id", uid).single().then((r) => r.data),
+        supabase.from("notifications").select("id", { count: "exact", head: true }).eq("read", false).then((r) => r.count ?? 0),
+      ])
+    : [null, 0];
 
   return (
     // telegram-web-app.js writes --tg-viewport-* vars into <html style> before hydration
@@ -51,6 +55,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               </Link>
               <div className="flex items-center gap-1">
               <LangSelect />
+              {uid && <Bell key={unread} uid={uid} unread={unread} />}
               {profile ? (
                 <Link href="/profile" className="-mr-1 flex h-11 min-w-11 items-center justify-end gap-2 px-1 text-sm font-semibold" aria-label={t.profileAria}>
                   <span className="hidden sm:inline">{profile.name}</span>

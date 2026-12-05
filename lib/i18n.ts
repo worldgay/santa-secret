@@ -36,6 +36,10 @@ const ru = {
     lead: "Соберите группу, и сервис сам решит, кто кому дарит. Свою пару видит только даритель, даже организатор не знает чужих.",
     start: "Собрать группу",
     demoCaption: "Пример: так после жеребьёвки даритель видит свою пару",
+    untilNY: "До Нового года",
+    tryDemo: "Попробовать за минуту",
+    tryDemoHint: "Без регистрации: группа из 5 человек, жеребьёвка уже прошла, Санта ждёт в чате.",
+    demoFailed: "Не получилось создать демо. Попробуйте через минуту.",
     demoLabel: "Вы дарите",
     demoName: "Айгерим",
     demoWishes: ["Тёплые носки", "Книга", "Не сладкое"],
@@ -160,6 +164,19 @@ const ru = {
     ] as [string, string][],
   },
 
+  notif: { title: "Уведомления", empty: "Пока пусто. Сюда придут жеребьёвка, сообщения и напоминания.", aria: (n: number) => (n ? `Уведомления: ${n} новых` : "Уведомления") },
+  demo: {
+    group: "Офис: демо",
+    you: "Гость",
+    bots: [
+      ["Айгерим", ["Тёплые носки", "Книга о путешествиях"]],
+      ["Данияр", ["Настольная игра", "Термокружка"]],
+      ["Мадина", ["Свеча с ароматом хвои", "Пазл на 1000 деталей"]],
+      ["Ержан", ["Наушники", "Шоколад"]],
+    ] as [string, string[]][],
+    dontGift: "Только не сладкое",
+    hello: "Привет! Я твой Тайный Санта 🎅 Какой у тебя размер одежды?",
+  },
   tabs: { group: "Группа", wishlist: "Вишлист", iGive: "Я дарю", mySanta: "Мой Санта", aria: "Разделы группы" },
 
   group: {
@@ -173,6 +190,10 @@ const ru = {
     inviteDesc: "Отправьте ссылку или код. Вступить можно до жеребьёвки.",
     progressTitle: "Прогресс группы",
     progressDesc: "Только общий счёт, без пар.",
+    privacyTitle: "Проверка анонимности",
+    privacyRows: (n: number, total: number) => `Запрос к таблице пар от вашего имени вернул ${n} из ${total}: только вашу пару.`,
+    privacyOwner: "Вы организатор, но чужих пар не видите: доступ закрыт в самой базе данных, а не в интерфейсе.",
+    privacyMember: "Организатор видит столько же: только свою пару.",
     bought: "Подарки куплены",
     received: "Подарки получены",
     of: (v: number, t: number) => `${v} из ${t}`,
@@ -335,6 +356,10 @@ const en: Dict = {
     lead: "Gather your group and the app decides who gives to whom. Only the giver sees their pair, not even the organizer knows the others.",
     start: "Start a group",
     demoCaption: "Example: how the giver sees their pair after the draw",
+    untilNY: "Until New Year",
+    tryDemo: "Try it in a minute",
+    tryDemoHint: "No sign-up: a group of 5, the draw is done, your Santa is waiting in the chat.",
+    demoFailed: "Could not create the demo. Try again in a minute.",
     demoLabel: "You give to",
     demoName: "Aigerim",
     demoWishes: ["Warm socks", "A book", "No sweets"],
@@ -459,6 +484,19 @@ const en: Dict = {
     ] as [string, string][],
   },
 
+  notif: { title: "Notifications", empty: "Nothing yet. The draw, messages and reminders will show up here.", aria: (n: number) => (n ? `Notifications: ${n} new` : "Notifications") },
+  demo: {
+    group: "Office: demo",
+    you: "Guest",
+    bots: [
+      ["Aigerim", ["Warm socks", "A travel book"]],
+      ["Daniyar", ["Board game", "Travel mug"]],
+      ["Madina", ["Pine-scented candle", "1000-piece puzzle"]],
+      ["Yerzhan", ["Headphones", "Chocolate"]],
+    ] as [string, string[]][],
+    dontGift: "Nothing sweet, please",
+    hello: "Hi! I'm your Secret Santa 🎅 What clothing size are you?",
+  },
   tabs: { group: "Group", wishlist: "Wishlist", iGive: "I give", mySanta: "My Santa", aria: "Group sections" },
 
   group: {
@@ -472,6 +510,10 @@ const en: Dict = {
     inviteDesc: "Send the link or code. Members can join until the draw.",
     progressTitle: "Group progress",
     progressDesc: "Totals only, no pairs.",
+    privacyTitle: "Anonymity check",
+    privacyRows: (n: number, total: number) => `The pairs table returned ${n} of ${total} rows for you: only your own pair.`,
+    privacyOwner: "You are the organizer and still cannot see other pairs: access is closed in the database itself, not just in the interface.",
+    privacyMember: "The organizer sees the same: only their own pair.",
     bought: "Gifts bought",
     received: "Gifts received",
     of: (v, t) => `${v} of ${t}`,
@@ -631,6 +673,10 @@ const kk: Dict = {
     lead: "Топ жинаңыз, кім кімге сыйлайтынын сервис өзі анықтайды. Өз жұбын тек сыйлаушы көреді, ұйымдастырушы да басқалардың жұбын білмейді.",
     start: "Топ құру",
     demoCaption: "Мысал: жеребеден кейін сыйлаушы өз жұбын осылай көреді",
+    untilNY: "Жаңа жылға дейін",
+    tryDemo: "Бір минутта байқап көру",
+    tryDemoHint: "Тіркелусіз: 5 адамдық топ, жеребе тартылды, Санта чатта күтіп отыр.",
+    demoFailed: "Демо жасалмады. Бір минуттан кейін қайталаңыз.",
     demoLabel: "Сіз сыйлайсыз",
     demoName: "Әйгерім",
     demoWishes: ["Жылы шұлық", "Кітап", "Тәтті емес"],
@@ -755,6 +801,19 @@ const kk: Dict = {
     ] as [string, string][],
   },
 
+  notif: { title: "Хабарламалар", empty: "Әзірге бос. Жеребе, хабарламалар мен еске салғыштар осында келеді.", aria: (n: number) => (n ? `Хабарламалар: ${n} жаңа` : "Хабарламалар") },
+  demo: {
+    group: "Кеңсе: демо",
+    you: "Қонақ",
+    bots: [
+      ["Әйгерім", ["Жылы шұлық", "Саяхат туралы кітап"]],
+      ["Данияр", ["Үстел ойыны", "Термокружка"]],
+      ["Мадина", ["Шырша иісті шам", "1000 бөлшекті пазл"]],
+      ["Ержан", ["Құлаққап", "Шоколад"]],
+    ] as [string, string[]][],
+    dontGift: "Тек тәтті емес",
+    hello: "Сәлем! Мен сенің Құпия Сантаңмын 🎅 Киім өлшемің қандай?",
+  },
   tabs: { group: "Топ", wishlist: "Тілектер", iGive: "Сыйлаймын", mySanta: "Аязым", aria: "Топ бөлімдері" },
 
   group: {
@@ -768,6 +827,10 @@ const kk: Dict = {
     inviteDesc: "Сілтемені немесе кодты жіберіңіз. Жеребеге дейін қосылуға болады.",
     progressTitle: "Топ прогресі",
     progressDesc: "Тек жалпы сандар: кім кімге сыйлайтынын ешкім көрмейді.",
+    privacyTitle: "Анонимдікті тексеру",
+    privacyRows: (n: number, total: number) => `Жұптар кестесі сіздің атыңыздан ${total} жолдың ${n} жолын қайтарды: тек өз жұбыңызды.`,
+    privacyOwner: "Сіз ұйымдастырушысыз, бірақ басқалардың жұбын көрмейсіз: қолжетімділік интерфейсте емес, дерекқордың өзінде жабық.",
+    privacyMember: "Ұйымдастырушы да осыны ғана көреді: тек өз жұбын.",
     bought: "Сатып алынған сыйлықтар",
     received: "Алынған сыйлықтар",
     of: (v, t) => `${t} ішінен ${v}`,
@@ -903,5 +966,5 @@ export function fmtMoney(n: number | null | undefined, lang: Lang) {
 }
 
 export function fmtTime(iso: string, lang: Lang) {
-  return new Date(iso).toLocaleString(LOCALE[lang], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleString(LOCALE[lang], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Almaty" });
 }

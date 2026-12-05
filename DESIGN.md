@@ -68,6 +68,9 @@ always next to a text label or with an `sr-only` label. No emoji in UI chrome (T
 - Snow falls inside the landing gift tag, the "draw done" ribbon card and the recipient wax hero, and sparsely on the page ground.
 - Group page opens with a 3-stage strip (gathering, draw, gift day): done stages filled with a check, current stage ringed. Under it a live countdown to the draw (before it) or to gift day (after it), local midnight in Almaty; at zero the page refreshes so the due draw runs.
 - Invite card: link, code, share, and a "Show QR code" disclosure (dark on white, 224px, downloadable SVG) for a room of people.
+- After the draw the progress card ends with an "Anonymity check" note (muted surface, pine ShieldCheck): how many pair rows the user's own query returned (always 1).
+- Header bell (44px, between the language select and the avatar) for signed-in users: primary badge with the unread count (9+), live over Realtime with a toast; /notifications lists the last 50 on one card surface, unread marked with a primary dot, all marked read on open.
+- Landing hero: a pill countdown to New Year (Almaty midnight) above the title; under the main action a secondary "Try it in a minute" button with a one-line hint.
 
 ## Controls and actions
 

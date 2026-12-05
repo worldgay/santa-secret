@@ -2,29 +2,37 @@ import { Gift, MessageCircle, Shuffle, Users } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Avatar } from "@/components/avatar";
+import { Countdown } from "@/components/countdown";
+import { DemoButton } from "@/components/demo-button";
 import { buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n-server";
 import { cn } from "@/lib/utils";
 
 const STEP_ICONS = [Users, Shuffle, MessageCircle];
+const NEW_YEAR = "2027-01-01T00:00:00+05:00"; // Almaty midnight
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (data.user) redirect("/groups");
   const { deleted } = await searchParams;
-  const t = (await getT()).home;
+  const tt = await getT();
+  const t = tt.home;
 
   return (
     <div className="space-y-10 pt-2">
       {deleted && <p className="rounded-lg bg-secondary px-4 py-3 text-sm text-secondary-foreground">{t.deleted}</p>}
       <section>
+        <div className="mb-4 inline-flex rounded-full bg-secondary/60 px-4 py-1">
+          <Countdown target={NEW_YEAR} label={t.untilNY} units={tt.group.units} />
+        </div>
         <h1 className="max-w-md text-4xl font-bold leading-tight sm:text-5xl">{t.title}</h1>
         <p className="mt-3 max-w-md text-base text-muted-foreground">{t.lead}</p>
         <Link href="/login?mode=register" className={cn(buttonVariants({ size: "lg" }), "mt-6 w-full sm:w-auto")}>
           {t.start}
         </Link>
+        <DemoButton label={t.tryDemo} hint={t.tryDemoHint} />
       </section>
 
       {/* Example of what the giver sees after the draw, captioned so guests don't read it as their own pair. */}

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { isLang } from "@/lib/i18n";
 import { getT } from "@/lib/i18n-server";
 import { fetchPreview, type LinkPreview } from "@/lib/link-preview";
+import { createDemo } from "@/lib/demo";
 import { runDraw } from "@/lib/run-draw";
 import { createAdminClient, createClient, requireUser } from "@/lib/supabase/server";
 import { notify } from "@/lib/telegram";
@@ -323,4 +324,24 @@ export async function sendMessage(groupId: string, toSanta: boolean, body: strin
     );
   }
   return {};
+}
+
+// ───────── notifications ─────────
+export async function markNotificationsRead() {
+  const { supabase, user } = await requireUser();
+  await supabase.from("notifications").update({ read: true }).eq("user_id", user.id).eq("read", false);
+  revalidatePath("/", "layout");
+}
+
+// ───────── demo ─────────
+export async function startDemo(): Promise<FormState> {
+  const t = await getT();
+  let gid: string;
+  try {
+    gid = await createDemo(t);
+  } catch (e) {
+    console.error("demo failed", e);
+    return { error: t.home.demoFailed };
+  }
+  redirect(`/g/${gid}`);
 }

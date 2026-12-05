@@ -26,3 +26,16 @@ export const cookieAttrs =
   process.env.NODE_ENV === "production" ? ({ sameSite: "none", secure: true } as const) : ({ sameSite: "lax" } as const);
 
 export const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+/** Accounts made by "try it in a minute" live under a reserved domain and never get email. */
+export const DEMO_DOMAIN = "demo.santa-secret.invalid";
+export const isDemoEmail = (email: string) => email.endsWith(`@${DEMO_DOMAIN}`);
+
+/** Bell entry from a bot message: the text without its link, and the link as a site path. */
+export function bellEntry(text: string) {
+  const link = /https?:\/\/\S+/.exec(text)?.[0];
+  const body = (link ? text.replace(link, "") : text)
+    .replace(/[:\s]+$/, "")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  return { body, url: link ? new URL(link).pathname : null };
+}

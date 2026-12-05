@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { emailSend } from "@/lib/email";
 import { createAdminClient } from "@/lib/supabase/server";
-import { siteUrl } from "@/lib/utils";
+import { bellEntry, isDemoEmail, siteUrl } from "@/lib/utils";
 
 const token = () => process.env.TELEGRAM_BOT_TOKEN;
 
@@ -21,17 +21,19 @@ export async function tgSend(chatId: number, text: string) {
   }).catch(() => {});
 }
 
-/** Best-effort notification: Telegram for users that linked the bot, email for everyone (when Brevo is set up). */
+/** Best-effort notification: the in-app bell, Telegram for users that linked the bot, email (when Brevo is set up). */
 export async function notify(userIds: string[], text: string) {
   if (userIds.length === 0) return;
   const admin = createAdminClient();
+  const bell = bellEntry(text);
   await Promise.all([
+    admin.from("notifications").insert(userIds.map((user_id) => ({ user_id, ...bell }))).then(() => {}),
     token() &&
       admin.from("tg_links").select("chat_id").in("user_id", userIds)
         .then(({ data }) => Promise.all((data ?? []).map((l) => tgSend(l.chat_id, text)))),
     process.env.BREVO_API_KEY &&
       admin.rpc("svc_user_emails", { p_ids: userIds })
-        .then(({ data }) => emailSend(((data ?? []) as { email: string }[]).map((r) => r.email), text)),
+        .then(({ data }) => emailSend(((data ?? []) as { email: string }[]).map((r) => r.email).filter((e) => !isDemoEmail(e)), text)),
   ]);
 }
 

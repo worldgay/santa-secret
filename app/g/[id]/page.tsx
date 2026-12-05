@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Check } from "lucide-react";
+import { ArrowLeftRight, Check, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { deleteGroup, leaveGroup, removeExclusion, removeMember } from "@/app/actions";
@@ -23,10 +23,12 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
   const tt = await getT();
   const t = tt.group;
 
-  const [{ data: membersRaw }, { data: progress }, { data: exclusions }] = await Promise.all([
+  const [{ data: membersRaw }, { data: progress }, { data: exclusions }, { count: visiblePairs }] = await Promise.all([
     supabase.rpc("group_members", { p_group: id }),
     drawn ? supabase.rpc("group_progress", { p_group: id }) : Promise.resolve({ data: null }),
     isOwner && !drawn && !group.anonymous ? supabase.from("exclusions").select("a, b").eq("group_id", id) : Promise.resolve({ data: null }),
+    // live proof for the jury and the organizer: the same query any client could send, under RLS
+    drawn ? supabase.from("assignments").select("giver_id", { count: "exact", head: true }).eq("group_id", id) : Promise.resolve({ count: null }),
   ]);
   const members = (membersRaw ?? []) as Member[];
   const label = (m: Member) => m.name ?? t.member(m.alias);
@@ -87,6 +89,15 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
           <CardContent className="space-y-3">
             <Progress label={t.bought} value={p.bought} total={p.total} of={t.of(p.bought, p.total)} color="bg-pine" />
             <Progress label={t.received} value={p.received} total={p.total} of={t.of(p.received, p.total)} color="bg-pine" />
+            {visiblePairs !== null && (
+              <div className="flex gap-3 rounded-lg bg-muted px-3 py-2.5 text-sm">
+                <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-pine" />
+                <p>
+                  <span className="font-semibold">{t.privacyTitle}.</span> {t.privacyRows(visiblePairs, p.total)}{" "}
+                  <span className="text-muted-foreground">{isOwner ? t.privacyOwner : t.privacyMember}</span>
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

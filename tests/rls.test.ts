@@ -209,6 +209,17 @@ describe.skipIf(!local)("RLS: pairs are visible only to the giver", () => {
     expect((await b.c.rpc("group_reveal", { p_group: og })).data).toHaveLength(0);
   });
 
+  it("notifications: only the server writes, each user reads and marks only their own", async () => {
+    const [a, b] = users;
+    await admin.from("notifications").insert({ user_id: a.id, body: "hi", url: "/groups" });
+    expect((await a.c.from("notifications").insert({ user_id: b.id, body: "spoof" })).error).not.toBeNull();
+    expect((await a.c.from("notifications").select("body").eq("body", "hi")).data).toHaveLength(1);
+    expect((await b.c.from("notifications").select("body").eq("body", "hi")).data).toHaveLength(0);
+    await b.c.from("notifications").update({ read: true }).eq("user_id", a.id);
+    expect((await admin.from("notifications").select("read").eq("user_id", a.id).single()).data!.read).toBe(false);
+    expect((await a.c.from("notifications").update({ body: "edited" }).eq("user_id", a.id)).error).not.toBeNull();
+  });
+
   it("delete_me removes only the caller and their data", async () => {
     const u = await makeUser(7);
     expect((await createClient(url, anonKey).rpc("delete_me")).error).not.toBeNull(); // anon cannot
