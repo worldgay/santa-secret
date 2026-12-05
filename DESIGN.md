@@ -4,47 +4,49 @@ Source of truth for interface values. Code tokens live in `app/globals.css`; kee
 
 ## Direction
 
-A paper gift tag tied with ribbon and sealed with wax. Warm paper is the ground, wine red marks
-only the main action and the key moments, pine green is the ribbon for secondary states.
+Apple-like and neutral: grey ground, white (light) or raised grey (dark) grouped surfaces without borders,
+one festive red for actions, green only for "done". The festive part lives in a few signature surfaces
+(gift tag, wax seal, story slides), not in the whole palette.
 
-- Target: calm, festive, trustworthy about secrecy.
-- Avoid: solid red screens, emoji as icons, marketing filler, decorative icon tiles.
+- Target: calm, premium, trustworthy about secrecy.
+- Avoid: several accent colours on one screen, coloured avatars, borders around every block, emoji as icons, marketing filler.
 
 ## Color roles (oklch, `app/globals.css`)
 
-| Role | Token | Value | Use |
+| Role | Token | Light / dark | Use |
 | --- | --- | --- | --- |
-| Paper (page) | `--background` | 0.965 0.014 80 | page ground; cream comes from the gift-tag concept |
-| Card | `--card` | 0.995 0.004 85 | one surface per object |
-| Ink | `--foreground` | 0.24 0.025 30 | text |
-| Muted ink | `--muted-foreground` | 0.46 0.025 40 | secondary text (6.5:1 on paper) |
-| Field border | `--input` | light 0.62 0.025 60 / dark 0.56 0.03 255 | input, textarea, select, outline button edge (≥ 3:1 on card) |
-| Danger | `--destructive` | light 0.52 0.2 27 / dark 0.7 0.19 22 | delete actions and errors (≥ 5:1 on card) |
-| Wax (accent) | `--primary` | 0.42 0.13 15 | primary buttons, brand, active tab, key steps |
-| Ribbon | `--secondary` / `--secondary-foreground` / `--pine` | 0.93 0.03 160 / 0.34 0.07 160 / 0.4 0.08 160 | secondary buttons, done states, prices |
-| Wax / ribbon surfaces | `--wax`, `--ribbon` (+ `-foreground`) | light = primary/pine; dark 0.36 0.1 15 / 0.34 0.065 160 | large accent surfaces: drawn card, recipient hero, story slides |
-| Gold | `--gold` | 0.8 0.14 85 | progress bar only |
+| Ground | `--background` | 0.965 0.004 286 / 0 0 0 | page (iOS grouped background / true black) |
+| Surface | `--card` | 1 0 0 / 0.22 0.003 286 | one surface per object, no ring |
+| Ink | `--foreground` | 0.22 0.005 286 / 0.98 0 0 | text |
+| Muted ink | `--muted-foreground` | 0.52 0.01 286 / 0.71 0.01 286 | secondary text (>= 4.9:1 on ground and surface) |
+| Fill | `--secondary`, `--muted`, `--accent` | neutral greys | secondary buttons, rows inside a surface, chips |
+| Field border | `--input` | 0.66 0.01 286 / 0.53 0.01 286 | inputs, selects, outline buttons (>= 3:1 on surface) |
+| Action | `--primary` | 0.53 0.21 25 / 0.58 0.21 25, white text | filled buttons, brand mark, active tab (white text >= 4.7:1) |
+| Danger | `--destructive` | same red light / 0.7 0.19 22 dark | delete and errors, always as text or tint, never filled |
+| Done | `--pine` | 0.52 0.14 150 / 0.78 0.17 150 | done badges (`bg-pine/15 text-pine`), progress, prices |
+| Signature surfaces | `--wax`, `--ribbon` | deep red / deep green, white text | recipient hero, drawn card, story slides |
+
+Avatars without a photo are grey gradient monograms (zinc 500 to 600, white letter >= 4.8:1), as in Contacts.
 
 ## Dark theme (default)
 
-Winter night: `.dark` on `<html>`, chosen by the `theme` cookie (missing = dark), toggle in the footer. Ground oklch(0.19 0.025 255), cards 0.24, ink 0.95 warm. Primary is lifted to 0.72 with dark ink on it so wine text stays readable on the night ground; large surfaces use the deep `--wax`/`--ribbon` instead.
+`.dark` on `<html>`, chosen by the `theme` cookie (missing = dark), toggle in the profile and the guest footer.
+True black ground, surfaces raised to 0.22, fills 0.27-0.30, as in iOS dark mode.
 
 ## Type
 
-- Headings (`h1`, `h2`, card titles): Lora 600/700, `font-heading`. Chosen over Playfair (no
-  cyrillic-ext, so no Kazakh letters) and Unbounded (too loud for a private exchange).
-- Body and UI: Nunito, subsets latin + cyrillic + cyrillic-ext.
-- Scale: home h1 `text-4xl`/`sm:text-5xl`; page h1 `text-2xl` (gift tag h1 `text-3xl`); section h2 / key
-  titles `text-xl`; card titles `text-base`–`text-lg`; body `text-base`; secondary `text-sm`;
-  captions and tab labels `text-xs` (nothing smaller). Headings and names shown as titles use the heading face, weight 600/700 (Lora has no 800).
+- One family: the system UI font (`-apple-system`, SF Pro on Apple devices, Segoe UI / Roboto elsewhere).
+  No webfont download; all fallbacks carry Cyrillic including the Kazakh letters.
+- Headings bold with `tracking-tight`; card titles 17px semibold (iOS headline).
+- Scale: home h1 `text-4xl`/`sm:text-5xl`; page h1 `text-2xl` (gift tag h1 `text-3xl`); section h2 `text-xl`;
+  body `text-base`; secondary `text-sm`; captions and tab labels `text-xs` (nothing smaller).
 
 ## Shape and spacing
 
-- Radius base `--radius: 0.9rem`; cards and card-like blocks `rounded-xl` with `ring-1 ring-foreground/10`;
-  only the signature surfaces (gift tag, story slides) get `rounded-3xl`; buttons and fields `rounded-lg`; pills `rounded-full`.
-- Depth comes from rings, not shadows. Shadows only on the wax seal and the story card.
-- Spacing on the 4px Tailwind grid: stacked cards `space-y-4`, form fields `space-y-4`, label to field `space-y-1.5`,
-  home sections `space-y-12`.
+- Radius base `--radius: 0.75rem`; surfaces `rounded-xl` with no ring or shadow (contrast with the ground is enough);
+  signature surfaces (gift tag, story slides) `rounded-3xl`; fields `rounded-lg`; buttons and chips are capsules (`rounded-full`).
+- Shadows only on the gift tag preview, the wax seal and the story card.
+- Spacing on the 4px Tailwind grid: stacked surfaces `space-y-4`, form fields `space-y-4`, label to field `space-y-1.5`.
 
 ## Icons
 
@@ -53,15 +55,16 @@ always next to a text label or with an `sr-only` label. No emoji in UI chrome (T
 
 ## Signature details
 
-- Invite page (`/join/[code]`) is a gift tag: wine-red seal over the top edge, dashed inner border, facts in one divided row.
+- Landing shows the same gift tag as a preview of what the giver sees, with snow kept inside it.
+- Invite page (`/join/[code]`) is a gift tag: red seal over the top edge, dashed inner border, facts in one divided row.
 - Group page opens with a 3-stage strip (gathering, draw, gift day): done stages filled with a check, current stage ringed.
 
 ## Controls and actions
 
 - Touch targets: every button, field, select, tab and header/footer control is at least 44px tall (`h-11`).
   Button sizes: `default` and `sm` 44px, `lg` 48px for the one main action, `icon` 44px.
-- One filled wine button per screen. Everything else is secondary (ribbon tint), outline or ghost.
-  On the drawn card the main action is paper on ribbon.
+- One filled red capsule per screen. Everything else is a grey fill, outline or plain text.
+  On the drawn card the main action is white on ribbon.
 - Mobile: the main action is full width and sits at the end of its card, near the thumb. From `sm` up, save buttons shrink to content width.
 - Confirm rows: cancel first, the committing action last and wider (cancel left, confirm right).
 - Destructive actions: ghost or tinted danger, never filled, behind `confirm()` or a second step.
@@ -82,12 +85,12 @@ always next to a text label or with an `sr-only` label. No emoji in UI chrome (T
 
 ## Navigation
 
-- Group tabs: bottom tab bar on phones (< 640 px, safe-area padded, active tab = wine text + tinted pill behind the icon); sticky pill row under the header from `sm` up.
+- Group tabs: bottom tab bar on phones (< 640 px, safe-area padded, active tab = red text + tinted pill behind the icon); sticky pill row under the header from `sm` up.
 
 ## Motion
 
 - Button press: `scale-[0.97]` on `:active` (`components/ui/button.tsx`).
-- Snowfall (`.snow`): slow ambient layer from the winter concept, stops under `prefers-reduced-motion`.
+- Snowfall (`.snow`): only inside the landing gift-tag preview, never over text; stops under `prefers-reduced-motion`.
 - Reveal page is a story sequence (intro, one pair per slide, outro list): giver enters from above, receiver from below, 420 ms, slides alternate wax/ribbon colour; reduced motion uses a 200 ms fade. Tap right/left or arrow keys; no auto-advance.
 
 ## Rules from major design systems
