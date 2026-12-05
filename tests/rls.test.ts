@@ -136,6 +136,11 @@ describe.skipIf(!local)("RLS: pairs are visible only to the giver", () => {
     const { data: sess } = await users[1].c.auth.getSession();
     const u = createClient(url, anonKey, { auth: { persistSession: false }, global: { headers: { "x-app-secret": secret, Authorization: `Bearer ${sess.session!.access_token}` } } });
     expect((await u.from("assignments").select("*").eq("group_id", gid)).data).toHaveLength(1);
+    // emails: server only; wrong secret gets nothing, signed-in users cannot call it
+    const ids = users.map((x) => x.id);
+    expect((await as(secret).rpc("svc_user_emails", { p_ids: ids })).data).toHaveLength(4);
+    expect((await as("wrong").rpc("svc_user_emails", { p_ids: ids })).data ?? []).toHaveLength(0);
+    expect((await u.rpc("svc_user_emails", { p_ids: ids })).error).not.toBeNull();
     execSync(`docker exec supabase_db_santa-secret psql -U postgres -c "delete from private.app_secret where hash = '${hash}'"`);
   });
 

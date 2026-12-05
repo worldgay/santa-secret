@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { emailSend } from "@/lib/email";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const token = () => process.env.TELEGRAM_BOT_TOKEN;
@@ -13,11 +14,18 @@ export async function tgSend(chatId: number, text: string) {
   }).catch(() => {});
 }
 
-/** Best-effort Telegram notification to every user that linked the bot. */
+/** Best-effort notification: Telegram for users that linked the bot, email for everyone (when Brevo is set up). */
 export async function notify(userIds: string[], text: string) {
-  if (!token() || userIds.length === 0) return;
-  const { data } = await createAdminClient().from("tg_links").select("chat_id").in("user_id", userIds);
-  await Promise.all((data ?? []).map((l) => tgSend(l.chat_id, text)));
+  if (userIds.length === 0) return;
+  const admin = createAdminClient();
+  await Promise.all([
+    token() &&
+      admin.from("tg_links").select("chat_id").in("user_id", userIds)
+        .then(({ data }) => Promise.all((data ?? []).map((l) => tgSend(l.chat_id, text)))),
+    process.env.BREVO_API_KEY &&
+      admin.rpc("svc_user_emails", { p_ids: userIds })
+        .then(({ data }) => emailSend(((data ?? []) as { email: string }[]).map((r) => r.email), text)),
+  ]);
 }
 
 // Deep-link payload for t.me/<bot>?start=<payload>: uuid without dashes + HMAC (<= 64 chars).
