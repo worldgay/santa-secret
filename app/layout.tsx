@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Gift } from "lucide-react";
-import { Lora, Nunito } from "next/font/google";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { I18nProvider } from "@/components/i18n";
@@ -12,17 +11,13 @@ import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-// cyrillic-ext carries the Kazakh letters (ә, ғ, қ, ң, ө, ұ, ү, һ, і).
-const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin", "cyrillic", "cyrillic-ext"] });
-const lora = Lora({ variable: "--font-lora", subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["600", "700"] });
-
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return { title: t.metaTitle, description: t.metaDesc };
 }
 
 export async function generateViewport(): Promise<Viewport> {
-  return { themeColor: (await isDark()) ? "#1b2230" : "#fcfaf6", width: "device-width", initialScale: 1, viewportFit: "cover" };
+  return { themeColor: (await isDark()) ? "#000000" : "#f2f2f7", width: "device-width", initialScale: 1, viewportFit: "cover" };
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -35,7 +30,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     : null;
 
   return (
-    <html lang={lang} className={cn(nunito.variable, lora.variable, "h-full antialiased", dark && "dark")}>
+    <html lang={lang} className={cn("h-full antialiased", dark && "dark")}>
       <body className="min-h-full flex flex-col">
         <I18nProvider lang={lang}>
           <header className="sticky top-0 z-20 border-b border-border bg-card/90 backdrop-blur">
