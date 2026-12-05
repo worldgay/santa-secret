@@ -53,6 +53,8 @@ const ru = {
     name: "Имя",
     namePh: "Как вас называть",
     password: "Пароль",
+    showPw: "Показать пароль",
+    hidePw: "Скрыть пароль",
     create: "Создать аккаунт",
     privacy: "Храним только email, имя и аватар. Аккаунт можно удалить в профиле.",
     nameReq: "Введите имя (до 60 символов)",
@@ -69,7 +71,7 @@ const ru = {
     tgDesc: "О жеребьёвке, новых сообщениях и приближении дня вручения.",
     tgLinked: "Telegram подключён",
     tgConnect: "Подключить Telegram",
-    tgNotSetup: "Бот уведомлений пока не настроен.",
+    prefs: "Язык и тема",
     signOut: "Выйти",
     deleteAccount: "Удалить аккаунт",
     deleteWarn: "Удалим профиль, вишлисты, сообщения и группы, где вы организатор. Это нельзя отменить.",
@@ -209,6 +211,7 @@ const ru = {
     commentPh: "Размер 39, лучше красные",
     added: "Добавлено в вишлист",
     add: "Добавить",
+    addMore: "Добавить желание",
   },
 
   recipient: {
@@ -236,7 +239,7 @@ const ru = {
   reveal: { title: "Кто кому дарил", thanks: "Спасибо всем Сантам! С Новым годом!", gives: "дарит",
     pairs: (n: number) => `Пар: ${n}`, tapHint: "Нажмите справа, чтобы открыть первую пару", prev: "Назад", next: "Дальше", again: "Смотреть снова" },
 
-  chat: { empty: "Сообщений пока нет", placeholder: "Сообщение…", send: "Отправить" },
+  chat: { empty: "Сообщений пока нет", suggest: ["Какой у тебя размер?", "Любимый цвет?", "Что точно не дарить?"], placeholder: "Сообщение…", send: "Отправить" },
 
   status: {
     bought: { off: "Отметить «подарок куплен»", on: "Подарок куплен", toast: "Отмечено. Организатор видит только общий счёт" },
@@ -300,6 +303,8 @@ const en: Dict = {
     name: "Name",
     namePh: "What should we call you",
     password: "Password",
+    showPw: "Show password",
+    hidePw: "Hide password",
     create: "Create account",
     privacy: "We store only your email, name and avatar. You can delete your account in your profile.",
     nameReq: "Enter your name (up to 60 characters)",
@@ -316,7 +321,7 @@ const en: Dict = {
     tgDesc: "About the draw, new messages and the upcoming gift day.",
     tgLinked: "Telegram connected",
     tgConnect: "Connect Telegram",
-    tgNotSetup: "The notification bot isn't set up yet.",
+    prefs: "Language and theme",
     signOut: "Log out",
     deleteAccount: "Delete account",
     deleteWarn: "We'll delete your profile, wishlists, messages and groups you organize. This can't be undone.",
@@ -455,6 +460,7 @@ const en: Dict = {
     commentPh: "Size 39, red preferred",
     added: "Added to wishlist",
     add: "Add",
+    addMore: "Add a wish",
   },
 
   recipient: {
@@ -482,7 +488,7 @@ const en: Dict = {
   reveal: { title: "Who gave to whom", thanks: "Thanks to all the Santas! Happy New Year!", gives: "gives to",
     pairs: (n) => `Pairs: ${n}`, tapHint: "Tap on the right to open the first pair", prev: "Back", next: "Next", again: "Watch again" },
 
-  chat: { empty: "No messages yet", placeholder: "Message…", send: "Send" },
+  chat: { empty: "No messages yet", suggest: ["What size are you?", "Favourite colour?", "Anything I should avoid?"], placeholder: "Message…", send: "Send" },
 
   status: {
     bought: { off: "Mark “gift bought”", on: "Gift bought", toast: "Marked. The organizer only sees the total" },
@@ -544,6 +550,8 @@ const kk: Dict = {
     name: "Аты",
     namePh: "Сізді қалай атаймыз",
     password: "Құпиясөз",
+    showPw: "Құпиясөзді көрсету",
+    hidePw: "Құпиясөзді жасыру",
     create: "Аккаунт құру",
     privacy: "Тек email, аты мен аватарды сақтаймыз. Аккаунтты профильде жоюға болады.",
     nameReq: "Атыңызды енгізіңіз (60 таңбаға дейін)",
@@ -560,7 +568,7 @@ const kk: Dict = {
     tgDesc: "Жеребе, жаңа хабарламалар және сыйлық беру күні жақындағаны туралы.",
     tgLinked: "Telegram қосылған",
     tgConnect: "Telegram қосу",
-    tgNotSetup: "Хабарлама боты әлі бапталмаған.",
+    prefs: "Тіл және безендіру",
     signOut: "Шығу",
     deleteAccount: "Аккаунтты жою",
     deleteWarn: "Профиль, тілектер тізімі, хабарламалар және сіз ұйымдастырған топтар жойылады. Мұны қайтару мүмкін емес.",
@@ -699,6 +707,7 @@ const kk: Dict = {
     commentPh: "Өлшемі 39, қызылы жақсы",
     added: "Тілектер тізіміне қосылды",
     add: "Қосу",
+    addMore: "Тілек қосу",
   },
 
   recipient: {
@@ -726,7 +735,7 @@ const kk: Dict = {
   reveal: { title: "Кім кімге сыйлады", thanks: "Барлық Аяздарға рахмет! Жаңа жылыңыз құтты болсын!", gives: "сыйлайды",
     pairs: (n) => `Жұптар: ${n}`, tapHint: "Бірінші жұпты ашу үшін оң жағын басыңыз", prev: "Артқа", next: "Әрі қарай", again: "Қайта көру" },
 
-  chat: { empty: "Әзірге хабарлама жоқ. Бірінші болып жазыңыз!", placeholder: "Хабарлама…", send: "Жіберу" },
+  chat: { empty: "Әзірге хабарлама жоқ", suggest: ["Өлшеміңіз қандай?", "Сүйікті түсіңіз?", "Нені сыйламау керек?"], placeholder: "Хабарлама…", send: "Жіберу" },
 
   status: {
     bought: { off: "«Сыйлық сатып алынды» деп белгілеу", on: "Сыйлық сатып алынды", toast: "Керемет! Ұйымдастырушы прогресті көреді" },

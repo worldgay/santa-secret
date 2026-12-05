@@ -52,7 +52,7 @@ export function DeleteAccount() {
   const t = useT();
   if (!confirm)
     return (
-      <Button variant="destructive" onClick={() => setConfirm(true)}>
+      <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setConfirm(true)}>
         {t.profile.deleteAccount}
       </Button>
     );

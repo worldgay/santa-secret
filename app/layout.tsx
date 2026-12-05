@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Gift, Moon, Sun } from "lucide-react";
-import { cookies } from "next/headers";
+import { Gift } from "lucide-react";
 import { Lora, Nunito } from "next/font/google";
 import Link from "next/link";
-import { setLang, setTheme } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { I18nProvider } from "@/components/i18n";
+import { LoginLink } from "@/components/login-link";
+import { isDark, Prefs } from "@/components/prefs";
 import { Toaster } from "@/components/ui/sonner";
-import { LANG_NAMES, LANGS } from "@/lib/i18n";
 import { getLang, getT } from "@/lib/i18n-server";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -21,8 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return { title: t.metaTitle, description: t.metaDesc };
 }
-
-const isDark = async () => (await cookies()).get("theme")?.value !== "light"; // dark by default
 
 export async function generateViewport(): Promise<Viewport> {
   return { themeColor: (await isDark()) ? "#1b2230" : "#fcfaf6", width: "device-width", initialScale: 1, viewportFit: "cover" };
@@ -53,39 +50,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   <Avatar name={profile.name} url={profile.avatar_url} size={34} />
                 </Link>
               ) : (
-                <Link href="/login" className="-mr-2 inline-flex h-11 items-center px-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">{t.login}</Link>
+                <LoginLink label={t.login} />
               )}
             </div>
           </header>
           <main className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>
-          {/* One quiet row: language as text links, theme as an icon. 44px targets kept. */}
-          <footer className="flex items-center justify-center gap-1 py-4 text-sm text-muted-foreground">
-            <form action={setLang} className="flex" aria-label={t.language}>
-              {LANGS.map((l) => (
-                <button
-                  key={l}
-                  name="lang"
-                  value={l}
-                  aria-pressed={l === lang}
-                  className={cn("h-11 px-2.5 hover:text-foreground", l === lang && "font-bold text-foreground")}
-                >
-                  {LANG_NAMES[l]}
-                </button>
-              ))}
-            </form>
-            <span aria-hidden className="h-4 w-px bg-border" />
-            <form action={setTheme}>
-              <button
-                name="theme"
-                value={dark ? "light" : "dark"}
-                aria-label={dark ? t.toLight : t.toDark}
-                title={dark ? t.toLight : t.toDark}
-                className="grid size-11 place-items-center rounded-full hover:text-foreground"
-              >
-                {dark ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}
-              </button>
-            </form>
-          </footer>
+          {/* Signed-in users find language and theme in the profile, like a settings screen. */}
+          {!uid && <footer className="py-4"><Prefs className="justify-center" /></footer>}
           <Toaster position="top-center" richColors theme={dark ? "dark" : "light"} />
         </I18nProvider>
       </body>
