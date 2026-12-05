@@ -17,7 +17,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold">{t.title}</h1>
+      <h1 className="text-2xl font-bold">{t.title}</h1>
       <Card>
         <CardContent>
           <ProfileForm name={profile?.name ?? ""} avatarUrl={profile?.avatar_url ?? null} email={user.email ?? ""} />
@@ -37,7 +37,7 @@ export default async function ProfilePage() {
               href={`https://t.me/${bot}?start=${linkPayload(user.id)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonVariants({ size: "lg", variant: "secondary" })}
+              className={buttonVariants({ variant: "secondary" })}
             >
               {t.tgConnect}
             </a>
@@ -50,7 +50,7 @@ export default async function ProfilePage() {
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3">
           <form action={signOut}>
-            <Button type="submit" variant="outline" size="lg">{t.signOut}</Button>
+            <Button type="submit" variant="outline">{t.signOut}</Button>
           </form>
           <DeleteAccount />
         </CardContent>

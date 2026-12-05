@@ -31,7 +31,7 @@ export function AuthForm({ register, next }: { register: boolean; next: string }
             <Input id="password" name="password" type="password" required minLength={6} autoComplete={register ? "new-password" : "current-password"} />
           </div>
           <FormResult state={state} />
-          <Submit className="h-11 w-full text-base">{register ? t.create : tt.login}</Submit>
+          <Submit size="lg" className="w-full">{register ? t.create : tt.login}</Submit>
           {register && <p className="text-xs text-muted-foreground">{t.privacy}</p>}
         </form>
       </CardContent>

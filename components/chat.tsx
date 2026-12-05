@@ -1,5 +1,6 @@
 "use client";
 
+import { SendHorizontal } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { loadMessages, sendMessage, type ChatMessage } from "@/app/actions";
@@ -43,10 +44,10 @@ export function Chat({ groupId, toSanta, initial, otherName }: { groupId: string
         {messages.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{t.empty}</p>}
         {messages.map((m) => (
           <div key={m.id} className={cn("flex", m.mine ? "justify-end" : "justify-start")}>
-            <div className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm shadow-sm", m.mine ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm bg-card")}>
+            <div className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm", m.mine ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm bg-card ring-1 ring-border")}>
               {!m.mine && <p className="text-xs font-bold opacity-70">{otherName}</p>}
               <p className="whitespace-pre-wrap break-words">{m.body}</p>
-              <p className="mt-0.5 text-right text-[10px] opacity-60">
+              <p className="mt-0.5 text-right text-xs tabular-nums opacity-75">
                 {fmtTime(m.created_at, lang)}
               </p>
             </div>
@@ -74,10 +75,10 @@ export function Chat({ groupId, toSanta, initial, otherName }: { groupId: string
           maxLength={2000}
           placeholder={t.placeholder}
           aria-label={t.placeholder}
-          className="min-h-10 resize-none"
+          className="min-h-11 resize-none"
         />
-        <Button type="submit" size="lg" className="h-10" disabled={pending || !text.trim()}>
-          {pending ? "…" : t.send}
+        <Button type="submit" size="icon" aria-label={t.send} disabled={pending || !text.trim()}>
+          <SendHorizontal aria-hidden className="size-5" />
         </Button>
       </form>
     </div>

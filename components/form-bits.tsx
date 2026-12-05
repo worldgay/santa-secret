@@ -22,11 +22,11 @@ export function useKeptAction(action: (s: FormState, fd: FormData) => Promise<Fo
   return [state, formAction, kept] as const;
 }
 
-export function Submit({ children, className, variant }: { children: React.ReactNode; className?: string; variant?: "default" | "secondary" | "outline" | "destructive" }) {
+export function Submit({ children, className, variant, size }: { children: React.ReactNode; className?: string; variant?: "default" | "secondary" | "outline" | "destructive"; size?: "default" | "lg" }) {
   const { pending } = useFormStatus();
   const t = useT();
   return (
-    <Button type="submit" size="lg" disabled={pending} className={className} variant={variant}>
+    <Button type="submit" size={size} disabled={pending} className={className} variant={variant}>
       {pending ? t.wait : children}
     </Button>
   );
@@ -39,7 +39,7 @@ export function FormResult({ state, success }: { state: FormState; success?: str
   }, [state, success]);
   if (!state?.error) return null;
   return (
-    <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
+    <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm font-medium text-destructive">
       {state.error}
     </p>
   );

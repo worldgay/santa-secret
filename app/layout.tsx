@@ -44,45 +44,47 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <div className="snow" aria-hidden />
           <header className="sticky top-0 z-20 border-b border-border bg-card/90 backdrop-blur">
             <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
-              <Link href={uid ? "/groups" : "/"} className="flex items-center gap-2 font-heading text-lg font-bold tracking-tight text-primary">
+              <Link href={uid ? "/groups" : "/"} className="flex h-11 items-center gap-2 font-heading text-lg font-bold tracking-tight text-primary">
                 <span aria-hidden className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground"><Gift className="size-4" strokeWidth={2} /></span>
                 {t.appName}
               </Link>
               {profile ? (
-                <Link href="/profile" className="flex items-center gap-2 text-sm font-semibold" aria-label={t.profileAria}>
+                <Link href="/profile" className="-mr-1 flex h-11 min-w-11 items-center justify-end gap-2 px-1 text-sm font-semibold" aria-label={t.profileAria}>
                   <span className="hidden sm:inline">{profile.name}</span>
                   <Avatar name={profile.name} url={profile.avatar_url} size={34} />
                 </Link>
               ) : (
-                <Link href="/login" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">{t.login}</Link>
+                <Link href="/login" className="-mr-2 inline-flex h-11 items-center px-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">{t.login}</Link>
               )}
             </div>
           </header>
           <main className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>
-          <footer className="relative z-0 space-y-2 py-6 text-center text-xs text-muted-foreground">
-            <form action={setLang} className="flex justify-center gap-1" aria-label={t.language}>
-              {LANGS.map((l) => (
+          <footer className="relative z-0 space-y-3 py-6 text-center text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <form action={setLang} className="flex gap-1" aria-label={t.language}>
+                {LANGS.map((l) => (
+                  <button
+                    key={l}
+                    name="lang"
+                    value={l}
+                    aria-pressed={l === lang}
+                    className={cn("h-11 rounded-full px-3.5 font-bold ring-1 ring-border", l === lang ? "bg-secondary text-secondary-foreground ring-pine/40" : "bg-card hover:bg-muted")}
+                  >
+                    {LANG_NAMES[l]}
+                  </button>
+                ))}
+              </form>
+              <form action={setTheme}>
                 <button
-                  key={l}
-                  name="lang"
-                  value={l}
-                  aria-pressed={l === lang}
-                  className={cn("rounded-full px-3 py-1 font-bold ring-1 ring-border", l === lang ? "bg-primary text-primary-foreground ring-primary" : "bg-card hover:bg-muted")}
+                  name="theme"
+                  value={dark ? "light" : "dark"}
+                  className="inline-flex h-11 items-center gap-1.5 rounded-full bg-card px-3.5 font-bold ring-1 ring-border transition-colors hover:bg-muted active:scale-[0.97]"
                 >
-                  {LANG_NAMES[l]}
+                  {dark ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}
+                  {dark ? t.toLight : t.toDark}
                 </button>
-              ))}
-            </form>
-            <form action={setTheme} className="flex justify-center">
-              <button
-                name="theme"
-                value={dark ? "light" : "dark"}
-                className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 font-bold ring-1 ring-border transition-colors hover:bg-muted active:scale-[0.97]"
-              >
-                {dark ? <Sun aria-hidden className="size-3.5" /> : <Moon aria-hidden className="size-3.5" />}
-                {dark ? t.toLight : t.toDark}
-              </button>
-            </form>
+              </form>
+            </div>
             <p>{t.footer}</p>
           </footer>
           <Toaster position="top-center" richColors theme={dark ? "dark" : "light"} />

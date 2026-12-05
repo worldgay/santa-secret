@@ -19,7 +19,7 @@ export function ProfileForm({ name, avatarUrl, email }: { name: string; avatarUr
       <div className="flex items-center gap-4">
         <Avatar name={name} url={preview ?? avatarUrl} size={72} />
         <div className="space-y-1">
-          <label htmlFor="avatar" className="inline-flex h-9 cursor-pointer items-center rounded-lg bg-secondary px-3 text-sm font-semibold text-secondary-foreground focus-within:ring-3 focus-within:ring-ring/50">
+          <label htmlFor="avatar" className="inline-flex h-11 cursor-pointer items-center rounded-lg bg-secondary px-4 text-sm font-medium text-secondary-foreground focus-within:ring-3 focus-within:ring-ring/50">
             <Camera aria-hidden className="mr-1.5 size-4" />{preview ? t.profile.photoChange : t.profile.photoUpload}
             <input
               id="avatar"
@@ -42,7 +42,7 @@ export function ProfileForm({ name, avatarUrl, email }: { name: string; avatarUr
       </div>
       <p className="text-sm text-muted-foreground">Email: {email}</p>
       <FormResult state={state} success={t.profile.saved} />
-      <Submit>{t.save}</Submit>
+      <Submit className="w-full sm:w-auto">{t.save}</Submit>
     </form>
   );
 }
@@ -52,7 +52,7 @@ export function DeleteAccount() {
   const t = useT();
   if (!confirm)
     return (
-      <Button variant="destructive" size="lg" onClick={() => setConfirm(true)}>
+      <Button variant="destructive" onClick={() => setConfirm(true)}>
         {t.profile.deleteAccount}
       </Button>
     );
@@ -62,8 +62,8 @@ export function DeleteAccount() {
         {t.profile.deleteWarn}
       </p>
       <div className="flex gap-2">
-        <Submit variant="destructive">{t.profile.deleteConfirm}</Submit>
-        <Button type="button" variant="outline" size="lg" onClick={() => setConfirm(false)}>{t.cancel}</Button>
+        <Button type="button" variant="outline" onClick={() => setConfirm(false)}>{t.cancel}</Button>
+        <Submit variant="destructive" className="flex-1 sm:flex-none">{t.profile.deleteConfirm}</Submit>
       </div>
     </form>
   );

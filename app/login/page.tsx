@@ -18,13 +18,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <div className="mx-auto max-w-sm space-y-5">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold">{register ? t.register : t.login}</h1>
-      </div>
+      <h1 className="text-center text-2xl font-bold">{register ? t.register : t.login}</h1>
       <AuthForm register={register} next={nextPath} />
       <p className="text-center text-sm text-muted-foreground">
         {register ? t.haveAccount : t.firstTime}
-        <Link className="font-semibold text-primary underline-offset-4 hover:underline" href={q(register ? undefined : "register")}>
+        <Link className="inline-flex h-11 items-center font-semibold text-primary underline-offset-4 hover:underline" href={q(register ? undefined : "register")}>
           {register ? tt.login : t.signUpLink}
         </Link>
       </p>

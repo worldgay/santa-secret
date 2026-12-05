@@ -18,7 +18,7 @@ export function StatusToggle({ groupId, kind, value }: { groupId: string; kind: 
       variant={optimistic ? "secondary" : "default"}
       aria-pressed={optimistic}
       disabled={pending}
-      className={cn("h-11 w-full gap-2 text-base", optimistic && "text-pine")}
+      className={cn("w-full", optimistic && "text-pine")}
       onClick={() =>
         start(async () => {
           setOptimistic(!optimistic);

@@ -82,7 +82,7 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
         <button
           type="button"
           onClick={() => setI(0)}
-          className="relative z-10 mx-auto flex items-center gap-2 rounded-full bg-card px-5 py-2.5 text-sm font-bold text-foreground transition-transform active:scale-[0.97]"
+          className="relative z-10 mx-auto flex h-11 items-center gap-2 rounded-full bg-card px-5 text-sm font-bold text-foreground transition-transform active:scale-[0.97]"
         >
           <RotateCcw aria-hidden className="size-4" />
           {t.again}
