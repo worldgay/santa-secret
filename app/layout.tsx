@@ -41,10 +41,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={lang} className={cn(nunito.variable, lora.variable, "h-full antialiased", dark && "dark")}>
       <body className="min-h-full flex flex-col">
         <I18nProvider lang={lang}>
-          <div className="snow" aria-hidden />
           <header className="sticky top-0 z-20 border-b border-border bg-card/90 backdrop-blur">
             <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
-              <Link href={uid ? "/groups" : "/"} className="flex h-11 items-center gap-2 font-heading text-lg font-bold tracking-tight text-primary">
+              <Link href={uid ? "/groups" : "/"} className="flex h-11 items-center gap-2 font-heading text-lg font-bold tracking-tight">
                 <span aria-hidden className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground"><Gift className="size-4" strokeWidth={2} /></span>
                 {t.appName}
               </Link>
@@ -59,33 +58,33 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </header>
           <main className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>
-          <footer className="relative z-0 space-y-3 py-6 text-center text-sm text-muted-foreground">
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <form action={setLang} className="flex gap-1" aria-label={t.language}>
-                {LANGS.map((l) => (
-                  <button
-                    key={l}
-                    name="lang"
-                    value={l}
-                    aria-pressed={l === lang}
-                    className={cn("h-11 rounded-full px-3.5 font-bold ring-1 ring-border", l === lang ? "bg-secondary text-secondary-foreground ring-pine/40" : "bg-card hover:bg-muted")}
-                  >
-                    {LANG_NAMES[l]}
-                  </button>
-                ))}
-              </form>
-              <form action={setTheme}>
+          {/* One quiet row: language as text links, theme as an icon. 44px targets kept. */}
+          <footer className="flex items-center justify-center gap-1 py-4 text-sm text-muted-foreground">
+            <form action={setLang} className="flex" aria-label={t.language}>
+              {LANGS.map((l) => (
                 <button
-                  name="theme"
-                  value={dark ? "light" : "dark"}
-                  className="inline-flex h-11 items-center gap-1.5 rounded-full bg-card px-3.5 font-bold ring-1 ring-border transition-colors hover:bg-muted active:scale-[0.97]"
+                  key={l}
+                  name="lang"
+                  value={l}
+                  aria-pressed={l === lang}
+                  className={cn("h-11 px-2.5 hover:text-foreground", l === lang && "font-bold text-foreground")}
                 >
-                  {dark ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}
-                  {dark ? t.toLight : t.toDark}
+                  {LANG_NAMES[l]}
                 </button>
-              </form>
-            </div>
-            <p>{t.footer}</p>
+              ))}
+            </form>
+            <span aria-hidden className="h-4 w-px bg-border" />
+            <form action={setTheme}>
+              <button
+                name="theme"
+                value={dark ? "light" : "dark"}
+                aria-label={dark ? t.toLight : t.toDark}
+                title={dark ? t.toLight : t.toDark}
+                className="grid size-11 place-items-center rounded-full hover:text-foreground"
+              >
+                {dark ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}
+              </button>
+            </form>
           </footer>
           <Toaster position="top-center" richColors theme={dark ? "dark" : "light"} />
         </I18nProvider>

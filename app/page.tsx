@@ -1,11 +1,13 @@
+import { Gift, MessageCircle, Shuffle, Users } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Avatar } from "@/components/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n-server";
 import { cn } from "@/lib/utils";
 
-const KEY_STEPS = new Set([3, 5]); // the draw and the gift: filled wine-red nodes
+const STEP_ICONS = [Users, Shuffle, MessageCircle];
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const supabase = await createClient();
@@ -15,41 +17,55 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const t = (await getT()).home;
 
   return (
-    <div className="space-y-12 pt-4">
+    <div className="space-y-10 pt-2">
       {deleted && <p className="rounded-lg bg-secondary px-4 py-3 text-sm text-secondary-foreground">{t.deleted}</p>}
       <section>
-        <h1 className="max-w-md text-4xl font-bold leading-tight text-primary sm:text-5xl">{t.title}</h1>
-        <p className="mt-4 max-w-md text-base text-muted-foreground">{t.lead}</p>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Link href="/login?mode=register" className={buttonVariants({ size: "lg" })}>
-            {t.start}
-          </Link>
-          <Link href="/login" className={buttonVariants({ size: "lg", variant: "outline" })}>
-            {t.haveAccount}
-          </Link>
-        </div>
+        <h1 className="max-w-md text-4xl font-bold leading-tight sm:text-5xl">{t.title}</h1>
+        <p className="mt-3 max-w-md text-base text-muted-foreground">{t.lead}</p>
+        <Link href="/login?mode=register" className={cn(buttonVariants({ size: "lg" }), "mt-6 w-full sm:w-auto")}>
+          {t.start}
+        </Link>
       </section>
-      <section className="rounded-xl bg-card p-6 ring-1 ring-foreground/10 sm:p-8">
+
+      {/* What the giver sees after the draw: the gift tag, with snow kept inside it. */}
+      <figure aria-hidden className="relative overflow-hidden rounded-3xl bg-secondary/40 px-6 pb-8 pt-10 ring-1 ring-border">
+        <div className="snow" />
+        <div className="relative mx-auto max-w-xs rounded-3xl bg-card p-2 shadow-lg ring-1 ring-border">
+          <span className="absolute -top-5 left-1/2 grid size-10 -translate-x-1/2 place-items-center rounded-full bg-primary text-primary-foreground ring-4 ring-card">
+            <Gift className="size-5" strokeWidth={2} />
+          </span>
+          <div className="space-y-3 rounded-[1.25rem] border border-dashed border-primary/30 px-4 pb-4 pt-8 text-center">
+            <p className="text-sm text-muted-foreground">{t.demoLabel}</p>
+            <div className="flex items-center justify-center gap-2">
+              <Avatar name={t.demoName} size={36} />
+              <p className="font-heading text-2xl font-bold">{t.demoName}</p>
+            </div>
+            <ul className="flex flex-wrap justify-center gap-1.5 text-sm">
+              {t.demoWishes.map((w) => (
+                <li key={w} className="rounded-full bg-muted px-3 py-1">{w}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </figure>
+
+      <section>
         <h2 className="text-xl font-bold">{t.howTitle}</h2>
-        <ol className="mt-5">
-          {t.steps.map(([title, text], i) => (
-            <li key={title} className="relative flex gap-4 pb-6 last:pb-0">
-              {i < t.steps.length - 1 && <span aria-hidden className="absolute bottom-0 left-4 top-9 w-px bg-border" />}
-              <span
-                aria-hidden
-                className={cn(
-                  "grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums",
-                  KEY_STEPS.has(i) ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground",
-                )}
-              >
-                {i + 1}
-              </span>
-              <div className="pt-1">
-                <p className="font-bold">{title}</p>
-                <p className="text-sm text-muted-foreground">{text}</p>
-              </div>
-            </li>
-          ))}
+        <ol className="mt-4 space-y-4">
+          {t.steps.map(([title, text], i) => {
+            const Icon = STEP_ICONS[i];
+            return (
+              <li key={title} className="flex gap-4">
+                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground">
+                  <Icon className="size-5" />
+                </span>
+                <div>
+                  <p className="font-bold">{title}</p>
+                  <p className="text-sm text-muted-foreground">{text}</p>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </section>
     </div>
