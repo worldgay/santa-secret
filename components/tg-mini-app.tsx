@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 type WebApp = {
   initData: string;
@@ -18,6 +18,7 @@ const webApp = () => (window as { Telegram?: { WebApp?: WebApp } }).Telegram?.We
 export function TgMiniApp({ dark }: { dark: boolean }) {
   const path = usePathname();
   const router = useRouter();
+  const entry = useRef(path); // screen the Mini App opened on: nothing to go back to from there
 
   useEffect(() => {
     const w = webApp();
@@ -33,7 +34,7 @@ export function TgMiniApp({ dark }: { dark: boolean }) {
     const w = webApp();
     if (!w?.initData) return;
     const back = () => router.back();
-    if (path === "/groups" || path === "/") w.BackButton.hide();
+    if (path === entry.current || path === "/groups" || path === "/" || path === "/login") w.BackButton.hide();
     else w.BackButton.show();
     w.BackButton.onClick(back);
     return () => w.BackButton.offClick(back);
