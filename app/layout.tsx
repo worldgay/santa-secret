@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Gift } from "lucide-react";
 import Link from "next/link";
+import Script from "next/script";
 import { Avatar } from "@/components/avatar";
 import { I18nProvider } from "@/components/i18n";
 import { LoginLink } from "@/components/login-link";
+import { TgMiniApp } from "@/components/tg-mini-app";
 import { isDark, Prefs } from "@/components/prefs";
 import { Toaster } from "@/components/ui/sonner";
 import { getLang, getT } from "@/lib/i18n-server";
@@ -30,7 +32,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     : null;
 
   return (
-    <html lang={lang} className={cn("h-full antialiased", dark && "dark")}>
+    // telegram-web-app.js writes --tg-viewport-* vars into <html style> before hydration
+    <html lang={lang} className={cn("h-full antialiased", dark && "dark")} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
         <div aria-hidden className="snow-ground" />
         <I18nProvider lang={lang}>
@@ -56,6 +59,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {!uid && <footer className="relative z-10 py-4"><Prefs className="justify-center" /></footer>}
           <Toaster position="top-center" richColors theme={dark ? "dark" : "light"} />
         </I18nProvider>
+        <TgMiniApp dark={dark} />
+        <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
       </body>
     </html>
   );

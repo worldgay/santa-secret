@@ -2,15 +2,22 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { emailSend } from "@/lib/email";
 import { createAdminClient } from "@/lib/supabase/server";
+import { siteUrl } from "@/lib/utils";
 
 const token = () => process.env.TELEGRAM_BOT_TOKEN;
 
+/** "Open app" button that launches the site as a Telegram Mini App (Telegram allows only https). */
+export const openAppButton = () =>
+  siteUrl().startsWith("https://") ? { text: "🎁 Открыть приложение", web_app: { url: `${siteUrl()}/groups` } } : null;
+
 export async function tgSend(chatId: number, text: string) {
   if (!token()) return;
+  const btn = openAppButton();
   await fetch(`https://api.telegram.org/bot${token()}/sendMessage`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", link_preview_options: { is_disabled: true } }),
+    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", link_preview_options: { is_disabled: true },
+      ...(btn && { reply_markup: { inline_keyboard: [[btn]] } }) }),
   }).catch(() => {});
 }
 

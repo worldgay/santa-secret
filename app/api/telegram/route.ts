@@ -1,8 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/server";
-import { parseLinkPayload, tgSend } from "@/lib/telegram";
+import { openAppButton, parseLinkPayload, tgSend } from "@/lib/telegram";
 import { siteUrl } from "@/lib/utils";
 
-// Points the bot at this deployment. Idempotent and harmless to repeat: it can only
+// Points the bot (webhook + menu button that opens the Mini App) at this deployment. Idempotent and harmless to repeat: it can only
 // set our own URL with our own secret, so open the route once after setting the env vars.
 export async function GET() {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -14,7 +14,15 @@ export async function GET() {
     body: JSON.stringify({ url: `${siteUrl()}/api/telegram`, secret_token: secret, allowed_updates: ["message"] }),
   });
   const { ok, description } = (await res.json().catch(() => ({}))) as { ok?: boolean; description?: string };
-  return Response.json({ ok: !!ok, description });
+  const btn = openAppButton();
+  const menu = btn
+    ? await fetch(`https://api.telegram.org/bot${token}/setChatMenuButton`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ menu_button: { type: "web_app", text: "Открыть", web_app: btn.web_app } }),
+      }).then((r) => r.json()).then((j: { ok?: boolean }) => !!j.ok).catch(() => false)
+    : false;
+  return Response.json({ ok: !!ok, description, menu });
 }
 
 // Telegram webhook: links a chat to a user via /start <signed payload>.
