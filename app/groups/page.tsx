@@ -59,10 +59,10 @@ export default async function GroupsPage() {
         <ul className="space-y-3">
           {groups.map((g) => (
             <li key={g.id}>
-              <Link href={`/g/${g.id}`} className="block rounded-xl bg-card p-4 ring-1 ring-foreground/10 transition-colors hover:ring-primary/50 active:bg-muted">
+              <Link href={`/g/${g.id}`} className="block rounded-xl bg-card p-4 transition-colors hover:bg-secondary/60 active:bg-secondary">
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-heading text-lg font-semibold">{g.name}</p>
-                  {g.drawn_at ? <Badge className="bg-pine text-primary-foreground">{t.drawn}</Badge> : <Badge variant="secondary">{t.collecting}</Badge>}
+                  {g.drawn_at ? <Badge className="bg-pine/15 text-pine">{t.drawn}</Badge> : <Badge variant="secondary">{t.collecting}</Badge>}
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {t.budget}: {fmtMoney(g.budget, lang)} · {t.gift}: {fmtDate(g.gift_date, lang)}

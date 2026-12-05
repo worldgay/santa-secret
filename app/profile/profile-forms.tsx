@@ -19,7 +19,7 @@ export function ProfileForm({ name, avatarUrl, email }: { name: string; avatarUr
       <div className="flex items-center gap-4">
         <Avatar name={name} url={preview ?? avatarUrl} size={72} />
         <div className="space-y-1">
-          <label htmlFor="avatar" className="inline-flex h-11 cursor-pointer items-center rounded-lg bg-secondary px-4 text-sm font-medium text-secondary-foreground focus-within:ring-3 focus-within:ring-ring/50">
+          <label htmlFor="avatar" className="inline-flex h-11 cursor-pointer items-center rounded-full bg-secondary px-4 text-sm font-medium text-secondary-foreground focus-within:ring-3 focus-within:ring-ring/50">
             <Camera aria-hidden className="mr-1.5 size-4" />{preview ? t.profile.photoChange : t.profile.photoUpload}
             <input
               id="avatar"

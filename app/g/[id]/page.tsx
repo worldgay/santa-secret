@@ -141,7 +141,7 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
             </CardContent>
           </Card>
 
-          <details className="rounded-xl bg-card px-4 ring-1 ring-foreground/10">
+          <details className="rounded-xl bg-card px-4">
             <summary className="flex min-h-12 cursor-pointer items-center font-heading font-semibold">{t.settings}</summary>
             <div className="space-y-4 pb-4">
               <GroupForm group={group} />

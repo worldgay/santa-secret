@@ -48,7 +48,7 @@ export function Chat({ groupId, toSanta, initial, otherName }: { groupId: string
             // Giver starts the talk: ready questions fill the field, nothing is sent until they press send.
             <div className="flex flex-wrap justify-center gap-2 py-4">
               {t.suggest.map((q) => (
-                <button key={q} type="button" onClick={() => setText(q)} className="h-11 rounded-full bg-card px-4 text-sm ring-1 ring-border hover:bg-muted">
+                <button key={q} type="button" onClick={() => setText(q)} className="h-11 rounded-full bg-card px-4 text-sm hover:bg-muted">
                   {q}
                 </button>
               ))}
@@ -56,7 +56,7 @@ export function Chat({ groupId, toSanta, initial, otherName }: { groupId: string
           ))}
         {messages.map((m) => (
           <div key={m.id} className={cn("flex", m.mine ? "justify-end" : "justify-start")}>
-            <div className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm", m.mine ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm bg-card ring-1 ring-border")}>
+            <div className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm", m.mine ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm bg-card")}>
               {!m.mine && <p className="text-xs font-bold opacity-70">{otherName}</p>}
               <p className="whitespace-pre-wrap break-words">{m.body}</p>
               <p className="mt-0.5 text-right text-xs tabular-nums opacity-75">

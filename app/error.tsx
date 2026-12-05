@@ -9,7 +9,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   const t = useT();
   useEffect(() => console.error(error), [error]);
   return (
-    <div role="alert" className="rounded-xl bg-card p-6 text-center ring-1 ring-foreground/10">
+    <div role="alert" className="rounded-xl bg-card p-6 text-center">
       <CloudOff aria-hidden className="mx-auto size-6 text-muted-foreground" strokeWidth={1.75} />
       <p className="mt-3 font-heading text-lg font-semibold">{t.genericError}</p>
       <p className="mt-1 text-sm text-muted-foreground">{t.errorHint}</p>
