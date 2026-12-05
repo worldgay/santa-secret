@@ -14,15 +14,23 @@ export function Bell({ uid, unread }: { uid: string; unread: number }) {
 
   useEffect(() => {
     const supabase = createClient();
-    const channel = supabase
-      .channel(`bell:${uid}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${uid}` }, (p) => {
-        setCount((c) => c + 1);
-        toast((p.new as { body: string }).body);
-      })
-      .subscribe();
+    let channel: ReturnType<typeof supabase.channel> | undefined;
+    let gone = false;
+    // Join with the user's token, not the anon key: otherwise RLS hides every row from the channel.
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (gone || !data.session) return;
+      await supabase.realtime.setAuth(data.session.access_token);
+      channel = supabase
+        .channel(`bell:${uid}`)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${uid}` }, (p) => {
+          setCount((c) => c + 1);
+          toast((p.new as { body: string }).body);
+        })
+        .subscribe();
+    });
     return () => {
-      supabase.removeChannel(channel);
+      gone = true;
+      if (channel) supabase.removeChannel(channel);
     };
   }, [uid]);
 
