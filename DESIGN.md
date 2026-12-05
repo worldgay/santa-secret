@@ -28,6 +28,7 @@ not in the whole palette.
 | Signature surfaces | `--wax`, `--ribbon` | deep red / deep green, white text | recipient hero, drawn card, story slides |
 | Garland gold | `--gold` | 0.8 0.14 85 / 0.82 0.13 85 | garland bulb, gift-tag accents |
 | Snow | `--snow` | 0.8 0.03 250 / white 45% | ground snow dots (decorative, no contrast requirement) |
+| Winter horizon | `--hill-far`, `--fir-far`, `--hill-near`, `--fir-near`, `--fir-snow`, `--drift` | pale blue hills, mint spruces, white snow / near-black hills, deep pine, grey-blue snow | bottom landscape (decorative, behind content) |
 
 Avatars without a photo are grey gradient monograms (zinc 500 to 600, white letter >= 4.8:1), as in Contacts.
 
@@ -61,6 +62,7 @@ always next to a text label or with an `sr-only` label. No emoji in UI chrome (T
 - Landing shows the same gift tag as a preview of what the giver sees, with snow kept inside it.
 - Invite page (`/join/[code]`) is a gift tag: red seal over the top edge, dashed inner border, facts in one divided row.
 - Header garland: a twisted green wire sags under the header; red, gold and pine bulbs hang from it every 14px on every page. Wire and bulbs are Blender renders (public/garland/*.webp, 4x density); halos are CSS.
+- Winter horizon (`components/winter-ground.tsx`): two snowy ridges of flat spruce silhouettes with snow caps and a front drift, fixed to the bottom of the viewport behind the snow and all content (110–170px, raised above the bottom bar on phones). Static, generated from a fixed seed.
 - Snow falls inside the landing gift tag, the "draw done" ribbon card and the recipient wax hero, and sparsely on the page ground.
 - Group page opens with a 3-stage strip (gathering, draw, gift day): done stages filled with a check, current stage ringed.
 

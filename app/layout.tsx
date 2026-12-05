@@ -4,6 +4,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { Avatar } from "@/components/avatar";
 import { Garland } from "@/components/garland";
+import { WinterGround } from "@/components/winter-ground";
 import { I18nProvider } from "@/components/i18n";
 import { LoginLink } from "@/components/login-link";
 import { TgMiniApp } from "@/components/tg-mini-app";
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     // telegram-web-app.js writes --tg-viewport-* vars into <html style> before hydration
     <html lang={lang} className={cn("h-full antialiased", dark && "dark")} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
+        <WinterGround />
         <div aria-hidden className="snow-ground" />
         <I18nProvider lang={lang}>
           <header className="sticky top-0 z-20 border-b border-border bg-card/90 backdrop-blur">

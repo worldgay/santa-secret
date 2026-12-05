@@ -64,6 +64,12 @@
   --pine: oklch(0.52 0.14 150);
   --gold: oklch(0.8 0.14 85);
   --snow: oklch(0.8 0.03 250);
+  --hill-far: oklch(0.93 0.012 250);
+  --fir-far: oklch(0.86 0.025 200);
+  --hill-near: oklch(0.955 0.008 250);
+  --fir-near: oklch(0.78 0.045 170);
+  --drift: oklch(0.99 0.003 250);
+  --fir-snow: oklch(1 0 0);
   /* Large accent surfaces (pair card, story slides, drawn card). */
   --wax: oklch(0.45 0.17 22);
   --wax-foreground: oklch(1 0 0);
@@ -96,6 +102,12 @@
   --pine: oklch(0.78 0.17 150);
   --gold: oklch(0.82 0.13 85);
   --snow: oklch(1 0 0 / 0.45);
+  --hill-far: oklch(0.15 0.015 260);
+  --fir-far: oklch(0.19 0.025 210);
+  --hill-near: oklch(0.2 0.012 260);
+  --fir-near: oklch(0.26 0.045 170);
+  --drift: oklch(0.27 0.01 260);
+  --fir-snow: oklch(0.5 0.015 250);
   --wax: oklch(0.38 0.12 22);
   --wax-foreground: oklch(1 0 0);
   --ribbon: oklch(0.36 0.08 150);
@@ -123,6 +135,7 @@
 /* Room for a fixed bottom bar on phones (group tabs, "new group" action). */
 @media (width < 40rem) {
   body:has([data-bottom-tabs]) { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+  body:has([data-bottom-tabs]) .winter-ground { bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
 }
 
 /* Gentle snowfall drawn with two layers of radial-gradient dots. */
@@ -211,6 +224,17 @@
 @keyframes halo {
   50% { opacity: 0.15; }
 }
+/* Winter horizon (components/winter-ground.tsx): flat spruce ridges fixed to the bottom of the
+   viewport, behind the snow and the content; static, so nothing to stop under reduced motion. */
+.winter-ground {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  height: clamp(110px, 18vh, 170px);
+  pointer-events: none;
+  z-index: 0;
+}
+
 /* Sparse snow on the page ground only: surfaces are opaque, so it never crosses card text. */
 .snow-ground {
   position: fixed;
