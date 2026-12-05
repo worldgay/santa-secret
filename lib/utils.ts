@@ -16,4 +16,13 @@ export function esc(s: string) {
 export const safeNext = (n?: unknown) =>
   typeof n === "string" && /^\/(?![/\\])/.test(n) ? n : "/groups";
 
+/**
+ * Cookie attributes for everything we set. Telegram Web runs the Mini App in an iframe on
+ * web.telegram.org, where Lax cookies are never sent, so the session would drop after login.
+ * Lax stays in dev, where plain http (e.g. a LAN IP) can't carry Secure cookies.
+ * CSRF: server actions check Origin; no cookie-authenticated route handlers.
+ */
+export const cookieAttrs =
+  process.env.NODE_ENV === "production" ? ({ sameSite: "none", secure: true } as const) : ({ sameSite: "lax" } as const);
+
 export const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";

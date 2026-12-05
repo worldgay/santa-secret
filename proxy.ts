@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { cookieAttrs } from "@/lib/utils";
 
 // Refreshes the Supabase session cookie on every request.
 export async function proxy(request: NextRequest) {
@@ -9,6 +10,7 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      cookieOptions: cookieAttrs,
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (toSet, headers) => {

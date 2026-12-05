@@ -9,7 +9,7 @@ import { fetchPreview, type LinkPreview } from "@/lib/link-preview";
 import { runDraw } from "@/lib/run-draw";
 import { createAdminClient, createClient, requireUser } from "@/lib/supabase/server";
 import { notify } from "@/lib/telegram";
-import { esc, safeNext, siteUrl } from "@/lib/utils";
+import { cookieAttrs, esc, safeNext, siteUrl } from "@/lib/utils";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
 
@@ -22,13 +22,13 @@ const friendly = async (msg?: string) => {
 
 export async function setLang(fd: FormData) {
   const lang = fd.get("lang");
-  if (isLang(lang)) (await cookies()).set("lang", lang, { maxAge: 60 * 60 * 24 * 365, path: "/", sameSite: "lax" });
+  if (isLang(lang)) (await cookies()).set("lang", lang, { maxAge: 60 * 60 * 24 * 365, path: "/", ...cookieAttrs });
   revalidatePath("/", "layout");
 }
 
 export async function setTheme(fd: FormData) {
   const theme = fd.get("theme") === "light" ? "light" : "dark";
-  (await cookies()).set("theme", theme, { maxAge: 60 * 60 * 24 * 365, path: "/", sameSite: "lax" });
+  (await cookies()).set("theme", theme, { maxAge: 60 * 60 * 24 * 365, path: "/", ...cookieAttrs });
   revalidatePath("/", "layout");
 }
 
