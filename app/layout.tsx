@@ -3,6 +3,7 @@ import { Gift } from "lucide-react";
 import Link from "next/link";
 import Script from "next/script";
 import { Avatar } from "@/components/avatar";
+import { Garland } from "@/components/garland";
 import { I18nProvider } from "@/components/i18n";
 import { LoginLink } from "@/components/login-link";
 import { TgMiniApp } from "@/components/tg-mini-app";
@@ -52,7 +53,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <LoginLink label={t.login} />
               )}
             </div>
-            <div aria-hidden className="garland"><span /><span /><span /></div>
+            <Garland />
           </header>
           <main className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>
           {/* Signed-in users find language and theme in the profile, like a settings screen. */}
