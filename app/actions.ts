@@ -41,17 +41,42 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   if (!name || name.length > 60) return { error: t.auth.nameReq };
   if (password.length < 6) return { error: t.auth.pwdShort };
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name } } });
+  const next = safeNext(str(fd, "next"));
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { name }, emailRedirectTo: `${siteUrl()}/auth/confirm?next=${encodeURIComponent(next)}` },
+  });
   if (error) return { error: error.message.includes("registered") ? t.auth.emailTaken : t.auth.signUpFailed + error.message };
-  if (!data.session) return { error: t.auth.created };
-  redirect(safeNext(str(fd, "next")));
+  if (!data.session) return { ok: true }; // email confirmation is on: the form shows "check your inbox"
+  redirect(next);
 }
 
 export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email: str(fd, "email"), password: String(fd.get("password") ?? "") });
-  if (error) return { error: (await getT()).auth.badCreds };
+  if (error) {
+    const t = (await getT()).auth;
+    return { error: error.code === "email_not_confirmed" ? t.notConfirmed : t.badCreds };
+  }
   redirect(safeNext(str(fd, "next")));
+}
+
+/** Always answers the same, so the form does not reveal which emails have accounts. */
+export async function requestReset(_: FormState, fd: FormData): Promise<FormState> {
+  const supabase = await createClient();
+  await supabase.auth.resetPasswordForEmail(str(fd, "email"), { redirectTo: `${siteUrl()}/auth/confirm?next=/reset` });
+  return { ok: true };
+}
+
+export async function updatePassword(_: FormState, fd: FormData): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const password = String(fd.get("password") ?? "");
+  const t = await getT();
+  if (password.length < 6) return { error: t.auth.pwdShort };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: error.code === "same_password" ? t.auth.samePassword : t.genericError };
+  redirect("/groups");
 }
 
 
