@@ -58,4 +58,36 @@ describe("draw", () => {
     }
     expect(seen.size).toBeGreaterThan(10);
   });
+
+  it("5000 random groups: valid whenever possible, and only fails when no valid draw exists", () => {
+    // seeded generator, so a failure is reproducible
+    let seed = 20261206;
+    const rand = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x80000000);
+    // independent brute-force check: does any valid draw exist?
+    const possible = (ids: string[], ex: Exclusion[]) => {
+      const bad = new Set(ex.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`]));
+      const used = new Set<string>();
+      const go = (i: number): boolean =>
+        i === ids.length ||
+        ids.some((r) => r !== ids[i] && !used.has(r) && !bad.has(`${ids[i]}|${r}`) && (used.add(r), go(i + 1) || (used.delete(r), false)));
+      return go(0);
+    };
+    let solved = 0;
+    for (let run = 0; run < 5000; run++) {
+      const ids = people(2 + Math.floor(rand() * 7)); // 2..8 people
+      const ex: Exclusion[] = [];
+      for (let k = Math.floor(rand() * ids.length * 1.5); k > 0; k--) {
+        const a = ids[Math.floor(rand() * ids.length)];
+        const b = ids[Math.floor(rand() * ids.length)];
+        if (a !== b) ex.push([a, b]);
+      }
+      const res = draw(ids, ex, rand);
+      expect(res.ok).toBe(possible(ids, ex));
+      if (res.ok) {
+        assertValid(ids, res.pairs, ex);
+        solved++;
+      } else expect(ids).toContain(res.stuck);
+    }
+    expect(solved).toBeGreaterThan(2500); // most random groups are solvable, so the check is not vacuous
+  });
 });
