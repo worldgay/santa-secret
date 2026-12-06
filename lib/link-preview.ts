@@ -97,7 +97,7 @@ export function formatPrice(amount: string, currency?: string): string | undefin
 async function html(url: string, headers: Record<string, string>, ms: number) {
   try {
     const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(ms), headers });
-    if (!res.ok || !res.headers.get("content-type")?.includes("html")) return null;
+    if (!res.ok || !/html|text\/plain/.test(res.headers.get("content-type") ?? "")) return null; // the reader answers text/plain
     return { html: (await res.text()).slice(0, 800_000), url: new URL(res.url) };
   } catch {
     return null;
