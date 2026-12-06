@@ -8,9 +8,9 @@ import { useLang } from "@/components/i18n";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { dict, fmtTime } from "@/lib/i18n";
+import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
-// ponytail: polls every 4 s; switch to Realtime broadcast if chats get busy
 export function Chat({ groupId, toSanta, initial, otherName }: { groupId: string; toSanta: boolean; initial: ChatMessage[]; otherName: string }) {
   const [messages, setMessages] = useState(initial);
   const [text, setText] = useState("");
@@ -20,10 +20,29 @@ export function Chat({ groupId, toSanta, initial, otherName }: { groupId: string
   const t = dict(lang).chat;
 
   useEffect(() => {
-    const t = setInterval(() => {
-      if (!document.hidden) loadMessages(groupId, toSanta).then(setMessages).catch(() => {});
-    }, 4000);
-    return () => clearInterval(t);
+    const reload = () => loadMessages(groupId, toSanta).then(setMessages).catch(() => {});
+    // Live: the other side's message lands in our notifications feed (RLS: own rows only) with this
+    // chat's path. The messages table itself is never subscribed to: its rows carry giver_id.
+    const supabase = createClient();
+    let channel: ReturnType<typeof supabase.channel> | undefined;
+    let gone = false;
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (gone || !data.session) return;
+      await supabase.realtime.setAuth(data.session.access_token);
+      channel = supabase
+        .channel(`chat:${groupId}:${toSanta}`)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${data.session.user.id}` }, (p) => {
+          if ((p.new as { url: string | null }).url === location.pathname) reload();
+        })
+        .subscribe();
+    });
+    // fallback if the socket drops
+    const t = setInterval(() => !document.hidden && reload(), 20000);
+    return () => {
+      gone = true;
+      clearInterval(t);
+      if (channel) supabase.removeChannel(channel);
+    };
   }, [groupId, toSanta]);
 
   useEffect(() => {

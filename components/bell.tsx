@@ -23,8 +23,9 @@ export function Bell({ uid, unread }: { uid: string; unread: number }) {
       channel = supabase
         .channel(`bell:${uid}`)
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${uid}` }, (p) => {
+          const n = p.new as { body: string; url: string | null };
           setCount((c) => c + 1);
-          toast((p.new as { body: string }).body);
+          if (n.url !== location.pathname) toast(n.body); // the open chat shows the message itself
         })
         .subscribe();
     });
