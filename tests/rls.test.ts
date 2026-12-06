@@ -297,6 +297,20 @@ describe.skipIf(!local)("RLS: pairs are visible only to the giver", () => {
     expect((await outsider.storage.from("thanks").createSignedUrl(photo, 60)).error).not.toBeNull();
   });
 
+  it("gift day comes early once everyone has received their gift", async () => {
+    const q = [await makeUser(60), await makeUser(61), await makeUser(62)];
+    const { data: ag } = await q[0].c.rpc("create_group", { p_name: "Early", p_budget: null, p_draw_date: null, p_gift_date: "2099-12-31", p_reveal_mode: "auto" });
+    const { data: g } = await q[0].c.from("groups").select("invite_code").eq("id", ag).single();
+    for (const u of q.slice(1)) await u.c.rpc("join_group", { p_code: g!.invite_code });
+    await admin.from("assignments").insert(q.map((u, i) => ({ group_id: ag, giver_id: u.id, receiver_id: q[(i + 1) % 3].id })));
+    await admin.from("groups").update({ drawn_at: new Date().toISOString() }).eq("id", ag);
+
+    for (const u of q.slice(0, 2)) await u.c.rpc("set_received", { p_group: ag, p_value: true });
+    expect((await q[1].c.rpc("group_reveal", { p_group: ag })).data).toHaveLength(0); // one gift still on its way
+    await q[2].c.rpc("set_received", { p_group: ag, p_value: true });
+    expect((await q[1].c.rpc("group_reveal", { p_group: ag })).data).toHaveLength(3);
+  });
+
   it("delete_me removes only the caller and their data", async () => {
     const u = await makeUser(7);
     expect((await createClient(url, anonKey).rpc("delete_me")).error).not.toBeNull(); // anon cannot

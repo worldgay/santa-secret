@@ -8,9 +8,9 @@ import { GroupForm } from "@/components/group-form";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getGroup, revealOpen } from "@/lib/group";
+import { getGroup, giftDay, revealOpen } from "@/lib/group";
 import { getT } from "@/lib/i18n-server";
-import { cn, siteUrl, today } from "@/lib/utils";
+import { cn, siteUrl } from "@/lib/utils";
 import { ActionButton, CopyInvite, DrawButton, ExclusionForm, PersonalExclusionForm, RevealButton } from "./client";
 
 // In anonymous groups the database returns only the code for everyone but me.
@@ -37,8 +37,9 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
   const myAlias = members.find((m) => m.is_me)?.alias;
   const p = progress?.[0] as { total: number; bought: number; received: number } | undefined;
 
-  // 0 gathering members, 1 drawn (buying gifts), 2 gift day reached
-  const stage = !drawn ? 0 : group.gift_date && group.gift_date <= today() ? 2 : 1;
+  const allIn = !!p && p.total > 0 && p.received === p.total;
+  // 0 gathering members, 1 drawn (buying gifts), 2 gift day reached (by date, or everyone already got theirs)
+  const stage = !drawn ? 0 : giftDay(group, allIn) ? 2 : 1;
   // Dates are whole days in Almaty (UTC+5, no DST): the draw and gift day start at local midnight.
   const next = !drawn ? group.draw_date : stage === 1 ? group.gift_date : null;
   const target = next && new Date(`${next}T00:00:00+05:00`) > new Date() ? `${next}T00:00:00+05:00` : null;
@@ -63,7 +64,7 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
           <CardContent className="relative space-y-3">
             <p className="font-heading text-xl font-bold">{t.drawnTitle}</p>
             {/* One big action per state; "who I give to" is also a tab, so after the reveal it steps aside. */}
-            {revealOpen(group) ? (
+            {revealOpen(group, allIn) ? (
               <Link href={`/g/${id}/reveal`} className={cn(buttonVariants({ size: "lg" }), "w-full bg-ribbon-foreground text-ribbon hover:bg-ribbon-foreground/90")}>
                 {t.whoGaveWhom}
               </Link>
@@ -72,7 +73,7 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
                 <Link href={`/g/${id}/recipient`} className={cn(buttonVariants({ size: "lg" }), "w-full bg-ribbon-foreground text-ribbon hover:bg-ribbon-foreground/90")}>
                   {t.whoIGive}
                 </Link>
-                {isOwner && group.reveal_mode === "manual" && (!group.gift_date || group.gift_date <= today()) && <RevealButton groupId={id} />}
+                {isOwner && group.reveal_mode === "manual" && stage === 2 && <RevealButton groupId={id} />}
               </>
             )}
           </CardContent>

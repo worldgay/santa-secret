@@ -25,9 +25,12 @@ export const REVEAL_MODES = ["manual", "auto", "personal", "off"] as const;
 export type RevealMode = (typeof REVEAL_MODES)[number];
 
 /** Whether "who gave whom" is open to the group (the database checks the same rule). */
-export const revealOpen = (g: Group) =>
-  (g.reveal_mode === "manual" && !!g.revealed_at) ||
-  (g.reveal_mode === "auto" && !!g.drawn_at && (!g.gift_date || g.gift_date <= today()));
+export const revealOpen = (g: Group, allReceived = false) =>
+  (g.reveal_mode === "manual" && !!g.revealed_at) || (g.reveal_mode === "auto" && giftDay(g, allReceived));
+
+/** Gift day: the date has come, or every gift is already marked received (the database checks the same rule). */
+export const giftDay = (g: Group, allReceived = false) =>
+  !!g.drawn_at && (!g.gift_date || g.gift_date <= today() || allReceived);
 
 /** Group visible to the current member (RLS), with auto-draw once the date has come. */
 export const getGroup = cache(async (id: string) => {
