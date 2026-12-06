@@ -15,6 +15,7 @@ export function WishForm({ groupId }: { groupId: string }) {
   const ref = useRef<HTMLFormElement>(null);
   const [title, setTitle] = useState("");
   const [preview, setPreview] = useState<LinkPreview>({});
+  const [price, setPrice] = useState("");
   const [loading, start] = useTransition();
   const autoTitle = useRef("");
   const t = useT().wish;
@@ -23,6 +24,7 @@ export function WishForm({ groupId }: { groupId: string }) {
     ref.current?.reset();
     setTitle(""); // eslint-disable-line react-hooks/set-state-in-effect -- reset after successful submit
     setPreview({});
+    setPrice("");
   }, [state]);
 
   const pull = (url: string) => {
@@ -31,6 +33,7 @@ export function WishForm({ groupId }: { groupId: string }) {
       const p = await previewLink(url);
       setPreview(p);
       if (p.title) setTitle((t) => (!t || t === autoTitle.current ? p.title! : t));
+      if (p.price) setPrice(p.price);
       autoTitle.current = p.title ?? "";
     });
   };
@@ -45,15 +48,19 @@ export function WishForm({ groupId }: { groupId: string }) {
         <Label htmlFor="url">{t.url}</Label>
         <Input id="url" name="url" type="url" maxLength={1000} defaultValue={kept("url")} placeholder={t.urlPh} onBlur={(e) => pull(e.target.value)} />
         {loading && <p className="text-xs text-muted-foreground">{t.loading}</p>}
-        {(preview.image || preview.price) && (
+        {preview.image && (
           <div className="flex items-center gap-3 rounded-lg bg-muted p-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {preview.image && <img src={preview.image} alt="" className="size-14 rounded-md object-cover" />}
-            {preview.price && <p className="flex items-center gap-1 text-sm font-bold"><Tag aria-hidden className="size-3.5" />{preview.price}</p>}
+            <img src={preview.image} alt="" className="size-14 rounded-md object-cover" />
+            {preview.title && <p className="line-clamp-2 text-sm">{preview.title}</p>}
           </div>
         )}
         <input type="hidden" name="image_url" value={preview.image ?? ""} />
-        <input type="hidden" name="price" value={preview.price ?? ""} />
+      </div>
+      {/* Some shops (Ozon, Wildberries) block servers behind an anti-bot check: then the price is typed in. */}
+      <div className="space-y-1.5">
+        <Label htmlFor="price" className="flex items-center gap-1"><Tag aria-hidden className="size-3.5" />{t.price}</Label>
+        <Input id="price" name="price" maxLength={40} value={price} onChange={(e) => setPrice(e.target.value)} placeholder={t.pricePh} />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="comment">{t.comment}</Label>

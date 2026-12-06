@@ -242,7 +242,7 @@ export async function addWish(groupId: string, _: FormState, fd: FormData): Prom
     comment: str(fd, "comment"),
     url: url || null,
     image_url: url && str(fd, "image_url").startsWith("https://") ? str(fd, "image_url") : null,
-    price: url ? str(fd, "price").slice(0, 40) || null : null,
+    price: str(fd, "price").slice(0, 40) || null,
   });
   if (error) return { error: str(fd, "title") ? await friendly(error.message) : t.err.titleReq };
   revalidatePath(`/g/${groupId}/wishlist`);

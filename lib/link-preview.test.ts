@@ -10,8 +10,25 @@ describe("link preview", () => {
     expect(parsePreview(html, new URL("http://shop.kz/item/1"))).toEqual({
       title: 'Плед "Олень"',
       image: "https://shop.kz/img/p.jpg",
-      price: "12990 KZT",
+      price: "12 990 ₸",
     });
+  });
+
+  it("reads a schema.org Offer when there is no price meta (Kaspi, Flip, Sulpak shapes)", () => {
+    const kaspi = `<script type="application/ld+json">{"@type":"Product","offers":[{"@type":"AggregateOffer","lowPrice":null},
+      {"@type":"Offer","price":"399794","priceCurrency":"KZT"}]}</script>`;
+    expect(parsePreview(kaspi, new URL("https://kaspi.kz/shop/p/x-1/")).price).toBe("399 794 ₸");
+    const sulpak = `<script>window.p = {"offers": { "@type": "Offer", "availability": "InStock", "price": "39990.50", "priceCurrency": "RUB" }}</script>`;
+    expect(parsePreview(sulpak, new URL("https://sulpak.kz/g/x")).price).toBe("39 990,5 ₽");
+    expect(parsePreview(`{"@type":"Offer","price":"0"}`, new URL("https://a.b")).price).toBeUndefined();
+  });
+
+  it("drops shop SEO noise from titles", () => {
+    const og = (t: string) => parsePreview(`<meta property="og:title" content="${t}">`, new URL("https://a.b")).title;
+    expect(og("Купить Смартфон Apple iPhone 15 128Gb NanoSIM&amp;#43;eSIM черный в Алматы – Магазин на Kaspi.kz")).toBe("Смартфон Apple iPhone 15 128Gb NanoSIM+eSIM черный");
+    expect(og("Набор «Vamp!» — Купить на Flip.kz")).toBe("Набор «Vamp!»");
+    expect(og("Перфоратор ARG RH 1500-32 5 Дж, SDS-Plus в Алматы - цены, купить в интернет-магазине Sulpak")).toBe("Перфоратор ARG RH 1500-32 5 Дж, SDS-Plus");
+    expect(og("Носки в Горошек - красные")).toBe("Носки в Горошек - красные");
   });
 
   it("falls back to <title>", () => {

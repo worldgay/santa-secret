@@ -29,8 +29,8 @@ const decode = (s: string) =>
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&amp;/g, "&")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))) // after &amp;: Kaspi double-encodes "&amp;#43;"
     .trim();
 
 /** Pulls <meta property|name|itemprop="key" content="..."> in either attribute order. */
@@ -56,8 +56,39 @@ export function parsePreview(html: string, base: URL): LinkPreview {
   }
   const amount = meta(html, ["product:price:amount", "og:price:amount", "price"]);
   const currency = meta(html, ["product:price:currency", "og:price:currency", "priceCurrency"]);
-  const price = amount ? `${amount}${currency ? ` ${currency}` : ""}`.slice(0, 40) : undefined;
-  return { title: title ? title.slice(0, 200) : undefined, image, price };
+  const offer = amount ? { amount, currency } : schemaOffer(html);
+  const name = cleanTitle(title);
+  return { title: name ? name.slice(0, 200) : undefined, image, price: offer && formatPrice(offer.amount, offer.currency) };
+}
+
+/** Shop SEO noise off the product name: "Купить X в Алматы – Магазин на Kaspi.kz" -> "X". */
+export const cleanTitle = (t: string) =>
+  t
+    .replace(/^купить\s+/iu, "")
+    // a tail after a spaced dash or bar that talks about buying, prices or the shop
+    .replace(/(?:\s+в\s+[А-ЯЁ]\S*)?\s+[-–—|]\s+[^–—|]*(?:купить|цен|магазин|интернет)[^–—|]*$/iu, "")
+    .trim();
+
+/**
+ * schema.org Offer anywhere in the page (JSON-LD or an inline script): Kaspi, Flip, Sulpak and most
+ * shops ship one. The first Offer/AggregateOffer with a non-empty price or lowPrice wins.
+ */
+export function schemaOffer(html: string): { amount: string; currency?: string } | undefined {
+  for (const [obj] of html.matchAll(/\{[^{}]*"@type"\s*:\s*"(?:Aggregate)?Offer"[^{}]*\}/g)) {
+    const amount = /"(?:price|lowPrice)"\s*:\s*"?(\d[\d.\s]*)/.exec(obj)?.[1];
+    if (amount) return { amount, currency: /"priceCurrency"\s*:\s*"([A-Z]{3})"/.exec(obj)?.[1] };
+  }
+}
+
+const SIGN: Record<string, string> = { KZT: "₸", RUB: "₽", USD: "$", EUR: "€" };
+
+/** "399794.00" + "KZT" -> "399 794 ₸"; unknown currencies keep their code. */
+export function formatPrice(amount: string, currency?: string): string | undefined {
+  const n = Number(amount.replace(/\s/g, "").replace(",", "."));
+  if (!Number.isFinite(n) || n <= 0) return undefined;
+  const num = n.toLocaleString("ru-RU", { maximumFractionDigits: 2 }).replace(/\s/g, " "); // ru-RU groups with a narrow no-break space
+  const cur = currency ? SIGN[currency.toUpperCase()] ?? currency.toUpperCase() : "";
+  return `${num}${cur ? ` ${cur}` : ""}`.slice(0, 40);
 }
 
 export async function fetchPreview(raw: string): Promise<LinkPreview> {
