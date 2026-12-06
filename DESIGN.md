@@ -70,6 +70,8 @@ always next to a text label or with an `sr-only` label. No emoji in UI chrome (T
 - Invite card: link, code, share, and a "Show QR code" disclosure (dark on white, 224px, downloadable SVG) for a room of people.
 - After the draw the progress card ends with an "Anonymity check" note (muted surface, pine ShieldCheck): how many pair rows the user's own query returned (always 1).
 - Header bell (44px, between the language select and the avatar) for signed-in users: primary badge with the unread count (9+), live over Realtime with a toast; /notifications lists the last 50 on one card surface, unread marked with a primary dot, all marked read on open.
+- "Who I'd rather not draw" card (non-organizers, named groups, before the draw): up to two names as rows with a remove button, a select plus add button while fewer than two; muted line says only the user sees it.
+- Bell toasts are skipped when the notice points at the chat that is already open; that chat reloads instead.
 - Landing hero: a pill countdown to New Year (Almaty midnight) above the title; under the main action a secondary "Try it in a minute" button with a one-line hint.
 
 ## Controls and actions
