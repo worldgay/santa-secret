@@ -18,6 +18,7 @@ export function WishForm({ groupId }: { groupId: string }) {
   const [price, setPrice] = useState("");
   const [loading, start] = useTransition();
   const autoTitle = useRef("");
+  const autoPrice = useRef("");
   const t = useT().wish;
   useEffect(() => {
     if (!state?.ok) return;
@@ -32,8 +33,10 @@ export function WishForm({ groupId }: { groupId: string }) {
     start(async () => {
       const p = await previewLink(url);
       setPreview(p);
-      if (p.title) setTitle((t) => (!t || t === autoTitle.current ? p.title! : t));
-      if (p.price) setPrice(p.price);
+      setTitle((t) => (!t || t === autoTitle.current ? p.title ?? "" : t));
+      // a new link replaces what the previous link filled in, never what the user typed
+      setPrice((v) => (!v || v === autoPrice.current ? p.price ?? "" : v));
+      autoPrice.current = p.price ?? "";
       autoTitle.current = p.title ?? "";
     });
   };

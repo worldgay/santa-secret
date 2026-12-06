@@ -57,9 +57,12 @@ export function parsePreview(html: string, base: URL): LinkPreview {
   const amount = meta(html, ["product:price:amount", "og:price:amount", "price"]);
   const currency = meta(html, ["product:price:currency", "og:price:currency", "priceCurrency"]);
   const offer = amount ? { amount, currency } : schemaOffer(html);
-  const name = cleanTitle(title);
+  const name = BLOCKED.test(title) ? "" : cleanTitle(title);
   return { title: name ? name.slice(0, 200) : undefined, image, price: offer && formatPrice(offer.amount, offer.currency) };
 }
+
+// anti-bot and error pages are not product names
+const BLOCKED = /antibot|attention required|just a moment|access denied|доступ ограничен/i;
 
 /** Shop SEO noise off the product name: "Купить X в Алматы – Магазин на Kaspi.kz" -> "X". */
 export const cleanTitle = (t: string) =>
@@ -91,19 +94,25 @@ export function formatPrice(amount: string, currency?: string): string | undefin
   return `${num}${cur ? ` ${cur}` : ""}`.slice(0, 40);
 }
 
+async function html(url: string, headers: Record<string, string>, ms: number) {
+  try {
+    const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(ms), headers });
+    if (!res.ok || !res.headers.get("content-type")?.includes("html")) return null;
+    return { html: (await res.text()).slice(0, 800_000), url: new URL(res.url) };
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchPreview(raw: string): Promise<LinkPreview> {
   const url = await safeUrl(raw);
   if (!url) return {};
-  try {
-    const res = await fetch(url, {
-      redirect: "follow",
-      signal: AbortSignal.timeout(5000),
-      headers: { "user-agent": "Mozilla/5.0 (compatible; SantaSecretBot/1.0; +link preview)", accept: "text/html" },
-    });
-    if (!res.ok || !res.headers.get("content-type")?.includes("html")) return {};
-    const html = (await res.text()).slice(0, 500_000);
-    return parsePreview(html, new URL(res.url));
-  } catch {
-    return {};
-  }
+  const direct = await html(url.href, { "user-agent": "Mozilla/5.0 (compatible; SantaSecretBot/1.0; +link preview)", accept: "text/html" }, 5000);
+  const first = direct ? parsePreview(direct.html, direct.url) : {};
+  if (first.price) return first;
+  // Kaspi, Sulpak and other shops answer data-center IPs (our server) with 429/403. The public
+  // reader r.jina.ai fetches the same public page from its own network; only the product URL is sent.
+  const viaReader = await html(`https://r.jina.ai/${url.href}`, { "x-return-format": "html", accept: "text/html" }, 15000);
+  const second = viaReader ? parsePreview(viaReader.html, url) : {};
+  return { title: second.title ?? first.title, image: second.image ?? first.image, price: second.price };
 }
