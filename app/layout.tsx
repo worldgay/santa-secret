@@ -4,9 +4,8 @@ import Link from "next/link";
 import Script from "next/script";
 import { Avatar } from "@/components/avatar";
 import { Bell } from "@/components/bell";
-import { HeaderSwing } from "@/components/header-swing";
 import { WinterGround } from "@/components/winter-ground";
-import { Baubles, FestiveFall } from "@/components/festive";
+import { FestiveFall } from "@/components/festive";
 import { I18nProvider } from "@/components/i18n";
 import { LangSelect } from "@/components/lang-select";
 import { LoginLink } from "@/components/login-link";
@@ -71,8 +70,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               )}
               </div>
             </div>
-            <HeaderSwing />
-            <Baubles />
           </header>
           <main className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>
           {/* Language lives in the header for everyone; signed-in users find the theme in the profile. */}

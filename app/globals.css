@@ -206,67 +206,8 @@
 @media (width < 40rem) {
   .festive-fall > i:nth-child(odd) { display: none; } /* first child is the gradient defs svg */
 }
-
-/* Baubles hanging from the header into the side margins (lg+). Idle sway uses `rotate`, the scroll
-   swing from components/header-swing.tsx (--swing on the header) uses `transform`, so they add up. */
-.baubles {
-  position: absolute;
-  inset-inline: 0;
-  top: 100%;
-  pointer-events: none;
-  display: none;
-}
-@media (width >= 64rem) { .baubles { display: block; } }
-.baubles i {
-  position: absolute;
-  top: 0;
-  width: 34px;
-  height: calc(var(--len) + 41px);
-  transform-origin: 50% 0;
-  transform: rotate(calc(var(--swing, 0deg) * 1.4));
-  animation: sway var(--t) ease-in-out var(--dl) infinite alternate;
-}
-.baubles i.l { right: calc(50% + 21rem + var(--o)); }
-.baubles i.r { left: calc(50% + 21rem + var(--o)); }
-.baubles i.xl { display: none; }
-.baubles i.xxl { display: none; }
-@media (width >= 80rem) { .baubles i.xl { display: block; } }
-@media (width >= 96rem) { .baubles i.xxl { display: block; } }
-.baubles i::before { /* string */
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 1px;
-  height: var(--len);
-  background: color-mix(in oklch, var(--foreground) 35%, transparent);
-}
-.baubles b { /* cap */
-  position: absolute;
-  left: 50%;
-  top: var(--len);
-  width: 10px;
-  height: 7px;
-  translate: -50% 0;
-  border-radius: 2px;
-  background: linear-gradient(90deg, oklch(0.6 0.1 85), var(--gold), oklch(0.6 0.1 85));
-}
-.baubles i::after { /* ball */
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 34px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, white 0 5%, color-mix(in oklch, var(--c) 70%, white) 14%, var(--c) 46%, color-mix(in oklch, var(--c) 55%, black) 100%);
-  box-shadow: 0 8px 16px -8px color-mix(in oklch, var(--c) 70%, transparent);
-}
-@keyframes sway {
-  from { rotate: -6deg; }
-  to { rotate: 6deg; }
-}
 @media (prefers-reduced-motion: reduce) {
   .festive-fall { display: none; }
-  .baubles i { animation: none; }
 }
 
 /* Sparse snow on the page ground only: surfaces are opaque, so it never crosses card text. */

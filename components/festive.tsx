@@ -89,32 +89,3 @@ export function FestiveFall() {
     </div>
   );
 }
-
-// [side, px from the content column, string length px, colour, sway s, delay s, from width]
-const HANG: ["l" | "r", number, number, string, number, number, "" | "xl" | "xxl"][] = [
-  ["l", 40, 46, "var(--primary)", 4.2, -1.3, ""],
-  ["l", 120, 90, "var(--gold)", 5.1, -3.4, ""],
-  ["l", 210, 30, "var(--pine)", 4.6, -0.6, "xl"],
-  ["l", 300, 70, "var(--primary)", 5.4, -2.2, "xxl"],
-  ["r", 50, 76, "var(--gold)", 4.8, -2.7, ""],
-  ["r", 130, 36, "var(--pine)", 4.4, -0.2, ""],
-  ["r", 220, 98, "var(--primary)", 5.2, -4.1, "xl"],
-  ["r", 310, 52, "var(--gold)", 4.9, -1.8, "xxl"],
-];
-
-/** Baubles on strings under the header, in the side margins (lg and up); they sway and swing on scroll. */
-export function Baubles() {
-  return (
-    <div aria-hidden className="baubles">
-      {HANG.map(([side, o, len, c, t, dl, from], i) => (
-        <i
-          key={i}
-          className={`${side} ${from}`}
-          style={{ "--o": `${o}px`, "--len": `${len}px`, "--c": c, "--t": `${t}s`, "--dl": `${dl}s` } as CSSProperties}
-        >
-          <b />
-        </i>
-      ))}
-    </div>
-  );
-}
