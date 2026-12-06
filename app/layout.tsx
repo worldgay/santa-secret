@@ -4,7 +4,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { Avatar } from "@/components/avatar";
 import { Bell } from "@/components/bell";
-import { Garland } from "@/components/garland";
+import { HeaderSwing } from "@/components/header-swing";
 import { WinterGround } from "@/components/winter-ground";
 import { Baubles, FestiveFall } from "@/components/festive";
 import { I18nProvider } from "@/components/i18n";
@@ -71,7 +71,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               )}
               </div>
             </div>
-            <Garland />
+            <HeaderSwing />
             <Baubles />
           </header>
           <main className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>

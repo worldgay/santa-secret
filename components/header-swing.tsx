@@ -2,18 +2,15 @@
 
 import { useEffect, useRef } from "react";
 
-// ponytail: fixed bulb count covers headers up to 120 * 22px = 2640px wide; overflow clips the rest.
-const COUNT = 120;
-
 /**
- * Header garland (Blender-rendered wire and bulbs). Scrolling pushes the bulbs, a damped spring
+ * Scroll swing for the baubles hanging from the header: scrolling pushes them, a damped spring
  * swings them back to rest; the loop runs only while they move. Static under reduced motion.
  */
-export function Garland() {
+export function HeaderSwing() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const el = ref.current?.parentElement; // header: garland bulbs and hanging baubles both read --swing
+    const el = ref.current?.parentElement; // header: the hanging baubles read --swing
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let angle = 0;
     let speed = 0;
@@ -39,9 +36,5 @@ export function Garland() {
     };
   }, []);
 
-  return (
-    <div ref={ref} aria-hidden className="garland">
-      {Array.from({ length: COUNT }, (_, i) => <i key={i} />)}
-    </div>
-  );
+  return <div ref={ref} aria-hidden hidden />;
 }
