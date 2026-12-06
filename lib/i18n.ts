@@ -26,6 +26,7 @@ const ru = {
   retry: "Попробовать снова",
   errorHint: "Страница не загрузилась. Проверьте интернет и попробуйте снова.",
   helpLink: "Помощь",
+  androidLink: "Android-приложение",
   checkFields: "Проверьте поля формы",
   db: {} as Record<string, string>,
 
@@ -349,6 +350,7 @@ const en: Dict = {
   retry: "Try again",
   errorHint: "The page didn't load. Check your connection and try again.",
   helpLink: "Help",
+  androidLink: "Android app",
   checkFields: "Please check the form fields",
   db: {
     "Группа с таким кодом не найдена": "No group with this code",
@@ -678,6 +680,7 @@ const kk: Dict = {
   retry: "Қайталау",
   errorHint: "Бет жүктелмеді. Интернетті тексеріп, қайталап көріңіз.",
   helpLink: "Көмек",
+  androidLink: "Android қосымшасы",
   checkFields: "Форма өрістерін тексеріңіз",
   db: {
     "Группа с таким кодом не найдена": "Мұндай коды бар топ табылмады",

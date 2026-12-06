@@ -80,6 +80,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <footer className="relative z-10 flex items-center justify-center gap-1 py-4 text-sm text-muted-foreground">
               <Link href="/help" className="inline-flex h-11 items-center px-2.5 hover:text-foreground">{t.helpLink}</Link>
               <span aria-hidden className="h-4 w-px bg-border" />
+              <a href="/santa-secret.apk" download className="inline-flex h-11 items-center px-2.5 hover:text-foreground">{t.androidLink}</a>
+              <span aria-hidden className="h-4 w-px bg-border" />
               <Prefs lang={false} />
             </footer>
           )}
