@@ -332,7 +332,7 @@ const ru = {
   },
 
   reveal: { title: "Кто кому дарил", thanks: "Спасибо всем Сантам! С Новым годом!", gives: "дарит",
-    pairs: (n: number) => `Пар: ${n}`, tapHint: "Нажмите справа, чтобы открыть первую пару", prev: "Назад", next: "Дальше", again: "Смотреть снова", start: "Открыть", ready: "Готовы?", santa: "Тайный Санта", thanksFrom: "Спасибо от получателя", receiver: "Получатель", style: "Стиль раскрытия", styleClassic: "Классика", styleAnime: "Аниме" },
+    pairs: (n: number) => `Пар: ${n}`, tapHint: "Нажмите справа, чтобы открыть первую пару", prev: "Назад", next: "Дальше", again: "Смотреть снова", start: "Открыть", ready: "Готовы?", santa: "Тайный Санта", thanksFrom: "Спасибо от получателя", receiver: "Получатель", whoIsSanta: "Кто же твой Санта?", style: "Стиль раскрытия", styleClassic: "Классика", styleAnime: "Аниме" },
 
   chat: { empty: "Сообщений пока нет", suggest: ["Какой у тебя размер?", "Любимый цвет?", "Что точно не дарить?"], placeholder: "Сообщение…", send: "Отправить" },
 
@@ -679,7 +679,7 @@ const en: Dict = {
   },
 
   reveal: { title: "Who gave to whom", thanks: "Thanks to all the Santas! Happy New Year!", gives: "gives to",
-    pairs: (n) => `Pairs: ${n}`, tapHint: "Tap on the right to open the first pair", prev: "Back", next: "Next", again: "Watch again", start: "Open", ready: "Ready?", santa: "Secret Santa", thanksFrom: "Thanks from the receiver", receiver: "Receiver", style: "Reveal style", styleClassic: "Classic", styleAnime: "Anime" },
+    pairs: (n) => `Pairs: ${n}`, tapHint: "Tap on the right to open the first pair", prev: "Back", next: "Next", again: "Watch again", start: "Open", ready: "Ready?", santa: "Secret Santa", thanksFrom: "Thanks from the receiver", receiver: "Receiver", whoIsSanta: "Who is your Santa?", style: "Reveal style", styleClassic: "Classic", styleAnime: "Anime" },
 
   chat: { empty: "No messages yet", suggest: ["What size are you?", "Favourite colour?", "Anything I should avoid?"], placeholder: "Message…", send: "Send" },
 
@@ -1024,7 +1024,7 @@ const kk: Dict = {
   },
 
   reveal: { title: "Кім кімге сыйлады", thanks: "Барлық Аяздарға рахмет! Жаңа жылыңыз құтты болсын!", gives: "сыйлайды",
-    pairs: (n) => `Жұптар: ${n}`, tapHint: "Бірінші жұпты ашу үшін оң жағын басыңыз", prev: "Артқа", next: "Әрі қарай", again: "Қайта көру", start: "Ашу", ready: "Дайынсыз ба?", santa: "Құпия Аяз", thanksFrom: "Алушыдан рахмет", receiver: "Алушы", style: "Ашу стилі", styleClassic: "Классика", styleAnime: "Аниме" },
+    pairs: (n) => `Жұптар: ${n}`, tapHint: "Бірінші жұпты ашу үшін оң жағын басыңыз", prev: "Артқа", next: "Әрі қарай", again: "Қайта көру", start: "Ашу", ready: "Дайынсыз ба?", santa: "Құпия Аяз", thanksFrom: "Алушыдан рахмет", receiver: "Алушы", whoIsSanta: "Сенің Аязың кім?", style: "Ашу стилі", styleClassic: "Классика", styleAnime: "Аниме" },
 
   chat: { empty: "Әзірге хабарлама жоқ", suggest: ["Өлшеміңіз қандай?", "Сүйікті түсіңіз?", "Нені сыйламау керек?"], placeholder: "Хабарлама…", send: "Жіберу" },
 

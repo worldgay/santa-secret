@@ -123,9 +123,9 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
     const at = (ms: number, f: () => void) => ids.push(setTimeout(f, ms));
     const pair = i >= 1 && i <= pairs.length ? pairs[i - 1] : null;
     if (pair && anime) {
-      at(1150, () => burst(0.5, 0.5, 240, 1.5, SPARKS)); // the clash
-      at(1250, () => burst(0.5, 0.5, 120, 0.8, SPARKS));
-      if (pair.thanks || pair.photo_url) at(2500, () => burst(0.5, 0.5, 60, 0.6, SPARKS));
+      at(1250, () => burst(0.5, 0.5, 260, 1.6, SPARKS)); // impact
+      at(1950, () => burst(0.25, 0.22, 90, 0.7, SPARKS)); // the Santa revealed
+      if (pair.thanks || pair.photo_url) at(2700, () => burst(0.5, 0.5, 60, 0.6, SPARKS));
     } else if (pair) {
       at(950, () => burst(0.5, 0.42, 160, 1.1));
       if (pair.thanks || pair.photo_url) at(2900, () => burst(0.5, 0.72, 70, 0.7));
@@ -289,27 +289,59 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
   );
 }
 
+// Jagged bolt from (x, y0) to the centre line; deterministic so server and client agree.
+function bolt(y0: number, y1: number, seed: number) {
+  const pts: string[] = [];
+  const steps = 9;
+  for (let k = 0; k <= steps; k++) {
+    const y = y0 + ((y1 - y0) * k) / steps;
+    const x = k === 0 || k === steps ? 50 : 50 + Math.sin(seed * 12.9898 + k * 78.233) * (14 - k);
+    pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+  return pts.join(" ");
+}
+const BOLT_RED = bolt(0, 89, 1);
+const BOLT_RED_2 = bolt(0, 89, 7);
+const BOLT_BLUE = bolt(178, 89, 3);
+const BOLT_BLUE_2 = bolt(178, 89, 11);
+// cracks from the impact point
+const CRACKS = Array.from({ length: 9 }, (_, k) => {
+  const a = (k / 9) * Math.PI * 2 + 0.3;
+  let x = 50, y = 89;
+  const pts = [`${x},${y}`];
+  for (let j = 1; j <= 4; j++) {
+    const r = j * 14;
+    x = 50 + Math.cos(a + Math.sin(k * 3 + j) * 0.25) * r;
+    y = 89 + Math.sin(a + Math.sin(k * 3 + j) * 0.25) * r * 1.4;
+    pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+  return pts.join(" ");
+});
+
 /**
- * Battle-style pair: the screen splits on a diagonal, a red aura with the Santa's silhouette above and
- * a blue aura with the receiver below. VS slams in, two energy orbs meet in the middle, a white
- * impact frame and a shockwave, slash marks, and the silhouette is revealed.
+ * Battle-style pair, in six beats (about 3 s): white speed strokes cut in on black; a manga close-up
+ * of the receiver in halftone asks "who is your Santa?"; a red bolt and a blue bolt race to meet;
+ * an inverted impact frame with cracks; a diagonal slash splits the screen into a red half with the
+ * Santa and a blue half with the receiver; the Santa's silhouette is revealed with an RGB-split name.
  */
 function AnimePair({ pair, said, t }: { pair: Pair; said: boolean; t: ReturnType<typeof useT>["reveal"] }) {
   return (
     <div className="an-scene absolute -inset-x-5 -bottom-5 -top-10 overflow-clip text-left">
-      <div aria-hidden className="an-speed" />
+      {/* 6: the result, split on the diagonal */}
       <div className="an-panel an-top">
         <div className="an-aura an-aura-red" />
-        <div className="an-who absolute left-6 top-[14%] flex flex-col items-start gap-1.5">
+        <div className="an-tone" />
+        <div className="an-who absolute left-6 top-[13%] flex flex-col items-start gap-1.5">
           <p className="an-kicker text-[#ff5a66]">{t.santa}</p>
           <div className="an-silhouette rounded-full ring-4 ring-[#ff2a3d]">
             <Avatar name={pair.giver_name} url={pair.giver_avatar} size={said ? 64 : 84} />
           </div>
-          <p className="an-name max-w-[14rem] truncate">{pair.giver_name}</p>
+          <p className="an-name an-rgb max-w-[14rem] truncate" data-text={pair.giver_name}>{pair.giver_name}</p>
         </div>
       </div>
       <div className="an-panel an-bottom">
         <div className="an-aura an-aura-blue" />
+        <div className="an-tone" />
         <div className="an-who absolute bottom-[10%] right-6 flex flex-col items-end gap-1.5 text-right">
           <div className="rounded-full ring-4 ring-[#3d7bff]">
             <Avatar name={pair.receiver_name} url={pair.receiver_avatar} size={said ? 56 : 76} />
@@ -318,12 +350,40 @@ function AnimePair({ pair, said, t }: { pair: Pair; said: boolean; t: ReturnType
           <p className="an-kicker text-[#7fb0ff]">{t.receiver}</p>
         </div>
       </div>
-      <div aria-hidden className="an-orb an-orb-red" />
-      <div aria-hidden className="an-orb an-orb-blue" />
       <p aria-hidden className={cn("an-vs", said && "an-vs-out")}>VS</p>
-      <div aria-hidden className="an-ring" />
       <div aria-hidden className="an-slashes"><i /><i /><i /></div>
-      <div aria-hidden className="an-flash" />
+
+      {/* 4: bolts race to the centre */}
+      <svg aria-hidden viewBox="0 0 100 178" preserveAspectRatio="none" className="an-bolts">
+        <polyline points={BOLT_RED} className="an-bolt an-bolt-red" />
+        <polyline points={BOLT_RED_2} className="an-bolt an-bolt-red an-thin" />
+        <polyline points={BOLT_BLUE} className="an-bolt an-bolt-blue" />
+        <polyline points={BOLT_BLUE_2} className="an-bolt an-bolt-blue an-thin" />
+      </svg>
+
+      {/* 2-3: manga close-up of the receiver with the question */}
+      <div aria-hidden className="an-close">
+        <div className="an-close-face">
+          <Avatar name={pair.receiver_name} url={pair.receiver_avatar} size={260} />
+        </div>
+        <div className="an-close-tone" />
+        <p className="an-caption">{t.whoIsSanta}</p>
+      </div>
+
+      {/* 1: speed strokes on black */}
+      <svg aria-hidden viewBox="0 0 100 178" preserveAspectRatio="none" className="an-cutin">
+        {[12, 30, 47, 63, 80, 96, 118, 140, 160].map((y, k) => (
+          <path key={y} d={`M ${k % 2 ? 110 : -10} ${y} Q 50 ${y + (k % 2 ? -26 : 26)} ${k % 2 ? -10 : 110} ${y + 8}`} style={{ animationDelay: `${k * 25}ms` }} />
+        ))}
+      </svg>
+
+      {/* 5: impact frame */}
+      <div aria-hidden className="an-impact">
+        <svg viewBox="0 0 100 178" preserveAspectRatio="none" className="size-full">
+          {CRACKS.map((c, k) => <polyline key={k} points={c} />)}
+        </svg>
+      </div>
+
       {said && (
         <div className="an-thanks absolute left-1/2 top-[51%] w-36">
           <ThanksCard text={pair.thanks} photo={pair.photo_url} className="max-w-36 [&_figcaption]:line-clamp-2 [&_figcaption]:text-xs" />
