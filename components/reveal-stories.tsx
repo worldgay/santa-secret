@@ -17,6 +17,7 @@ export type Pair = {
 };
 
 const COLORS = ["#d42a2f", "#f5c542", "#2e9e5b", "#ffffff", "#ff8fa3"];
+const SPARKS = ["#ff2a3d", "#ff7a1a", "#3d7bff", "#7fd4ff", "#ffffff", "#c58bff"];
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type Bit = { x: number; y: number; vx: number; vy: number; r: number; vr: number; s: number; c: string; round: boolean; life: number };
@@ -59,7 +60,7 @@ function useConfetti() {
   const ref = useRef<HTMLCanvasElement>(null);
   const fx = useRef<Fx>({ cv: null, bits: [], raf: 0 });
 
-  const burst = useCallback((px: number, py: number, n = 120, power = 1) => {
+  const burst = useCallback((px: number, py: number, n = 120, power = 1, colors = COLORS) => {
     const cv = ref.current;
     if (!cv || reduced()) return;
     const f = fx.current;
@@ -80,7 +81,7 @@ function useConfetti() {
         r: Math.random() * 6,
         vr: (Math.random() - 0.5) * 0.4,
         s: (5 + Math.random() * 7) * d,
-        c: COLORS[k % COLORS.length],
+        c: colors[k % colors.length],
         round: Math.random() < 0.3,
         life: 140 + Math.random() * 80,
       });
@@ -105,6 +106,7 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
   const last = pairs.length + 1; // 0 intro, 1..n pairs, n+1 finale
   const [i, setI] = useState(0);
   const [count, setCount] = useState(0); // 3..1 while counting down
+  const [anime, setAnime] = useState(false); // battle-style reveal
   const { ref, burst } = useConfetti();
   const go = useCallback((d: number) => setI((v) => Math.min(last, Math.max(0, v + d))), [last]);
 
@@ -120,7 +122,11 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
     const ids: ReturnType<typeof setTimeout>[] = [];
     const at = (ms: number, f: () => void) => ids.push(setTimeout(f, ms));
     const pair = i >= 1 && i <= pairs.length ? pairs[i - 1] : null;
-    if (pair) {
+    if (pair && anime) {
+      at(1150, () => burst(0.5, 0.5, 240, 1.5, SPARKS)); // the clash
+      at(1250, () => burst(0.5, 0.5, 120, 0.8, SPARKS));
+      if (pair.thanks || pair.photo_url) at(2500, () => burst(0.5, 0.5, 60, 0.6, SPARKS));
+    } else if (pair) {
       at(950, () => burst(0.5, 0.42, 160, 1.1));
       if (pair.thanks || pair.photo_url) at(2900, () => burst(0.5, 0.72, 70, 0.7));
     }
@@ -130,7 +136,7 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
       );
     }
     return () => ids.forEach(clearTimeout);
-  }, [i, pairs, last, burst]);
+  }, [i, pairs, last, burst, anime]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -152,13 +158,13 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
     <section
       aria-roledescription="carousel"
       aria-label={t.title}
-      className="reveal-stage relative mx-auto flex aspect-[9/16] max-h-[calc(100dvh-13rem)] min-h-[34rem] w-full max-w-sm flex-col overflow-clip rounded-3xl p-5 text-white shadow-2xl"
+      className={cn("reveal-stage relative mx-auto flex aspect-[9/16] max-h-[calc(100dvh-13rem)] min-h-[34rem] w-full max-w-sm flex-col overflow-clip rounded-3xl p-5 text-white shadow-2xl", anime && "reveal-anime")}
     >
       <div aria-hidden className="snow opacity-60" />
-      <div aria-hidden key={`rays-${i}`} className={cn("reveal-rays", pair && "reveal-rays-on")} />
+      {!anime && <div aria-hidden key={`rays-${i}`} className={cn("reveal-rays", pair && "reveal-rays-on")} />}
       <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 z-[5] size-full" />
 
-      <div aria-hidden className="relative z-10 flex gap-1">
+      <div aria-hidden className="relative z-20 flex gap-1">
         {Array.from({ length: last + 1 }, (_, k) => (
           <span key={k} className={cn("h-1 flex-1 rounded-full transition-colors duration-300", k <= i ? "bg-white" : "bg-white/25")} />
         ))}
@@ -170,6 +176,20 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
             <Sparkles aria-hidden className="reveal-twinkle mx-auto size-10 text-gold" />
             <h2 className="font-heading text-4xl font-bold leading-tight">{t.title}</h2>
             <p className="text-white/80">{t.pairs(pairs.length)}</p>
+            <div role="radiogroup" aria-label={t.style} className="relative z-30 mx-auto flex w-fit rounded-full bg-white/10 p-1 text-sm font-bold">
+              {[false, true].map((a) => (
+                <button
+                  key={String(a)}
+                  type="button"
+                  role="radio"
+                  aria-checked={anime === a}
+                  onClick={() => setAnime(a)}
+                  className={cn("h-9 rounded-full px-4 transition-colors", anime === a ? "bg-white text-neutral-900" : "text-white/80")}
+                >
+                  {a ? t.styleAnime : t.styleClassic}
+                </button>
+              ))}
+            </div>
             <button
               type="button"
               onClick={() => setCount(3)}
@@ -188,7 +208,9 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
           </div>
         )}
 
-        {pair && (
+        {pair && anime && <AnimePair pair={pair} said={said} t={t} />}
+
+        {pair && !anime && (
           <>
             {/* the box: drops, shakes, the lid flies off and it bursts */}
             <div aria-hidden className="reveal-box pointer-events-none absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2">
@@ -264,5 +286,50 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
       )}
       <p className="sr-only">{`${i + 1} / ${last + 1}`}</p>
     </section>
+  );
+}
+
+/**
+ * Battle-style pair: the screen splits on a diagonal, a red aura with the Santa's silhouette above and
+ * a blue aura with the receiver below. VS slams in, two energy orbs meet in the middle, a white
+ * impact frame and a shockwave, slash marks, and the silhouette is revealed.
+ */
+function AnimePair({ pair, said, t }: { pair: Pair; said: boolean; t: ReturnType<typeof useT>["reveal"] }) {
+  return (
+    <div className="an-scene absolute -inset-x-5 -bottom-5 -top-10 overflow-clip text-left">
+      <div aria-hidden className="an-speed" />
+      <div className="an-panel an-top">
+        <div className="an-aura an-aura-red" />
+        <div className="an-who absolute left-6 top-[14%] flex flex-col items-start gap-1.5">
+          <p className="an-kicker text-[#ff5a66]">{t.santa}</p>
+          <div className="an-silhouette rounded-full ring-4 ring-[#ff2a3d]">
+            <Avatar name={pair.giver_name} url={pair.giver_avatar} size={said ? 64 : 84} />
+          </div>
+          <p className="an-name max-w-[14rem] truncate">{pair.giver_name}</p>
+        </div>
+      </div>
+      <div className="an-panel an-bottom">
+        <div className="an-aura an-aura-blue" />
+        <div className="an-who absolute bottom-[10%] right-6 flex flex-col items-end gap-1.5 text-right">
+          <div className="rounded-full ring-4 ring-[#3d7bff]">
+            <Avatar name={pair.receiver_name} url={pair.receiver_avatar} size={said ? 56 : 76} />
+          </div>
+          <p className="an-name max-w-[14rem] truncate">{pair.receiver_name}</p>
+          <p className="an-kicker text-[#7fb0ff]">{t.receiver}</p>
+        </div>
+      </div>
+      <div aria-hidden className="an-orb an-orb-red" />
+      <div aria-hidden className="an-orb an-orb-blue" />
+      <p aria-hidden className={cn("an-vs", said && "an-vs-out")}>VS</p>
+      <div aria-hidden className="an-ring" />
+      <div aria-hidden className="an-slashes"><i /><i /><i /></div>
+      <div aria-hidden className="an-flash" />
+      {said && (
+        <div className="an-thanks absolute left-1/2 top-[51%] w-36">
+          <ThanksCard text={pair.thanks} photo={pair.photo_url} className="max-w-36 [&_figcaption]:line-clamp-2 [&_figcaption]:text-xs" />
+        </div>
+      )}
+      <p className="sr-only">{`${t.santa}: ${pair.giver_name}. ${t.gives} ${pair.receiver_name}`}</p>
+    </div>
   );
 }

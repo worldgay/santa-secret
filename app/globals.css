@@ -441,3 +441,100 @@
   .reveal-halo, .reveal-twinkle { animation: none; }
   .reveal-line { width: 2rem; animation: none; }
 }
+
+/* Anime reveal (AnimePair in components/reveal-stories.tsx), about 2.6 s per pair:
+   panels slash in 0-450 ms, VS slams 480 ms, orbs charge 700 ms, clash with a white impact frame,
+   shockwave and shake 1150 ms, slash marks 1280 ms, the Santa silhouette revealed 1300 ms,
+   thank-you photo 2300 ms. Original style: red aura = Santa, blue aura = receiver. */
+.reveal-anime { background: #050508; }
+.an-scene { animation: an-shake 300ms 480ms linear, an-shake-hard 520ms 1150ms linear; }
+.an-speed {
+  position: absolute; inset: -40%; opacity: 0.35;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, #fff 0deg 0.6deg, transparent 0.6deg 7deg);
+  mask: radial-gradient(circle, transparent 18%, black 60%);
+  animation: an-speed 600ms linear infinite;
+}
+@keyframes an-speed { from { rotate: 0deg; scale: 1; } 50% { scale: 1.06; } to { rotate: 7deg; scale: 1; } }
+.an-panel { position: absolute; inset: 0; overflow: hidden; }
+.an-top { clip-path: polygon(0 0, 100% 0, 100% 42%, 0 58%); animation: an-in-left 380ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.an-bottom { clip-path: polygon(0 60%, 100% 44%, 100% 100%, 0 100%); animation: an-in-right 380ms 140ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+@keyframes an-in-left { from { transform: translateX(-110%) skewX(-12deg); } to { transform: none; } }
+@keyframes an-in-right { from { transform: translateX(110%) skewX(-12deg); } to { transform: none; } }
+.an-aura { position: absolute; inset: -20%; filter: blur(14px); animation: an-aura 900ms ease-in-out infinite alternate; }
+.an-aura-red {
+  background:
+    radial-gradient(40% 35% at 30% 35%, #ff2a3d 0%, transparent 70%),
+    radial-gradient(60% 50% at 25% 30%, #7a0010 0%, transparent 80%),
+    repeating-linear-gradient(115deg, #2a0006 0 14px, #3d000a 14px 28px);
+}
+.an-aura-blue {
+  background:
+    radial-gradient(40% 35% at 70% 72%, #3d7bff 0%, transparent 70%),
+    radial-gradient(60% 50% at 75% 75%, #06205e 0%, transparent 80%),
+    repeating-linear-gradient(115deg, #020a24 0 14px, #061436 14px 28px);
+}
+@keyframes an-aura { from { transform: scale(1) translateY(0); opacity: 0.85; } to { transform: scale(1.08) translateY(-3%); opacity: 1; } }
+.an-who { z-index: 1; }
+.an-kicker { font-size: 0.7rem; font-weight: 900; letter-spacing: 0.25em; text-transform: uppercase; }
+.an-name {
+  font-family: var(--font-heading); font-size: 1.75rem; font-weight: 900; font-style: italic; line-height: 1.05;
+  text-transform: uppercase; text-shadow: 3px 3px 0 #000, 0 0 18px currentColor;
+}
+.an-top .an-name { opacity: 0; animation: an-slam 420ms 1320ms cubic-bezier(0.2, 1.6, 0.4, 1) forwards; }
+.an-silhouette { filter: brightness(0) drop-shadow(0 0 10px #ff2a3d); animation: an-reveal 300ms 1300ms ease-out forwards; }
+@keyframes an-reveal { to { filter: none; box-shadow: 0 0 30px 6px #ff2a3d; } }
+@keyframes an-slam { from { opacity: 0; transform: scale(2.2) skewX(-14deg); } to { opacity: 1; transform: none; } }
+.an-vs {
+  position: absolute; left: 50%; top: 51%; translate: -50% -50%; z-index: 3;
+  font-family: var(--font-heading); font-size: 5.5rem; font-weight: 900; font-style: italic; line-height: 1;
+  color: #fff; -webkit-text-stroke: 3px #000; text-shadow: 6px 6px 0 #ff2a3d, -6px -6px 0 #3d7bff;
+  animation: an-vs 420ms 480ms cubic-bezier(0.2, 1.8, 0.4, 1) both;
+}
+.an-vs-out { animation: an-vs 420ms 480ms cubic-bezier(0.2, 1.8, 0.4, 1) both, an-out 250ms 2200ms ease-in forwards; }
+@keyframes an-vs { from { opacity: 0; transform: scale(3.5) rotate(-18deg); } to { opacity: 1; transform: rotate(-8deg); } }
+@keyframes an-out { to { opacity: 0; transform: scale(0.6) rotate(-8deg); } }
+.an-orb {
+  position: absolute; z-index: 2; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; opacity: 0;
+  animation: an-orb-go 450ms 700ms cubic-bezier(0.6, 0, 0.9, 0.4) both;
+}
+.an-orb-red { --x0: 22%; --y0: 28%; background: radial-gradient(circle, #fff 0 18%, #ff5a66 35%, #ff2a3d 55%, transparent 72%); box-shadow: 0 0 40px 14px #ff2a3d; }
+.an-orb-blue { --x0: 78%; --y0: 74%; background: radial-gradient(circle, #fff 0 18%, #7fb0ff 35%, #3d7bff 55%, transparent 72%); box-shadow: 0 0 40px 14px #3d7bff; }
+@keyframes an-orb-go {
+  0% { opacity: 0; left: var(--x0); top: var(--y0); transform: scale(0.2); }
+  20% { opacity: 1; transform: scale(1); }
+  99% { opacity: 1; left: 50%; top: 51%; transform: scale(1.5); }
+  100% { opacity: 0; left: 50%; top: 51%; transform: scale(3); }
+}
+.an-flash { position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; animation: an-flash 420ms 1150ms ease-out; }
+@keyframes an-flash { 0% { opacity: 1; background: #fff; } 18% { opacity: 1; background: #000; } 30% { opacity: 0.9; background: #fff; } 100% { opacity: 0; } }
+.an-ring {
+  position: absolute; left: 50%; top: 51%; z-index: 3; width: 40px; height: 40px; margin: -20px 0 0 -20px;
+  border-radius: 50%; border: 6px solid #fff; opacity: 0; box-shadow: 0 0 24px #fff, inset 0 0 24px #fff;
+  animation: an-ring 650ms 1150ms cubic-bezier(0.1, 0.8, 0.3, 1);
+}
+@keyframes an-ring { from { opacity: 1; transform: scale(0.2); } to { opacity: 0; transform: scale(16); border-width: 1px; } }
+.an-slashes { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.an-slashes i {
+  position: absolute; left: -10%; width: 120%; height: 5px; background: #fff; box-shadow: 0 0 14px #fff, 0 0 30px #ff2a3d;
+  transform-origin: left center; rotate: -24deg; scale: 0 1; opacity: 0;
+  animation: an-slash 380ms cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+}
+.an-slashes i:nth-child(1) { top: 34%; animation-delay: 1280ms; }
+.an-slashes i:nth-child(2) { top: 50%; animation-delay: 1360ms; rotate: -20deg; }
+.an-slashes i:nth-child(3) { top: 66%; animation-delay: 1440ms; rotate: -28deg; }
+@keyframes an-slash { 0% { opacity: 1; scale: 0 1; } 45% { opacity: 1; scale: 1 1; } 100% { opacity: 0; scale: 1 0.2; } }
+.an-thanks { z-index: 5; animation: an-thanks 520ms 2300ms cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes an-thanks { from { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(-40deg); } to { opacity: 1; transform: translate(-50%, -50%) rotate(4deg); } }
+@keyframes an-shake {
+  0%, 100% { transform: none; } 25% { transform: translate(-6px, 3px); } 50% { transform: translate(5px, -4px); } 75% { transform: translate(-3px, -2px); }
+}
+@keyframes an-shake-hard {
+  0%, 100% { transform: none; } 10% { transform: translate(-14px, 8px) rotate(-1deg); } 25% { transform: translate(12px, -10px) rotate(1deg); }
+  40% { transform: translate(-10px, -6px); } 60% { transform: translate(8px, 6px); } 80% { transform: translate(-4px, 3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .an-scene, .an-speed, .an-aura, .an-top, .an-bottom { animation: none; }
+  .an-orb, .an-flash, .an-ring, .an-slashes { display: none; }
+  .an-silhouette { animation: none; filter: none; }
+  .an-top .an-name, .an-vs, .an-vs-out, .an-thanks { animation: story-fade 240ms ease-out both; }
+}
