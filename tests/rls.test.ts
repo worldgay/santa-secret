@@ -220,6 +220,49 @@ describe.skipIf(!local)("RLS: pairs are visible only to the giver", () => {
     expect((await a.c.from("notifications").update({ body: "edited" }).eq("user_id", a.id)).error).not.toBeNull();
   });
 
+  it("account deletion after the draw stitches the chain and clears the old chat", async () => {
+    const q = [await makeUser(30), await makeUser(31), await makeUser(32), await makeUser(33)];
+    const { data: sg } = await q[0].c.rpc("create_group", { p_name: "Stitch", p_budget: null, p_draw_date: null, p_gift_date: null });
+    const { data: g } = await q[0].c.from("groups").select("invite_code").eq("id", sg).single();
+    for (const u of q.slice(1)) await u.c.rpc("join_group", { p_code: g!.invite_code });
+    // chain 30 -> 31 -> 32 -> 33 -> 30
+    await admin.from("assignments").insert(q.map((u, i) => ({ group_id: sg, giver_id: u.id, receiver_id: q[(i + 1) % 4].id })));
+    await admin.from("groups").update({ drawn_at: new Date().toISOString() }).eq("id", sg);
+    await q[0].c.rpc("send_message", { p_group: sg, p_to_santa: false, p_body: "для 31" });
+
+    expect((await q[1].c.rpc("delete_me")).error).toBeNull();
+
+    const { data: rows } = await admin.from("assignments").select("giver_id, receiver_id").eq("group_id", sg);
+    expect(rows).toHaveLength(3);
+    expect(rows!.find((r) => r.giver_id === q[0].id)!.receiver_id).toBe(q[2].id);
+    expect((await q[2].c.rpc("santa_messages", { p_group: sg })).data ?? []).toHaveLength(0); // 32 never sees the old thread
+    expect((await q[0].c.from("notifications").select("url").like("url", `%${sg}%`)).data).toHaveLength(1);
+
+    // deleting the whole group does not stitch or notify anyone
+    expect((await q[0].c.from("groups").delete().eq("id", sg)).error).toBeNull();
+    expect((await admin.from("notifications").select("id").like("url", `%${sg}%`)).data).toHaveLength(1);
+  });
+
+  it("personal exclusions: private, at most two, honored only before the draw", async () => {
+    const q = [await makeUser(40), await makeUser(41), await makeUser(42), await makeUser(43)];
+    const { data: pg } = await q[0].c.rpc("create_group", { p_name: "Personal", p_budget: null, p_draw_date: null, p_gift_date: null });
+    const { data: g } = await q[0].c.from("groups").select("invite_code").eq("id", pg).single();
+    for (const u of q.slice(1)) await u.c.rpc("join_group", { p_code: g!.invite_code });
+    const add = (u: number, other: number) => q[u].c.rpc("add_personal_exclusion", { p_group: pg, p_other: q[other].id });
+
+    expect((await add(1, 2)).error).toBeNull();
+    expect((await add(1, 3)).error).toBeNull();
+    expect((await add(1, 0)).error?.message).toContain("не больше двух");
+    expect((await add(1, 1)).error).not.toBeNull(); // not myself
+    expect((await q[1].c.from("personal_exclusions").insert({ group_id: pg, user_id: q[1].id, other_id: q[0].id })).error).not.toBeNull();
+    expect((await q[1].c.from("personal_exclusions").select("other_id").eq("group_id", pg)).data).toHaveLength(2);
+    expect((await q[0].c.from("personal_exclusions").select("other_id").eq("group_id", pg)).data).toHaveLength(0); // organizer
+    expect((await outsider.rpc("add_personal_exclusion", { p_group: pg, p_other: q[1].id })).error).not.toBeNull();
+
+    await admin.from("groups").update({ drawn_at: new Date().toISOString() }).eq("id", pg);
+    expect((await add(2, 3)).error?.message).toContain("уже прошла");
+  });
+
   it("delete_me removes only the caller and their data", async () => {
     const u = await makeUser(7);
     expect((await createClient(url, anonKey).rpc("delete_me")).error).not.toBeNull(); // anon cannot

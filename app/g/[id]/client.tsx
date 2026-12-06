@@ -3,7 +3,7 @@
 import { ArrowLeftRight, Download, QrCode, Share2, Trash2 } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { addExclusion, revealGroup, startDraw } from "@/app/actions";
+import { addExclusion, addPersonalExclusion, revealGroup, startDraw } from "@/app/actions";
 import { FormResult, Submit } from "@/components/form-bits";
 import { useT } from "@/components/i18n";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -114,6 +114,23 @@ export function ExclusionForm({ groupId, members }: { groupId: string; members: 
       </div>
       <FormResult state={state} success={t.exclAdded} />
       <Submit variant="secondary" className="w-full">{t.exclAdd}</Submit>
+    </form>
+  );
+}
+
+/** A participant's own "rather not draw" pick (up to two, private). */
+export function PersonalExclusionForm({ groupId, members }: { groupId: string; members: { id: string; name: string }[] }) {
+  const [state, action] = useActionState(addPersonalExclusion.bind(null, groupId), undefined);
+  const t = useT().group;
+  if (members.length === 0) return null;
+  return (
+    <form action={action} className="space-y-2">
+      <select name="other" aria-label={t.minePick} required defaultValue="" className="h-11 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base md:text-sm">
+        <option value="" disabled>{t.minePick}</option>
+        {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+      </select>
+      <FormResult state={state} success={t.mineAdded} />
+      <Submit variant="secondary" className="w-full">{t.mineAdd}</Submit>
     </form>
   );
 }

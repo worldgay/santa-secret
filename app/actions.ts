@@ -205,6 +205,22 @@ export async function addExclusion(groupId: string, _: FormState, fd: FormData):
   return { ok: true };
 }
 
+export async function addPersonalExclusion(groupId: string, _: FormState, fd: FormData): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const other = str(fd, "other");
+  if (!other) return { error: (await getT()).err.pickTwo };
+  const { error } = await supabase.rpc("add_personal_exclusion", { p_group: groupId, p_other: other });
+  if (error) return { error: await friendly(error.message) };
+  revalidatePath(`/g/${groupId}`);
+  return { ok: true };
+}
+
+export async function removePersonalExclusion(groupId: string, other: string) {
+  const { supabase, user } = await requireUser();
+  await supabase.from("personal_exclusions").delete().match({ group_id: groupId, user_id: user.id, other_id: other });
+  revalidatePath(`/g/${groupId}`);
+}
+
 export async function removeExclusion(groupId: string, a: string, b: string) {
   const { supabase } = await requireUser();
   await supabase.from("exclusions").delete().match({ group_id: groupId, a, b });

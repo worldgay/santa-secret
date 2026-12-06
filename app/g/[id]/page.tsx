@@ -1,7 +1,7 @@
 import { ArrowLeftRight, Check, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import QRCode from "qrcode";
-import { deleteGroup, leaveGroup, removeExclusion, removeMember } from "@/app/actions";
+import { deleteGroup, leaveGroup, removeExclusion, removeMember, removePersonalExclusion } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { Countdown } from "@/components/countdown";
 import { GroupForm } from "@/components/group-form";
@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getGroup, revealOpen } from "@/lib/group";
 import { getT } from "@/lib/i18n-server";
 import { cn, siteUrl, today } from "@/lib/utils";
-import { ActionButton, CopyInvite, DrawButton, ExclusionForm, RevealButton } from "./client";
+import { ActionButton, CopyInvite, DrawButton, ExclusionForm, PersonalExclusionForm, RevealButton } from "./client";
 
 // In anonymous groups the database returns only the code for everyone but me.
 type Member = { user_id: string | null; name: string | null; avatar_url: string | null; alias: string; is_me: boolean; is_owner: boolean };
@@ -23,12 +23,13 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
   const tt = await getT();
   const t = tt.group;
 
-  const [{ data: membersRaw }, { data: progress }, { data: exclusions }, { count: visiblePairs }] = await Promise.all([
+  const [{ data: membersRaw }, { data: progress }, { data: exclusions }, { count: visiblePairs }, { data: mine }] = await Promise.all([
     supabase.rpc("group_members", { p_group: id }),
     drawn ? supabase.rpc("group_progress", { p_group: id }) : Promise.resolve({ data: null }),
     isOwner && !drawn && !group.anonymous ? supabase.from("exclusions").select("a, b").eq("group_id", id) : Promise.resolve({ data: null }),
     // live proof for the jury and the organizer: the same query any client could send, under RLS
     drawn ? supabase.from("assignments").select("giver_id", { count: "exact", head: true }).eq("group_id", id) : Promise.resolve({ count: null }),
+    !isOwner && !drawn && !group.anonymous ? supabase.from("personal_exclusions").select("other_id").eq("group_id", id) : Promise.resolve({ data: null }),
   ]);
   const members = (membersRaw ?? []) as Member[];
   const label = (m: Member) => m.name ?? t.member(m.alias);
@@ -138,6 +139,33 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
           )}
         </CardContent>
       </Card>
+
+      {mine && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t.mineTitle}</CardTitle>
+            <CardDescription>{t.mineDesc}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {mine.length > 0 && (
+              <ul className="space-y-2">
+                {mine.map((e) => (
+                  <li key={e.other_id} className="flex items-center justify-between gap-2 rounded-lg bg-muted py-1 pl-3 pr-1 text-sm font-semibold">
+                    {nameOf(e.other_id)}
+                    <ActionButton action={removePersonalExclusion.bind(null, id, e.other_id)} label={t.unexclude} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {mine.length < 2 && (
+              <PersonalExclusionForm
+                groupId={id}
+                members={members.filter((m) => !m.is_me && !mine.some((e) => e.other_id === m.user_id)).map((m) => ({ id: m.user_id!, name: label(m) }))}
+              />
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {isOwner && !drawn && (
         <>

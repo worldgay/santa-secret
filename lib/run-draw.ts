@@ -16,14 +16,18 @@ export async function runDraw(groupId: string, t: Dict = dict("ru")): Promise<{ 
   if (!g) return { error: t.draw.notFound };
   if (g.drawn_at) return {};
 
-  const [{ data: members }, { data: ex }] = await Promise.all([
+  const [{ data: members }, { data: ex }, { data: mine }] = await Promise.all([
     admin.from("members").select("user_id, alias, profiles(name)").eq("group_id", groupId),
     admin.from("exclusions").select("a, b").eq("group_id", groupId),
+    admin.from("personal_exclusions").select("user_id, other_id").eq("group_id", groupId),
   ]);
   const ids = (members ?? []).map((m) => m.user_id as string);
   if (ids.length < 3) return { error: t.draw.needThree };
 
-  const res = draw(ids, (ex ?? []).map((e) => [e.a, e.b] as const));
+  const res = draw(ids, [
+    ...(ex ?? []).map((e) => [e.a, e.b] as const),
+    ...(mine ?? []).map((e) => [e.user_id, e.other_id] as const), // a participant's own "rather not"
+  ]);
   if (!res.ok) {
     const m = members!.find((x) => x.user_id === res.stuck);
     const who = g.anonymous ? (m && t.group.member(m.alias)) : (m?.profiles as { name?: string } | null)?.name;
