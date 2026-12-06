@@ -579,3 +579,117 @@
   .an-rgb::before, .an-rgb::after { display: none; }
   .an-top, .an-bottom, .an-top .an-name, .an-vs, .an-vs-out, .an-thanks { animation: story-fade 240ms ease-out both; }
 }
+
+/* Anime reveal, longer cut (about 8 s): after the first impact (1250 ms) the hidden Santa and the
+   receiver fight with four clashes (1550-3900 ms), the Santa opens its territory (3900-6250 ms),
+   the territory shatters (6200 ms) and the split result from the block above plays, mounted at
+   5000 ms so its delays are shifted by 5 s. */
+.an-scene {
+  animation: an-shake 300ms 480ms linear, an-shake-hard 560ms 1250ms linear,
+    an-shake 220ms 2140ms linear, an-shake 220ms 2725ms linear, an-shake 220ms 3240ms linear,
+    an-shake-hard 420ms 3665ms linear, an-shake 500ms 4500ms linear, an-shake-hard 640ms 6200ms linear;
+}
+.an-impact-2 { animation-delay: 6200ms; }
+
+/* the fight */
+.an-arena {
+  position: absolute; inset: 0; z-index: 6; overflow: hidden; opacity: 0;
+  background:
+    repeating-linear-gradient(100deg, transparent 0 22px, rgb(255 255 255 / 0.07) 22px 24px),
+    linear-gradient(118deg, #3a0008 0 49.6%, #fff 49.6% 50.4%, #031038 50.4%);
+  background-size: 300px 100%, 100% 100%;
+  animation: an-show 1ms 1500ms forwards, an-hide 1ms 4400ms forwards, an-lines 260ms 1500ms linear infinite;
+}
+@keyframes an-lines { to { background-position: -300px 0, 0 0; } }
+.an-fighter { position: absolute; top: 30%; width: 48%; aspect-ratio: 1; animation: 2350ms cubic-bezier(0.5, 0, 0.3, 1) both; }
+.an-f-red { left: 0; animation-name: an-fight-red; }
+.an-f-blue { right: 0; animation-name: an-fight-blue; }
+@keyframes an-fight-red {
+  0% { transform: translate(-130%, 0); }
+  20% { transform: translate(18%, -5%); }
+  25% { transform: translate(30%, -5%) rotate(-6deg); }
+  32% { transform: translate(-18%, 6%) rotate(4deg); }
+  45% { transform: translate(8%, -24%); }
+  50% { transform: translate(32%, -20%) rotate(-14deg); }
+  58% { transform: translate(-12%, 22%) rotate(6deg); }
+  68% { transform: translate(14%, 26%); }
+  72% { transform: translate(30%, 22%) rotate(10deg); }
+  80% { transform: translate(-22%, 0); }
+  88% { transform: translate(22%, -6%) scale(1.05); }
+  90% { transform: translate(34%, -6%) scale(1.12) rotate(-4deg); }
+  100% { transform: translate(-140%, -14%) scale(0.8) rotate(-30deg); }
+}
+@keyframes an-fight-blue {
+  0% { transform: translate(130%, 0); }
+  20% { transform: translate(-18%, -5%); }
+  25% { transform: translate(-30%, -5%) rotate(6deg); }
+  32% { transform: translate(18%, 6%) rotate(-4deg); }
+  45% { transform: translate(-8%, -24%); }
+  50% { transform: translate(-32%, -20%) rotate(14deg); }
+  58% { transform: translate(12%, 22%) rotate(-6deg); }
+  68% { transform: translate(-14%, 26%); }
+  72% { transform: translate(-30%, 22%) rotate(-10deg); }
+  80% { transform: translate(22%, 0); }
+  88% { transform: translate(-22%, -6%) scale(1.05); }
+  90% { transform: translate(-34%, -6%) scale(1.12) rotate(4deg); }
+  100% { transform: translate(140%, -14%) scale(0.8) rotate(30deg); }
+}
+/* a jagged white star at each clash */
+.an-clash {
+  position: absolute; left: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; opacity: 0;
+  background: #fff; box-shadow: 0 0 40px #fff;
+  clip-path: polygon(50% 0, 58% 36%, 92% 12%, 66% 46%, 100% 54%, 64% 60%, 80% 94%, 52% 68%, 30% 100%, 38% 64%, 0 70%, 34% 50%, 6% 22%, 42% 36%);
+  animation: an-clash 300ms ease-out both;
+}
+@keyframes an-clash { 0% { opacity: 1; transform: scale(0.3) rotate(0); } 40% { opacity: 1; transform: scale(1.4) rotate(20deg); } 100% { opacity: 0; transform: scale(2) rotate(35deg); } }
+.an-hit {
+  position: absolute; z-index: 1; opacity: 0;
+  font-family: var(--font-heading); font-size: 2.5rem; font-weight: 900; font-style: italic; line-height: 1;
+  color: #ffe14a; -webkit-text-stroke: 2px #000; paint-order: stroke fill; text-shadow: 4px 4px 0 #000;
+  animation: an-hit 520ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes an-hit { 0% { opacity: 0; transform: scale(3); } 25% { opacity: 1; transform: scale(1); } 75% { opacity: 1; transform: scale(1.05); } 100% { opacity: 0; transform: scale(0.9); } }
+
+/* the territory: a circle opens from the centre onto a winter void */
+.an-domain {
+  position: absolute; inset: 0; z-index: 6; overflow: hidden; opacity: 0;
+  background: radial-gradient(circle at 50% 46%, #3b1060 0%, #120530 38%, #04010c 72%);
+  clip-path: circle(0% at 50% 46%);
+  animation: an-show 1ms 3900ms forwards, an-open 560ms 3900ms cubic-bezier(0.7, 0, 0.2, 1) forwards, an-hide 1ms 6250ms forwards;
+}
+@keyframes an-open { to { clip-path: circle(120% at 50% 46%); } }
+.an-d-ring {
+  position: absolute; left: 50%; top: 46%; width: 135%; translate: -50% -50%; overflow: visible;
+  animation: an-spin 7s linear infinite, an-ring-in 900ms 3950ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+.an-d-ring circle { fill: none; stroke: #c58bff; stroke-width: 0.5; filter: drop-shadow(0 0 1.5px #c58bff); }
+.an-d-ring text { fill: #e8f6ff; font-size: 6px; text-anchor: middle; filter: drop-shadow(0 0 1px #7fd4ff); }
+@keyframes an-spin { to { rotate: 360deg; } }
+@keyframes an-ring-in { from { scale: 0.2; opacity: 0; } to { scale: 1; opacity: 1; } }
+.an-d-wave {
+  position: absolute; left: 50%; top: 46%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%;
+  border: 3px solid #c58bff; box-shadow: 0 0 20px #c58bff, inset 0 0 20px #c58bff; opacity: 0;
+  animation: an-wave 1200ms cubic-bezier(0.1, 0.8, 0.3, 1) both;
+}
+@keyframes an-wave { from { opacity: 1; transform: scale(0.3); } to { opacity: 0; transform: scale(12); border-width: 1px; } }
+.an-d-santa {
+  position: absolute; left: 50%; top: 46%; width: 78%; aspect-ratio: 1; translate: -50% -50%;
+  animation: an-rise 900ms 4100ms cubic-bezier(0.2, 0.9, 0.2, 1) both, an-breathe 1.4s 5000ms ease-in-out infinite alternate;
+}
+@keyframes an-rise { from { opacity: 0; transform: scale(0.4) translateY(30%); } to { opacity: 1; transform: none; } }
+@keyframes an-breathe { to { transform: scale(1.05); } }
+.an-d-title { position: absolute; left: 0; right: 0; top: 12%; text-align: center; }
+.an-d-kicker {
+  font-size: 0.75rem; font-weight: 900; letter-spacing: 0.35em; text-transform: uppercase; color: #c58bff;
+  animation: an-slam 380ms 4400ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.an-d-name {
+  font-family: var(--font-heading); font-size: 2.1rem; font-weight: 900; font-style: italic; line-height: 1;
+  text-transform: uppercase; color: #fff; -webkit-text-stroke: 1.5px #2a0a50; text-shadow: 0 0 18px #c58bff, 4px 4px 0 #000;
+  animation: an-slam 460ms 4550ms cubic-bezier(0.2, 1.6, 0.4, 1) both, an-spread 1.6s 4550ms ease-out both;
+}
+@keyframes an-spread { from { letter-spacing: -0.04em; } to { letter-spacing: 0.06em; } }
+@media (prefers-reduced-motion: reduce) {
+  .an-arena, .an-domain { display: none; }
+  .an-scene { animation: none; }
+}

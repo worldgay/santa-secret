@@ -1,10 +1,11 @@
 "use client";
 
-import { Gift, RotateCcw, Sparkles } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Gift, RotateCcw, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { useT } from "@/components/i18n";
 import { ThanksCard } from "@/components/thanks";
+import { CLASHES, playAnimeScore } from "@/lib/anime-score";
 import { cn } from "@/lib/utils";
 
 export type Pair = {
@@ -107,7 +108,22 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
   const [i, setI] = useState(0);
   const [count, setCount] = useState(0); // 3..1 while counting down
   const [anime, setAnime] = useState(false); // battle-style reveal
+  const [sound, setSound] = useState(true);
+  const audio = useRef<AudioContext | null>(null);
   const { ref, burst } = useConfetti();
+  // the score can only start after a tap, so the context is created on the start button
+  const start = useCallback(() => {
+    if (anime && !audio.current && typeof AudioContext !== "undefined") audio.current = new AudioContext();
+    void audio.current?.resume();
+    setCount(3);
+  }, [anime]);
+  const onPair = i >= 1 && i <= pairs.length;
+
+  // one score per pair; muting stops it, the next pair starts a fresh one
+  useEffect(() => {
+    if (!onPair || !anime || !sound || !audio.current) return;
+    return playAnimeScore(audio.current);
+  }, [i, onPair, anime, sound]);
   const go = useCallback((d: number) => setI((v) => Math.min(last, Math.max(0, v + d))), [last]);
 
   // countdown, then the first pair
@@ -124,8 +140,11 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
     const pair = i >= 1 && i <= pairs.length ? pairs[i - 1] : null;
     if (pair && anime) {
       at(1250, () => burst(0.5, 0.5, 260, 1.6, SPARKS)); // impact
-      at(1950, () => burst(0.25, 0.22, 90, 0.7, SPARKS)); // the Santa revealed
-      if (pair.thanks || pair.photo_url) at(2700, () => burst(0.5, 0.5, 60, 0.6, SPARKS));
+      CLASHES.forEach((s, k) => at(s * 1000, () => burst(0.5, [0.42, 0.34, 0.5, 0.42][k], 30 + k * 12, 0.7, SPARKS)));
+      at(4500, () => burst(0.5, 0.45, 70, 0.9, ["#c58bff", "#7fd4ff", "#ffffff"])); // the territory
+      at(6200, () => burst(0.5, 0.5, 300, 1.8, SPARKS)); // it shatters
+      at(6950, () => burst(0.25, 0.22, 90, 0.7, SPARKS)); // the Santa revealed
+      if (pair.thanks || pair.photo_url) at(7700, () => burst(0.5, 0.5, 60, 0.6, SPARKS));
     } else if (pair) {
       at(950, () => burst(0.5, 0.42, 160, 1.1));
       if (pair.thanks || pair.photo_url) at(2900, () => burst(0.5, 0.72, 70, 0.7));
@@ -142,14 +161,14 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
     const onKey = (e: KeyboardEvent) => {
       if (count) return;
       if (e.key === "ArrowRight") {
-        if (i === 0) setCount(3);
+        if (i === 0) start();
         else go(1);
       }
       if (e.key === "ArrowLeft") go(-1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [i, count, go]);
+  }, [i, count, go, start]);
 
   const pair = i >= 1 && i <= pairs.length ? pairs[i - 1] : null;
   const said = !!(pair && (pair.thanks || pair.photo_url));
@@ -162,7 +181,18 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
     >
       <div aria-hidden className="snow opacity-60" />
       {!anime && <div aria-hidden key={`rays-${i}`} className={cn("reveal-rays", pair && "reveal-rays-on")} />}
-      <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 z-[5] size-full" />
+      <canvas ref={ref} aria-hidden className={cn("pointer-events-none absolute inset-0 size-full", anime ? "z-[15]" : "z-[5]")} />
+      {anime && pair && (
+        <button
+          type="button"
+          aria-label={sound ? t.soundOff : t.soundOn}
+          aria-pressed={!sound}
+          onClick={() => setSound((v) => !v)}
+          className="absolute right-4 top-8 z-30 grid size-9 place-items-center rounded-full bg-black/40 text-white transition-transform active:scale-[0.92]"
+        >
+          {sound ? <Volume2 aria-hidden className="size-4" /> : <VolumeX aria-hidden className="size-4" />}
+        </button>
+      )}
 
       <div aria-hidden className="relative z-20 flex gap-1">
         {Array.from({ length: last + 1 }, (_, k) => (
@@ -192,7 +222,7 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
             </div>
             <button
               type="button"
-              onClick={() => setCount(3)}
+              onClick={start}
               className="relative z-30 mx-auto mt-4 flex h-12 items-center gap-2 rounded-full bg-gold px-7 font-bold text-neutral-900 shadow-lg transition-transform active:scale-[0.96]"
             >
               <Gift aria-hidden className="size-5" />
@@ -318,42 +348,140 @@ const CRACKS = Array.from({ length: 9 }, (_, k) => {
   return pts.join(" ");
 });
 
+// A fighter's silhouette facing right (100x100): thick strokes, a scarf in its colour, and a head
+// that is the receiver's avatar or, for the Santa, a "?" until the reveal.
+function Fighter({ color, head, flip }: { color: string; head: ReactNode; flip?: boolean }) {
+  return (
+    <div className="relative size-full" style={flip ? { scale: "-1 1" } : undefined}>
+      <svg viewBox="0 0 100 100" className="size-full overflow-visible" style={{ filter: `drop-shadow(0 0 3px ${color}) drop-shadow(0 0 12px ${color})` }}>
+        <path d="M38 26 Q 18 18 2 30 Q 16 28 12 40 Q 24 30 36 34 Z" fill={color} />
+        <g fill="none" stroke="#050508" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M40 27 L36 54" />
+          <path d="M39 31 L58 33 L82 27" />
+          <path d="M38 31 L26 40 L22 30" />
+          <path d="M36 54 L54 66 L60 90" />
+          <path d="M36 54 L24 72 L8 84" />
+        </g>
+      </svg>
+      <div className="absolute left-[40%] top-[17%] -translate-1/2" style={flip ? { scale: "-1 1" } : undefined}>{head}</div>
+    </div>
+  );
+}
+
+function SantaHead({ size }: { size: number }) {
+  return (
+    <div className="grid place-items-center rounded-full bg-[#050508] font-heading font-black text-[#ff2a3d] ring-2 ring-[#ff2a3d]" style={{ width: size, height: size, fontSize: size * 0.6 }}>
+      ?
+    </div>
+  );
+}
+
+const RING = Array.from({ length: 16 }, (_, k) => (k / 16) * Math.PI * 2);
+const CLASH_TOP = [43, 38, 49, 42];
+const HIT_TOP = [24, 60, 26, 62];
+
 /**
- * Battle-style pair, in six beats (about 3 s): white speed strokes cut in on black; a manga close-up
- * of the receiver in halftone asks "who is your Santa?"; a red bolt and a blue bolt race to meet;
- * an inverted impact frame with cracks; a diagonal slash splits the screen into a red half with the
- * Santa and a blue half with the receiver; the Santa's silhouette is revealed with an RGB-split name.
+ * Battle-style pair, about 8 s: speed strokes cut in on black; a manga close-up of the receiver
+ * asks "who is your Santa?"; red and blue bolts meet in an impact frame; the hidden Santa and the
+ * receiver fight, four clashes; the Santa opens its territory, an eternal-winter void with spinning
+ * rings; it shatters into the split result: red half with the revealed Santa, blue half with the
+ * receiver, then the thank-you photo.
  */
 function AnimePair({ pair, said, t }: { pair: Pair; said: boolean; t: ReturnType<typeof useT>["reveal"] }) {
+  // the result mounts late so its own CSS delays count from here (at once with reduced motion)
+  const [late, setLate] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    if (late) return;
+    const id = setTimeout(() => setLate(true), 5000);
+    return () => clearTimeout(id);
+  }, [late]);
+
+  const santa = (size: number) => <Fighter color="#ff2a3d" head={<SantaHead size={size} />} />;
+  const receiver = <Fighter flip color="#3d7bff" head={<Avatar name={pair.receiver_name} url={pair.receiver_avatar} size={34} />} />;
+
   return (
     <div className="an-scene absolute -inset-x-5 -bottom-5 -top-10 overflow-clip text-left">
-      {/* 6: the result, split on the diagonal */}
-      <div className="an-panel an-top">
-        <div className="an-aura an-aura-red" />
-        <div className="an-tone" />
-        <div className="an-who absolute left-6 top-[13%] flex flex-col items-start gap-1.5">
-          <p className="an-kicker text-[#ff5a66]">{t.santa}</p>
-          <div className="an-silhouette rounded-full ring-4 ring-[#ff2a3d]">
-            <Avatar name={pair.giver_name} url={pair.giver_avatar} size={said ? 64 : 84} />
+      {late && (
+        <>
+          {/* the result, split on the diagonal */}
+          <div className="an-panel an-top">
+            <div className="an-aura an-aura-red" />
+            <div className="an-tone" />
+            <div className="an-who absolute left-6 top-[13%] flex flex-col items-start gap-1.5">
+              <p className="an-kicker text-[#ff5a66]">{t.santa}</p>
+              <div className="an-silhouette rounded-full ring-4 ring-[#ff2a3d]">
+                <Avatar name={pair.giver_name} url={pair.giver_avatar} size={said ? 64 : 84} />
+              </div>
+              <p className="an-name an-rgb max-w-[14rem] truncate" data-text={pair.giver_name}>{pair.giver_name}</p>
+            </div>
           </div>
-          <p className="an-name an-rgb max-w-[14rem] truncate" data-text={pair.giver_name}>{pair.giver_name}</p>
-        </div>
-      </div>
-      <div className="an-panel an-bottom">
-        <div className="an-aura an-aura-blue" />
-        <div className="an-tone" />
-        <div className="an-who absolute bottom-[10%] right-6 flex flex-col items-end gap-1.5 text-right">
-          <div className="rounded-full ring-4 ring-[#3d7bff]">
-            <Avatar name={pair.receiver_name} url={pair.receiver_avatar} size={said ? 56 : 76} />
+          <div className="an-panel an-bottom">
+            <div className="an-aura an-aura-blue" />
+            <div className="an-tone" />
+            <div className="an-who absolute bottom-[10%] right-6 flex flex-col items-end gap-1.5 text-right">
+              <div className="rounded-full ring-4 ring-[#3d7bff]">
+                <Avatar name={pair.receiver_name} url={pair.receiver_avatar} size={said ? 56 : 76} />
+              </div>
+              <p className="an-name max-w-[14rem] truncate">{pair.receiver_name}</p>
+              <p className="an-kicker text-[#7fb0ff]">{t.receiver}</p>
+            </div>
           </div>
-          <p className="an-name max-w-[14rem] truncate">{pair.receiver_name}</p>
-          <p className="an-kicker text-[#7fb0ff]">{t.receiver}</p>
-        </div>
-      </div>
-      <p aria-hidden className={cn("an-vs", said && "an-vs-out")}>VS</p>
-      <div aria-hidden className="an-slashes"><i /><i /><i /></div>
+          <p aria-hidden className={cn("an-vs", said && "an-vs-out")}>VS</p>
+          <div aria-hidden className="an-slashes"><i /><i /><i /></div>
+          {said && (
+            <div className="an-thanks absolute left-1/2 top-[51%] w-36">
+              <ThanksCard text={pair.thanks} photo={pair.photo_url} className="max-w-36 [&_figcaption]:line-clamp-2 [&_figcaption]:text-xs" />
+            </div>
+          )}
+        </>
+      )}
 
-      {/* 4: bolts race to the centre */}
+      {/* the fight: four clashes, each fighter trailed by two afterimages */}
+      <div aria-hidden className="an-arena">
+        {[2, 1, 0].map((k) => (
+          <div key={`r${k}`} className="an-fighter an-f-red" style={{ animationDelay: `${1550 + k * 45}ms`, opacity: 1 - k * 0.38 }}>{santa(34)}</div>
+        ))}
+        {[2, 1, 0].map((k) => (
+          <div key={`b${k}`} className="an-fighter an-f-blue" style={{ animationDelay: `${1550 + k * 45}ms`, opacity: 1 - k * 0.38 }}>{receiver}</div>
+        ))}
+        {t.hits.map((w, k) => (
+          <i key={`c${k}`} className="an-clash" style={{ top: `${CLASH_TOP[k]}%`, animationDelay: `${CLASHES[k] * 1000}ms` }} />
+        ))}
+        {t.hits.map((w, k) => (
+          <b
+            key={`h${k}`}
+            className="an-hit"
+            style={{ top: `${HIT_TOP[k]}%`, [k % 2 ? "right" : "left"]: "7%", rotate: `${k % 2 ? 10 : -12}deg`, animationDelay: `${CLASHES[k] * 1000 + 20}ms` }}
+          >
+            {w}
+          </b>
+        ))}
+      </div>
+
+      {/* the territory */}
+      <div aria-hidden className="an-domain">
+        <div className="snow opacity-80" />
+        {[3950, 4350, 4750].map((d) => <i key={d} className="an-d-wave" style={{ animationDelay: `${d}ms` }} />)}
+        <svg viewBox="-50 -50 100 100" className="an-d-ring">
+          <circle r={46} />
+          <circle r={37} />
+          {RING.map((a, k) => {
+            const x = Math.cos(a) * 41.5, y = Math.sin(a) * 41.5;
+            return (
+              <text key={k} x={x.toFixed(2)} y={(y + 1.6).toFixed(2)} transform={`rotate(${((a * 180) / Math.PI + 90).toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})`}>
+                {k % 2 ? "✦" : "❄"}
+              </text>
+            );
+          })}
+        </svg>
+        <div className="an-d-santa">{santa(56)}</div>
+        <div className="an-d-title">
+          <p className="an-d-kicker">{t.domainKicker}</p>
+          <p className="an-d-name">{t.domainName}</p>
+        </div>
+      </div>
+
+      {/* bolts race to the centre */}
       <svg aria-hidden viewBox="0 0 100 178" preserveAspectRatio="none" className="an-bolts">
         <polyline points={BOLT_RED} className="an-bolt an-bolt-red" />
         <polyline points={BOLT_RED_2} className="an-bolt an-bolt-red an-thin" />
@@ -361,7 +489,7 @@ function AnimePair({ pair, said, t }: { pair: Pair; said: boolean; t: ReturnType
         <polyline points={BOLT_BLUE_2} className="an-bolt an-bolt-blue an-thin" />
       </svg>
 
-      {/* 2-3: manga close-up of the receiver with the question */}
+      {/* manga close-up of the receiver with the question */}
       <div aria-hidden className="an-close">
         <div className="an-close-face">
           <Avatar name={pair.receiver_name} url={pair.receiver_avatar} size={260} />
@@ -370,25 +498,22 @@ function AnimePair({ pair, said, t }: { pair: Pair; said: boolean; t: ReturnType
         <p className="an-caption">{t.whoIsSanta}</p>
       </div>
 
-      {/* 1: speed strokes on black */}
+      {/* speed strokes on black */}
       <svg aria-hidden viewBox="0 0 100 178" preserveAspectRatio="none" className="an-cutin">
         {[12, 30, 47, 63, 80, 96, 118, 140, 160].map((y, k) => (
           <path key={y} d={`M ${k % 2 ? 110 : -10} ${y} Q 50 ${y + (k % 2 ? -26 : 26)} ${k % 2 ? -10 : 110} ${y + 8}`} style={{ animationDelay: `${k * 25}ms` }} />
         ))}
       </svg>
 
-      {/* 5: impact frame */}
-      <div aria-hidden className="an-impact">
-        <svg viewBox="0 0 100 178" preserveAspectRatio="none" className="size-full">
-          {CRACKS.map((c, k) => <polyline key={k} points={c} />)}
-        </svg>
-      </div>
-
-      {said && (
-        <div className="an-thanks absolute left-1/2 top-[51%] w-36">
-          <ThanksCard text={pair.thanks} photo={pair.photo_url} className="max-w-36 [&_figcaption]:line-clamp-2 [&_figcaption]:text-xs" />
+      {/* impact frames: the first hit, then the territory shattering */}
+      {["an-impact-1", "an-impact-2"].map((c) => (
+        <div key={c} aria-hidden className={cn("an-impact", c)}>
+          <svg viewBox="0 0 100 178" preserveAspectRatio="none" className="size-full">
+            {CRACKS.map((p, k) => <polyline key={k} points={p} />)}
+          </svg>
         </div>
-      )}
+      ))}
+
       <p className="sr-only">{`${t.santa}: ${pair.giver_name}. ${t.gives} ${pair.receiver_name}`}</p>
     </div>
   );
