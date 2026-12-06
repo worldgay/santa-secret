@@ -20,7 +20,12 @@ import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: t.metaTitle, description: t.metaDesc };
+  return {
+    title: t.metaTitle,
+    description: t.metaDesc,
+    // iPhone: "Share > Add to Home Screen" opens full-screen like an app
+    appleWebApp: { capable: true, title: "Тайный Санта", statusBarStyle: "black-translucent" },
+  };
 }
 
 export async function generateViewport(): Promise<Viewport> {
