@@ -56,7 +56,7 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
 
   return (
     <div className="space-y-4">
-      <Stages labels={[tt.groups.collecting, t.drawTitle, tt.groups.gift]} current={stage} fill={fill} />
+      <Stages labels={[tt.groups.collecting, t.drawTitle, tt.groups.gift]} current={allIn ? 3 : stage} fill={fill} />
       {target && <Countdown target={target} label={drawn ? t.untilGift : t.untilDraw} units={t.units} />}
       {drawn ? (
         <Card className="relative overflow-hidden bg-ribbon text-ribbon-foreground ring-0">
@@ -245,7 +245,7 @@ function Stages({ labels, current, fill }: { labels: string[]; current: number; 
           aria-valuenow={pct}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label={labels[current]}
+          aria-label={labels[Math.min(current, labels.length - 1)]}
           className="absolute left-0 top-[1.125rem] h-1.5 -translate-y-1/2 rounded-full bg-primary transition-[width] duration-700 ease-out motion-reduce:transition-none"
           style={{ width: `${pct}%` }}
         />
