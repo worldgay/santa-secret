@@ -266,6 +266,37 @@ describe.skipIf(!local)("RLS: pairs are visible only to the giver", () => {
     expect((await add(2, 3)).error?.message).toContain("уже прошла");
   });
 
+  it("thanks: the receiver writes it, only their Santa sees it, the group only after the reveal", async () => {
+    const q = [await makeUser(50), await makeUser(51), await makeUser(52)];
+    const { data: tg } = await q[0].c.rpc("create_group", { p_name: "Thanks", p_budget: null, p_draw_date: null, p_gift_date: null });
+    const { data: g } = await q[0].c.from("groups").select("invite_code").eq("id", tg).single();
+    for (const u of q.slice(1)) await u.c.rpc("join_group", { p_code: g!.invite_code });
+    // 50 -> 51 -> 52 -> 50
+    await admin.from("assignments").insert(q.map((u, i) => ({ group_id: tg, giver_id: u.id, receiver_id: q[(i + 1) % 3].id })));
+    await admin.from("groups").update({ drawn_at: new Date().toISOString() }).eq("id", tg);
+
+    const photo = `${q[1].id}/${tg}-1`;
+    const png = new Blob([Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10])], { type: "image/png" });
+    expect((await q[1].c.storage.from("thanks").upload(photo, png, { contentType: "image/png" })).error).toBeNull();
+    expect((await q[1].c.storage.from("thanks").upload(`${q[2].id}/x`, png, { contentType: "image/png" })).error).not.toBeNull(); // not my folder
+    expect((await q[1].c.rpc("send_thanks", { p_group: tg, p_text: "Спасибо!", p_photo: `${q[2].id}/x` })).error).not.toBeNull();
+    expect((await q[1].c.rpc("send_thanks", { p_group: tg, p_text: "Спасибо!", p_photo: photo })).error).toBeNull();
+
+    // Santa (50) sees it on their own row and can open the photo; 52 cannot
+    const mine = await q[0].c.from("assignments").select("thanks, thanks_photo, received").eq("group_id", tg).single();
+    expect(mine.data).toEqual({ thanks: "Спасибо!", thanks_photo: photo, received: true });
+    expect((await q[0].c.storage.from("thanks").createSignedUrl(photo, 60)).error).toBeNull();
+    expect((await q[2].c.storage.from("thanks").createSignedUrl(photo, 60)).error).not.toBeNull();
+    expect((await q[2].c.from("assignments").select("thanks").eq("group_id", tg)).data).toEqual([{ thanks: null }]); // only 52's own row
+
+    // after the reveal the whole group sees it
+    await admin.from("groups").update({ revealed_at: new Date().toISOString() }).eq("id", tg);
+    const rev = (await q[2].c.rpc("group_reveal", { p_group: tg })).data as { thanks: string | null }[];
+    expect(rev.map((r) => r.thanks)).toContain("Спасибо!");
+    expect((await q[2].c.storage.from("thanks").createSignedUrl(photo, 60)).error).toBeNull();
+    expect((await outsider.storage.from("thanks").createSignedUrl(photo, 60)).error).not.toBeNull();
+  });
+
   it("delete_me removes only the caller and their data", async () => {
     const u = await makeUser(7);
     expect((await createClient(url, anonKey).rpc("delete_me")).error).not.toBeNull(); // anon cannot

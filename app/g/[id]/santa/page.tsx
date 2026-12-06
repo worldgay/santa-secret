@@ -4,18 +4,22 @@ import { loadMessages } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { Chat } from "@/components/chat";
 import { StatusToggle } from "@/components/status-toggle";
+import { ThanksCard, ThanksForm } from "@/components/thanks";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getGroup } from "@/lib/group";
 import { getT } from "@/lib/i18n-server";
+import { thanksUrls } from "@/lib/thanks";
 
 export default async function SantaPage({ params }: PageProps<"/g/[id]/santa">) {
   const { id } = await params;
   const { supabase, group } = await getGroup(id);
   const [{ data }, messages] = await Promise.all([supabase.rpc("my_santa", { p_group: id }), loadMessages(id, true)]);
-  const me = data?.[0] as { received: boolean; my_alias: string; santa_name: string | null; santa_avatar: string | null } | undefined;
+  const me = data?.[0] as { received: boolean; my_alias: string; santa_name: string | null; santa_avatar: string | null; thanks: string | null; thanks_photo: string | null } | undefined;
   const tt = await getT();
   const t = tt.santa;
   if (!me) return <EmptyNote icon={Hourglass} text={t.none} />;
+  const said = !!(me.thanks || me.thanks_photo);
+  const photo = said ? (await thanksUrls(supabase, [me.thanks_photo]))[me.thanks_photo ?? ""] ?? null : null;
 
   return (
     <div className="space-y-4">
@@ -32,6 +36,13 @@ export default async function SantaPage({ params }: PageProps<"/g/[id]/santa">) 
           )}
           {group.anonymous && <p className="text-xs text-muted-foreground">{t.yourCode(me.my_alias)}</p>}
         </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{said ? tt.thanks.sentTitle : tt.thanks.title}</CardTitle>
+          {!said && <CardDescription>{tt.thanks.desc}</CardDescription>}
+        </CardHeader>
+        <CardContent>{said ? <ThanksCard text={me.thanks} photo={photo} /> : <ThanksForm groupId={id} />}</CardContent>
       </Card>
       <Card>
         <CardHeader>

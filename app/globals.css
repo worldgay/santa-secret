@@ -367,3 +367,77 @@
   .story-in, .story-from-top, .story-from-bottom { animation: story-fade 200ms ease-out both; }
   @keyframes story-fade { from { opacity: 0; } to { opacity: 1; } }
 }
+
+/* Gift-day reveal (components/reveal-stories.tsx). One pair = one ~3 s choreography:
+   box drops 0 ms → shakes 520 ms → lid flies + burst 900 ms → Santa rises 1000 ms →
+   "gives" 1600 ms → receiver 1900 ms → thank-you polaroid falls 2500 ms. */
+.reveal-stage {
+  background:
+    radial-gradient(120% 70% at 50% 38%, oklch(0.42 0.17 22) 0%, oklch(0.24 0.09 22) 45%, oklch(0.12 0.03 260) 100%);
+}
+.reveal-rays {
+  position: absolute; left: 50%; top: 42%; width: 240%; aspect-ratio: 1; translate: -50% -50%;
+  background: repeating-conic-gradient(from 0deg, oklch(0.9 0.12 85 / 0.22) 0deg 7deg, transparent 7deg 22deg);
+  mask: radial-gradient(closest-side, black 18%, transparent 70%);
+  opacity: 0; pointer-events: none;
+}
+.reveal-rays-on { animation: rays-flash 900ms 900ms ease-out forwards, rays-spin 24s 900ms linear infinite; }
+@keyframes rays-flash { 0% { opacity: 0; scale: 0.3; } 30% { opacity: 1; scale: 1.1; } 100% { opacity: 0.45; scale: 1; } }
+@keyframes rays-spin { to { rotate: 360deg; } }
+
+.reveal-box { animation: box-drop 520ms cubic-bezier(0.3, 1.5, 0.5, 1) both, box-shake 380ms 520ms ease-in-out, box-gone 260ms 980ms ease-in forwards; }
+.reveal-body {
+  width: 104px; height: 84px; border-radius: 6px;
+  background: linear-gradient(90deg, transparent 42%, var(--gold) 42% 58%, transparent 58%), var(--wax);
+  box-shadow: 0 10px 30px oklch(0 0 0 / 0.45), inset 0 -10px 0 oklch(0 0 0 / 0.15);
+}
+.reveal-lid {
+  position: relative; width: 120px; height: 28px; margin: 0 -8px -2px; border-radius: 6px;
+  background: linear-gradient(90deg, transparent 43%, var(--gold) 43% 57%, transparent 57%), oklch(0.5 0.18 22);
+  animation: lid-fly 520ms 900ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.reveal-lid::before, .reveal-lid::after {
+  content: ""; position: absolute; bottom: 100%; left: 50%; width: 30px; height: 20px;
+  border: 5px solid var(--gold); border-radius: 50% 50% 0 50%;
+}
+.reveal-lid::before { translate: -100% 0; rotate: 10deg; }
+.reveal-lid::after { rotate: 80deg; translate: -10% 0; }
+@keyframes box-drop { from { transform: translateY(-260px) rotate(-12deg); opacity: 0; } 60% { opacity: 1; } to { transform: none; } }
+@keyframes box-shake {
+  0%, 100% { transform: rotate(0); } 20% { transform: rotate(-7deg) scale(1.04); } 40% { transform: rotate(6deg); }
+  60% { transform: rotate(-5deg) scale(1.06); } 80% { transform: rotate(4deg); }
+}
+@keyframes lid-fly { to { transform: translate(70px, -190px) rotate(65deg); opacity: 0; } }
+@keyframes box-gone { to { transform: scale(1.35); opacity: 0; } }
+
+.reveal-rise { animation: rise 720ms 1000ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(70px) scale(0.3); } to { opacity: 1; transform: none; } }
+.reveal-halo { animation: halo-glow 1.8s 1700ms ease-in-out infinite; }
+@keyframes halo-glow {
+  0%, 100% { box-shadow: 0 0 0 3px var(--gold), 0 0 18px 2px oklch(0.8 0.14 85 / 0.5); }
+  50% { box-shadow: 0 0 0 3px var(--gold), 0 0 38px 10px oklch(0.8 0.14 85 / 0.8); }
+}
+.reveal-gives { animation: story-in 420ms 1600ms cubic-bezier(0.2, 0.9, 0.3, 1.02) both; }
+.reveal-line { display: block; height: 1px; width: 0; background: oklch(1 0 0 / 0.6); animation: line-grow 500ms 1700ms ease-out forwards; }
+@keyframes line-grow { to { width: 2rem; } }
+.reveal-receiver { --story-y: 28px; animation: story-in 560ms 1900ms cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.reveal-thanks { animation: polaroid-drop 900ms 2500ms cubic-bezier(0.25, 1.4, 0.45, 1) both; }
+@keyframes polaroid-drop {
+  from { opacity: 0; transform: translateY(-180px) rotate(-28deg) scale(1.3); }
+  45% { opacity: 1; }
+  to { transform: rotate(3deg); }
+}
+.thanks-drop { animation: polaroid-drop 900ms 200ms cubic-bezier(0.25, 1.4, 0.45, 1) both; }
+.reveal-count { animation: count-pop 700ms cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes count-pop { from { opacity: 0; transform: scale(2.4); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.reveal-twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 0.8; } 50% { transform: scale(1.25) rotate(20deg); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-box, .reveal-rays { display: none; }
+  .reveal-rise, .reveal-gives, .reveal-receiver, .reveal-thanks, .thanks-drop, .reveal-count {
+    animation: story-fade 240ms ease-out both;
+  }
+  .reveal-halo, .reveal-twinkle { animation: none; }
+  .reveal-line { width: 2rem; animation: none; }
+}

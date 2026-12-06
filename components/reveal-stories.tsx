@@ -1,76 +1,242 @@
 "use client";
 
-import { Gift, RotateCcw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Gift, RotateCcw, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { useT } from "@/components/i18n";
+import { ThanksCard } from "@/components/thanks";
 import { cn } from "@/lib/utils";
 
-export type Pair = { giver_name: string; giver_avatar: string | null; receiver_name: string; receiver_avatar: string | null };
+export type Pair = {
+  giver_name: string;
+  giver_avatar: string | null;
+  receiver_name: string;
+  receiver_avatar: string | null;
+  thanks: string | null;
+  photo_url: string | null;
+};
 
-/** Reveal pairs one per slide, story-style: tap right half (or →) for next, left half (or ←) for back. */
+const COLORS = ["#d42a2f", "#f5c542", "#2e9e5b", "#ffffff", "#ff8fa3"];
+const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+type Bit = { x: number; y: number; vx: number; vy: number; r: number; vr: number; s: number; c: string; round: boolean; life: number };
+
+type Fx = { cv: HTMLCanvasElement | null; bits: Bit[]; raf: number };
+
+// one animation frame for all live pieces; reschedules itself while any are left
+function step(fx: Fx) {
+  const cv = fx.cv;
+  const ctx = cv?.getContext("2d");
+  if (!cv || !ctx) return void (fx.raf = 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const d = devicePixelRatio;
+  fx.bits = fx.bits.filter((b) => b.life > 0 && b.y < cv.height + 40);
+  for (const b of fx.bits) {
+    b.vy += 0.18 * d;
+    b.vx *= 0.985;
+    b.vy *= 0.985;
+    b.x += b.vx;
+    b.y += b.vy;
+    b.r += b.vr;
+    b.life -= 1;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, b.life / 40);
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.r);
+    ctx.fillStyle = b.c;
+    if (b.round) {
+      ctx.beginPath();
+      ctx.arc(0, 0, b.s / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2 + Math.abs(Math.sin(b.r)) * b.s * 0.6);
+    ctx.restore();
+  }
+  fx.raf = fx.bits.length ? requestAnimationFrame(() => step(fx)) : 0;
+}
+
+/** Canvas confetti: burst(x, y, n) throws n pieces from a point (0..1 of the stage). */
+function useConfetti() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const fx = useRef<Fx>({ cv: null, bits: [], raf: 0 });
+
+  const burst = useCallback((px: number, py: number, n = 120, power = 1) => {
+    const cv = ref.current;
+    if (!cv || reduced()) return;
+    const f = fx.current;
+    const d = devicePixelRatio;
+    if (!f.bits.length) {
+      cv.width = cv.clientWidth * d;
+      cv.height = cv.clientHeight * d;
+    }
+    f.cv = cv;
+    for (let k = 0; k < n; k++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = (3 + Math.random() * 9) * power * d;
+      f.bits.push({
+        x: px * cv.width,
+        y: py * cv.height,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v - 5 * d * power,
+        r: Math.random() * 6,
+        vr: (Math.random() - 0.5) * 0.4,
+        s: (5 + Math.random() * 7) * d,
+        c: COLORS[k % COLORS.length],
+        round: Math.random() < 0.3,
+        life: 140 + Math.random() * 80,
+      });
+    }
+    if (!f.raf) f.raf = requestAnimationFrame(() => step(f));
+  }, []);
+
+  useEffect(() => {
+    const f = fx.current;
+    return () => cancelAnimationFrame(f.raf);
+  }, []);
+  return { ref, burst };
+}
+
+/**
+ * Gift-day reveal. Intro, a 3-2-1 countdown, then one pair per slide: a gift box drops, shakes and
+ * bursts open, the Santa rises out of it, the receiver slides in and their thank-you photo falls
+ * into place. Ends with a fireworks finale. Tap right (or →) for next, left (or ←) for back.
+ */
 export function RevealStories({ pairs }: { pairs: Pair[] }) {
   const t = useT().reveal;
-  const last = pairs.length + 1; // slide 0 = intro, 1..n = pairs, n+1 = outro
+  const last = pairs.length + 1; // 0 intro, 1..n pairs, n+1 finale
   const [i, setI] = useState(0);
-  const go = (d: number) => setI((v) => Math.min(last, Math.max(0, v + d)));
+  const [count, setCount] = useState(0); // 3..1 while counting down
+  const { ref, burst } = useConfetti();
+  const go = useCallback((d: number) => setI((v) => Math.min(last, Math.max(0, v + d))), [last]);
+
+  // countdown, then the first pair
+  useEffect(() => {
+    if (!count) return;
+    const id = setTimeout(() => (count === 1 ? (setCount(0), setI(1)) : setCount(count - 1)), 750);
+    return () => clearTimeout(id);
+  }, [count]);
+
+  // fire confetti on the beats of each slide's choreography
+  useEffect(() => {
+    const ids: ReturnType<typeof setTimeout>[] = [];
+    const at = (ms: number, f: () => void) => ids.push(setTimeout(f, ms));
+    const pair = i >= 1 && i <= pairs.length ? pairs[i - 1] : null;
+    if (pair) {
+      at(950, () => burst(0.5, 0.42, 160, 1.1));
+      if (pair.thanks || pair.photo_url) at(2900, () => burst(0.5, 0.72, 70, 0.7));
+    }
+    if (i === last) {
+      [0, 450, 900, 1400, 1900, 2500].forEach((ms, k) =>
+        at(ms, () => burst(0.2 + ((k * 0.37) % 0.6), 0.2 + ((k * 0.23) % 0.3), 110, 0.9)),
+      );
+    }
+    return () => ids.forEach(clearTimeout);
+  }, [i, pairs, last, burst]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") go(1);
+      if (count) return;
+      if (e.key === "ArrowRight") {
+        if (i === 0) setCount(3);
+        else go(1);
+      }
       if (e.key === "ArrowLeft") go(-1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, [i, count, go]);
 
   const pair = i >= 1 && i <= pairs.length ? pairs[i - 1] : null;
-  // Alternate wax and ribbon colours so each slide reads as a new page.
-  const tone = i % 2 ? "bg-ribbon" : "bg-wax";
+  const said = !!(pair && (pair.thanks || pair.photo_url));
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label={t.title}
-      className={cn("relative mx-auto flex aspect-[9/14] max-h-[70vh] w-full max-w-sm flex-col overflow-hidden rounded-3xl p-5 text-wax-foreground shadow-lg transition-colors duration-300", tone)}
+      className="reveal-stage relative mx-auto flex aspect-[9/16] max-h-[calc(100dvh-13rem)] min-h-[34rem] w-full max-w-sm flex-col overflow-clip rounded-3xl p-5 text-white shadow-2xl"
     >
-      <div aria-hidden className="flex gap-1">
+      <div aria-hidden className="snow opacity-60" />
+      <div aria-hidden key={`rays-${i}`} className={cn("reveal-rays", pair && "reveal-rays-on")} />
+      <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 z-[5] size-full" />
+
+      <div aria-hidden className="relative z-10 flex gap-1">
         {Array.from({ length: last + 1 }, (_, k) => (
-          <span key={k} className={cn("h-1 flex-1 rounded-full", k <= i ? "bg-current" : "bg-current/30")} />
+          <span key={k} className={cn("h-1 flex-1 rounded-full transition-colors duration-300", k <= i ? "bg-white" : "bg-white/25")} />
         ))}
       </div>
 
-      <div key={i} aria-live="polite" className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-        {i === 0 && (
-          <div className="story-in space-y-3">
-            <h2 className="text-3xl font-bold">{t.title}</h2>
-            <p className="text-wax-foreground/80">{t.pairs(pairs.length)}</p>
-            <p className="pt-6 text-sm text-wax-foreground/70">{t.tapHint}</p>
+      <div key={`${i}-${count}`} aria-live="polite" className="relative z-10 flex flex-1 flex-col items-center justify-center gap-4 pt-3 text-center">
+        {i === 0 && !count && (
+          <div className="story-in space-y-4">
+            <Sparkles aria-hidden className="reveal-twinkle mx-auto size-10 text-gold" />
+            <h2 className="font-heading text-4xl font-bold leading-tight">{t.title}</h2>
+            <p className="text-white/80">{t.pairs(pairs.length)}</p>
+            <button
+              type="button"
+              onClick={() => setCount(3)}
+              className="relative z-30 mx-auto mt-4 flex h-12 items-center gap-2 rounded-full bg-gold px-7 font-bold text-neutral-900 shadow-lg transition-transform active:scale-[0.96]"
+            >
+              <Gift aria-hidden className="size-5" />
+              {t.start}
+            </button>
           </div>
         )}
+
+        {count > 0 && (
+          <div className="space-y-2">
+            <p className="text-white/70">{t.ready}</p>
+            <p className="reveal-count font-heading text-8xl font-bold text-gold">{count}</p>
+          </div>
+        )}
+
         {pair && (
           <>
-            <div className="story-from-top flex flex-col items-center gap-2">
-              <Avatar name={pair.giver_name} url={pair.giver_avatar} size={88} />
-              <p className="max-w-full truncate font-heading text-2xl font-bold">{pair.giver_name}</p>
+            {/* the box: drops, shakes, the lid flies off and it bursts */}
+            <div aria-hidden className="reveal-box pointer-events-none absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2">
+              <div className="reveal-lid" />
+              <div className="reveal-body" />
             </div>
-            <p className="story-in flex items-center gap-2 text-sm text-wax-foreground/80" style={{ animationDelay: "150ms" }}>
-              <Gift aria-hidden className="size-4" />
-              {t.gives}
-            </p>
-            <div className="story-from-bottom flex flex-col items-center gap-2" style={{ animationDelay: "300ms" }}>
-              <Avatar name={pair.receiver_name} url={pair.receiver_avatar} size={88} />
-              <p className="max-w-full truncate font-heading text-2xl font-bold">{pair.receiver_name}</p>
+
+            <div className={cn("flex w-full flex-col items-center", said ? "gap-2" : "gap-4")}>
+              <div className="reveal-rise flex flex-col items-center gap-1.5">
+                <p className="text-xs font-bold uppercase tracking-widest text-gold">{t.santa}</p>
+                <div className="reveal-halo rounded-full">
+                  <Avatar name={pair.giver_name} url={pair.giver_avatar} size={said ? 60 : 96} />
+                </div>
+                <p className={cn("max-w-full truncate font-heading font-bold", said ? "text-xl" : "text-2xl")}>{pair.giver_name}</p>
+              </div>
+              <p className="reveal-gives flex items-center gap-2 text-sm text-white/85">
+                <span className="reveal-line" />
+                <Gift aria-hidden className="size-4 text-gold" />
+                {t.gives}
+                <span className="reveal-line" />
+              </p>
+              <div className="reveal-receiver flex items-center gap-3">
+                <Avatar name={pair.receiver_name} url={pair.receiver_avatar} size={said ? 44 : 72} />
+                <p className="max-w-[12rem] truncate font-heading text-xl font-bold">{pair.receiver_name}</p>
+              </div>
+              {said && (
+                <div className="reveal-thanks w-full pt-1">
+                  <p className="mb-3 text-xs font-bold uppercase tracking-widest text-white/70">{t.thanksFrom}</p>
+                  <ThanksCard text={pair.thanks} photo={pair.photo_url} className="max-w-40" />
+                </div>
+              )}
             </div>
           </>
         )}
+
         {i === last && (
           <div className="story-in w-full space-y-4">
-            <h2 className="text-2xl font-bold">{t.thanks}</h2>
-            <ul className="max-h-48 space-y-1 overflow-y-auto text-sm">
+            <h2 className="reveal-count font-heading text-3xl font-bold leading-tight">{t.thanks}</h2>
+            <ul className="max-h-[45vh] space-y-1.5 overflow-y-auto text-sm">
               {pairs.map((p, k) => (
-                <li key={k} className="truncate">
-                  {p.giver_name} <span className="text-wax-foreground/70">{t.gives}</span> {p.receiver_name}
+                <li key={k} className="story-in flex items-center justify-center gap-2" style={{ animationDelay: `${300 + k * 90}ms` }}>
+                  {p.photo_url && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.photo_url} alt="" className="size-7 rounded object-cover" />
+                  )}
+                  <span className="truncate font-semibold">{p.giver_name}</span>
+                  <Gift aria-hidden className="size-3.5 shrink-0 text-gold" />
+                  <span className="truncate font-semibold">{p.receiver_name}</span>
                 </li>
               ))}
             </ul>
@@ -78,21 +244,23 @@ export function RevealStories({ pairs }: { pairs: Pair[] }) {
         )}
       </div>
 
-      {i === last ? (
+      {i === last && (
         <button
           type="button"
           onClick={() => setI(0)}
-          className="relative z-10 mx-auto flex h-11 items-center gap-2 rounded-full bg-card px-5 text-sm font-bold text-foreground transition-transform active:scale-[0.97]"
+          className="relative z-30 mx-auto flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-neutral-900 transition-transform active:scale-[0.96]"
         >
           <RotateCcw aria-hidden className="size-4" />
           {t.again}
         </button>
-      ) : null}
+      )}
 
       {/* Tap zones: left third goes back, the rest goes forward (story convention). */}
-      <button type="button" aria-label={t.prev} disabled={i === 0} onClick={() => go(-1)} className="absolute inset-y-0 left-0 w-1/3 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-current disabled:cursor-default" />
-      {i < last && (
-        <button type="button" aria-label={t.next} onClick={() => go(1)} className="absolute inset-y-0 right-0 w-2/3 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-current" />
+      {i > 0 && (
+        <button type="button" aria-label={t.prev} onClick={() => go(-1)} className="absolute inset-y-0 left-0 z-10 w-1/3 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white" />
+      )}
+      {i > 0 && i < last && (
+        <button type="button" aria-label={t.next} onClick={() => go(1)} className="absolute inset-y-0 right-0 z-10 w-2/3 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white" />
       )}
       <p className="sr-only">{`${i + 1} / ${last + 1}`}</p>
     </section>

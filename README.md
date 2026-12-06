@@ -42,6 +42,7 @@
 | Удаление аккаунта | `delete_me()` | `tests/rls.test.ts` «delete_me removes only the caller» |
 | Удаление после жеребьёвки не ломает пары | триггер `stitch_pairs()` | `tests/rls.test.ts` «account deletion after the draw stitches the chain» |
 | Личные исключения: только если организатор включил их в настройках группы; видны только автору, не больше двух, только до жеребьёвки | `personal_exclusions`, `add_personal_exclusion()` | `tests/rls.test.ts` «personal exclusions» |
+| Спасибо Санте с фото подарка: видит только даритель, вся группа — после раскрытия | `send_thanks()`, бакет `thanks`, `thanks_visible()` | `tests/rls.test.ts` «thanks» |
 
 Тесты RLS идут против локальной Supabase (`npx supabase start`, затем `npm test`).
 

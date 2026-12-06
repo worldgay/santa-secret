@@ -5,10 +5,12 @@ import { Avatar } from "@/components/avatar";
 import { Chat } from "@/components/chat";
 import { StatusToggle } from "@/components/status-toggle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ThanksCard } from "@/components/thanks";
 import { WishItem } from "@/components/wish-item";
 import { getGroup } from "@/lib/group";
 import { fmtMoney } from "@/lib/i18n";
 import { getLang, getT } from "@/lib/i18n-server";
+import { thanksUrls } from "@/lib/thanks";
 
 export default async function RecipientPage({ params }: PageProps<"/g/[id]/recipient">) {
   const { id } = await params;
@@ -24,10 +26,13 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
   if (!a) return <EmptyNote icon={Hourglass} text={t.none} />;
 
   // RLS shows me my own items and my receiver's, nobody else's
-  const [{ data: items }, messages] = await Promise.all([
+  const [{ data: items }, messages, { data: thx }] = await Promise.all([
     supabase.from("wishlist_items").select("id, title, comment, url, image_url, price").eq("group_id", id).neq("user_id", user.id).order("created_at"),
     loadMessages(id, false),
+    // my own pair row (RLS: giver only): the receiver's thank-you
+    supabase.from("assignments").select("thanks, thanks_photo").eq("group_id", id).eq("giver_id", user.id).maybeSingle(),
   ]);
+  const photo = thx?.thanks_photo ? (await thanksUrls(supabase, [thx.thanks_photo]))[thx.thanks_photo] ?? null : null;
   const name = group.anonymous ? tt.group.member(a.alias) : (a.name ?? t.fallbackName);
 
   return (
@@ -51,6 +56,21 @@ export default async function RecipientPage({ params }: PageProps<"/g/[id]/recip
           <p className="text-center text-xs text-muted-foreground">{t.secret}</p>
         </CardContent>
       </Card>
+
+      {(thx?.thanks || photo) && (
+        <Card className="overflow-hidden">
+          <div className="relative overflow-hidden bg-ribbon px-5 py-6 text-center text-ribbon-foreground">
+            <div aria-hidden className="snow" />
+            <div className="relative space-y-4">
+              <div>
+                <p className="font-heading text-2xl font-bold">{tt.thanks.giverTitle}</p>
+                <p className="text-sm opacity-90">{tt.thanks.giverDesc(name)}</p>
+              </div>
+              <ThanksCard text={thx?.thanks ?? null} photo={photo} className="thanks-drop" />
+            </div>
+          </div>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

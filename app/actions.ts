@@ -301,6 +301,37 @@ export async function setReceived(groupId: string, value: boolean) {
   revalidatePath(`/g/${groupId}`, "layout");
 }
 
+// ───────── thank-you to the Santa ─────────
+export async function sendThanks(groupId: string, _: FormState, fd: FormData): Promise<FormState> {
+  const { supabase, user } = await requireUser();
+  const t = await getT();
+  const text = str(fd, "thanks").slice(0, 300);
+  const file = fd.get("photo");
+  let photo: string | null = null;
+  if (file instanceof File && file.size > 0) {
+    if (file.size > 5 * 1024 * 1024) return { error: t.thanks.photoSize };
+    photo = `${user.id}/${groupId}-${Date.now()}`;
+    const { error } = await supabase.storage.from("thanks").upload(photo, file, { contentType: file.type });
+    if (error) return { error: t.thanks.failed };
+  }
+  if (!text && !photo) return { error: t.thanks.empty };
+  const { error } = await supabase.rpc("send_thanks", { p_group: groupId, p_text: text, p_photo: photo });
+  if (error) return { error: await friendly(error.message) };
+
+  const { data: a } = await createAdminClient()
+    .from("assignments")
+    .select("giver_id, groups(name)")
+    .eq("group_id", groupId)
+    .eq("receiver_id", user.id)
+    .single();
+  if (a) {
+    const groupName = esc((a.groups as { name?: string } | null)?.name ?? "");
+    await notify([a.giver_id], `🎁 Вам сказали спасибо за подарок в группе «${groupName}»: ${siteUrl()}/g/${groupId}/recipient`);
+  }
+  revalidatePath(`/g/${groupId}`, "layout");
+  return { ok: true };
+}
+
 // ───────── anonymous chat ─────────
 export type ChatMessage = { id: number; body: string; created_at: string; mine: boolean };
 

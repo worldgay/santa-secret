@@ -316,8 +316,23 @@ const ru = {
     chatDesc: "Санта знает, кто вы. Вы — нет. Подскажите размер или любимый цвет.",
   },
 
+  thanks: {
+    title: "Скажите спасибо Санте",
+    desc: "Сфотографируйте подарок и напишите пару слов. Санта увидит сразу, вся группа — при раскрытии пар.",
+    textPh: "Спасибо! Ты угадал с подарком",
+    photo: "Фото подарка",
+    send: "Отправить спасибо",
+    sentTitle: "Вы сказали спасибо",
+    sent: "Спасибо отправлено! Подарок отмечен полученным",
+    giverTitle: "Вам сказали спасибо!",
+    giverDesc: (name: string) => `${name} получил(а) подарок и благодарит вас`,
+    photoSize: "Фото — не больше 5 МБ",
+    failed: "Не получилось загрузить фото",
+    empty: "Напишите пару слов или добавьте фото",
+  },
+
   reveal: { title: "Кто кому дарил", thanks: "Спасибо всем Сантам! С Новым годом!", gives: "дарит",
-    pairs: (n: number) => `Пар: ${n}`, tapHint: "Нажмите справа, чтобы открыть первую пару", prev: "Назад", next: "Дальше", again: "Смотреть снова" },
+    pairs: (n: number) => `Пар: ${n}`, tapHint: "Нажмите справа, чтобы открыть первую пару", prev: "Назад", next: "Дальше", again: "Смотреть снова", start: "Открыть", ready: "Готовы?", santa: "Тайный Санта", thanksFrom: "Спасибо от получателя" },
 
   chat: { empty: "Сообщений пока нет", suggest: ["Какой у тебя размер?", "Любимый цвет?", "Что точно не дарить?"], placeholder: "Сообщение…", send: "Отправить" },
 
@@ -648,8 +663,23 @@ const en: Dict = {
     chatDesc: "Santa knows who you are. You don't. Share your size or favourite colour.",
   },
 
+  thanks: {
+    title: "Say thanks to your Santa",
+    desc: "Snap the gift and write a few words. Your Santa sees it now, the whole group at the reveal.",
+    textPh: "Thank you! You nailed it",
+    photo: "Gift photo",
+    send: "Send thanks",
+    sentTitle: "You said thanks",
+    sent: "Thanks sent! The gift is marked received",
+    giverTitle: "You got a thank-you!",
+    giverDesc: (name) => `${name} got the gift and says thanks`,
+    photoSize: "Photo must be 5 MB or less",
+    failed: "Could not upload the photo",
+    empty: "Write a few words or add a photo",
+  },
+
   reveal: { title: "Who gave to whom", thanks: "Thanks to all the Santas! Happy New Year!", gives: "gives to",
-    pairs: (n) => `Pairs: ${n}`, tapHint: "Tap on the right to open the first pair", prev: "Back", next: "Next", again: "Watch again" },
+    pairs: (n) => `Pairs: ${n}`, tapHint: "Tap on the right to open the first pair", prev: "Back", next: "Next", again: "Watch again", start: "Open", ready: "Ready?", santa: "Secret Santa", thanksFrom: "Thanks from the receiver" },
 
   chat: { empty: "No messages yet", suggest: ["What size are you?", "Favourite colour?", "Anything I should avoid?"], placeholder: "Message…", send: "Send" },
 
@@ -978,8 +1008,23 @@ const kk: Dict = {
     chatDesc: "Аяз сіздің кім екеніңізді біледі, сіз оны білмейсіз. Өлшеміңізді немесе сүйікті түсіңізді айтыңыз.",
   },
 
+  thanks: {
+    title: "Аязға рахмет айтыңыз",
+    desc: "Сыйлықты суретке түсіріп, бірер сөз жазыңыз. Аяз бірден көреді, бүкіл топ — жұптар ашылғанда.",
+    textPh: "Рахмет! Дәл таптың",
+    photo: "Сыйлықтың суреті",
+    send: "Рахмет жіберу",
+    sentTitle: "Сіз рахмет айттыңыз",
+    sent: "Рахмет жіберілді! Сыйлық алынды деп белгіленді",
+    giverTitle: "Сізге рахмет айтты!",
+    giverDesc: (name) => `${name} сыйлықты алып, сізге рахмет айтады`,
+    photoSize: "Сурет 5 МБ-тан аспауы керек",
+    failed: "Суретті жүктеу мүмкін болмады",
+    empty: "Бірер сөз жазыңыз немесе сурет қосыңыз",
+  },
+
   reveal: { title: "Кім кімге сыйлады", thanks: "Барлық Аяздарға рахмет! Жаңа жылыңыз құтты болсын!", gives: "сыйлайды",
-    pairs: (n) => `Жұптар: ${n}`, tapHint: "Бірінші жұпты ашу үшін оң жағын басыңыз", prev: "Артқа", next: "Әрі қарай", again: "Қайта көру" },
+    pairs: (n) => `Жұптар: ${n}`, tapHint: "Бірінші жұпты ашу үшін оң жағын басыңыз", prev: "Артқа", next: "Әрі қарай", again: "Қайта көру", start: "Ашу", ready: "Дайынсыз ба?", santa: "Құпия Аяз", thanksFrom: "Алушыдан рахмет" },
 
   chat: { empty: "Әзірге хабарлама жоқ", suggest: ["Өлшеміңіз қандай?", "Сүйікті түсіңіз?", "Нені сыйламау керек?"], placeholder: "Хабарлама…", send: "Жіберу" },
 
