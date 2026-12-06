@@ -29,7 +29,7 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
     isOwner && !drawn && !group.anonymous ? supabase.from("exclusions").select("a, b").eq("group_id", id) : Promise.resolve({ data: null }),
     // live proof for the jury and the organizer: the same query any client could send, under RLS
     drawn ? supabase.from("assignments").select("giver_id", { count: "exact", head: true }).eq("group_id", id) : Promise.resolve({ count: null }),
-    !isOwner && !drawn && !group.anonymous ? supabase.from("personal_exclusions").select("other_id").eq("group_id", id) : Promise.resolve({ data: null }),
+    !isOwner && !drawn && !group.anonymous && group.self_exclusions ? supabase.from("personal_exclusions").select("other_id").eq("group_id", id) : Promise.resolve({ data: null }),
   ]);
   const members = (membersRaw ?? []) as Member[];
   const label = (m: Member) => m.name ?? t.member(m.alias);

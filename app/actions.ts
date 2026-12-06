@@ -141,6 +141,7 @@ export async function createGroup(_: FormState, fd: FormData): Promise<FormState
     p_anonymous: fd.get("anonymous") === "on",
   });
   if (error) return { error: await friendly(error.message) };
+  if (fd.get("self_exclusions") === "on") await supabase.from("groups").update({ self_exclusions: true }).eq("id", data);
   redirect(`/g/${data}`);
 }
 
@@ -153,7 +154,10 @@ export async function updateGroup(groupId: string, _: FormState, fd: FormData): 
   const patch: Record<string, unknown> = { name: str(fd, "name"), budget: budget ? Number(budget) : null, draw_date: draw, gift_date: gift };
   if (fd.has("reveal_mode")) patch.reveal_mode = str(fd, "reveal_mode");
   // the checkbox is only rendered before the draw; after it, anonymity stays as it was
-  if (fd.has("anonymous_shown")) patch.anonymous = fd.get("anonymous") === "on";
+  if (fd.has("anonymous_shown")) {
+    patch.anonymous = fd.get("anonymous") === "on";
+    patch.self_exclusions = fd.get("self_exclusions") === "on";
+  }
   const { data, error } = await supabase
     .from("groups")
     .update(patch)

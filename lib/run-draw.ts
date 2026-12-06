@@ -12,7 +12,7 @@ import { esc, siteUrl, today } from "@/lib/utils";
  */
 export async function runDraw(groupId: string, t: Dict = dict("ru")): Promise<{ error?: string }> {
   const admin = createAdminClient();
-  const { data: g } = await admin.from("groups").select("id, name, drawn_at, anonymous").eq("id", groupId).single();
+  const { data: g } = await admin.from("groups").select("id, name, drawn_at, anonymous, self_exclusions").eq("id", groupId).single();
   if (!g) return { error: t.draw.notFound };
   if (g.drawn_at) return {};
 
@@ -26,7 +26,7 @@ export async function runDraw(groupId: string, t: Dict = dict("ru")): Promise<{ 
 
   const res = draw(ids, [
     ...(ex ?? []).map((e) => [e.a, e.b] as const),
-    ...(mine ?? []).map((e) => [e.user_id, e.other_id] as const), // a participant's own "rather not"
+    ...(g.self_exclusions ? mine ?? [] : []).map((e) => [e.user_id, e.other_id] as const), // a participant's own "rather not"
   ]);
   if (!res.ok) {
     const m = members!.find((x) => x.user_id === res.stuck);

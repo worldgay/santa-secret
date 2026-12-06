@@ -250,6 +250,9 @@ describe.skipIf(!local)("RLS: pairs are visible only to the giver", () => {
     for (const u of q.slice(1)) await u.c.rpc("join_group", { p_code: g!.invite_code });
     const add = (u: number, other: number) => q[u].c.rpc("add_personal_exclusion", { p_group: pg, p_other: q[other].id });
 
+    expect((await add(1, 2)).error?.message).toContain("не разрешил"); // off by default
+    expect((await q[1].c.from("groups").update({ self_exclusions: true }).eq("id", pg).select("id")).data).toHaveLength(0); // not the organizer
+    await q[0].c.from("groups").update({ self_exclusions: true }).eq("id", pg);
     expect((await add(1, 2)).error).toBeNull();
     expect((await add(1, 3)).error).toBeNull();
     expect((await add(1, 0)).error?.message).toContain("не больше двух");

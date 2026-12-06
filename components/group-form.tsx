@@ -15,6 +15,7 @@ type Group = {
   drawn_at: string | null;
   reveal_mode: string;
   anonymous: boolean;
+  self_exclusions: boolean;
 };
 
 const MODES = ["manual", "auto", "personal", "off"] as const;
@@ -68,6 +69,20 @@ export function GroupForm({ group }: { group?: Group }) {
           <span className="space-y-0.5">
             <span className="block font-semibold">{t.anonymous}</span>
             <span className="block text-sm text-muted-foreground">{t.anonymousHint}</span>
+          </span>
+        </label>
+      )}
+      {!group?.drawn_at && (
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg bg-muted p-3">
+          <input
+            type="checkbox"
+            name="self_exclusions"
+            defaultChecked={kept("self_exclusions") ? kept("self_exclusions") === "on" : group?.self_exclusions}
+            className="mt-0.5 size-5 shrink-0 accent-primary"
+          />
+          <span className="space-y-0.5">
+            <span className="block font-semibold">{t.selfExcl}</span>
+            <span className="block text-sm text-muted-foreground">{t.selfExclHint}</span>
           </span>
         </label>
       )}

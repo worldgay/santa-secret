@@ -18,6 +18,7 @@ export type Group = {
   revealed_at: string | null;
   reveal_mode: RevealMode;
   anonymous: boolean;
+  self_exclusions: boolean;
 };
 
 export const REVEAL_MODES = ["manual", "auto", "personal", "off"] as const;
