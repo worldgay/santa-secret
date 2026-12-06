@@ -14,6 +14,7 @@ export type Group = {
   invite_code: string;
   owner_id: string;
   drawn_at: string | null;
+  created_at: string;
   revealed_at: string | null;
   reveal_mode: RevealMode;
   anonymous: boolean;

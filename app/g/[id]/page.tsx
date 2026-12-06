@@ -41,12 +41,20 @@ export default async function GroupPage({ params }: PageProps<"/g/[id]">) {
   // Dates are whole days in Almaty (UTC+5, no DST): the draw and gift day start at local midnight.
   const next = !drawn ? group.draw_date : stage === 1 ? group.gift_date : null;
   const target = next && new Date(`${next}T00:00:00+05:00`) > new Date() ? `${next}T00:00:00+05:00` : null;
+  // share of the way to gift day, by time: creation -> draw date is the first half, draw -> gift day the second
+  const nowMs = new Date().getTime();
+  const at = (d: string | null) => (d ? new Date(`${d}T00:00:00+05:00`).getTime() : null);
+  const part = (from: number, to: number | null) => (to && to > from ? Math.min(1, Math.max(0, (nowMs - from) / (to - from))) : 0);
+  const fill =
+    stage === 2 ? 1
+    : stage === 1 ? 0.5 + 0.5 * part(new Date(group.drawn_at!).getTime(), at(group.gift_date))
+    : 0.5 * part(new Date(group.created_at).getTime(), at(group.draw_date));
   const link = `${siteUrl()}/join/${group.invite_code}`;
   const qr = drawn ? "" : await QRCode.toString(link, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
 
   return (
     <div className="space-y-4">
-      <Stages labels={[tt.groups.collecting, t.drawTitle, tt.groups.gift]} current={stage} />
+      <Stages labels={[tt.groups.collecting, t.drawTitle, tt.groups.gift]} current={stage} fill={fill} />
       {target && <Countdown target={target} label={drawn ? t.untilGift : t.untilDraw} units={t.units} />}
       {drawn ? (
         <Card className="relative overflow-hidden bg-ribbon text-ribbon-foreground ring-0">
@@ -193,32 +201,51 @@ function Progress({ label, value, total, of, color }: { label: string; value: nu
   );
 }
 
-function Stages({ labels, current }: { labels: string[]; current: number }) {
+/**
+ * Stage strip: three points on one track. The solid part grows with time: from creation to the
+ * draw date over the first half, from the draw to gift day over the second; the rest is dashed.
+ */
+function Stages({ labels, current, fill }: { labels: string[]; current: number; fill: number }) {
+  const pct = Math.round(fill * 100);
   return (
-    <ol className="grid grid-cols-3 gap-2">
-      {labels.map((label, i) => {
-        const done = i < current;
-        const now = i === current;
-        return (
-          <li key={label} aria-current={now ? "step" : undefined} className="relative flex flex-col items-center gap-1.5 text-center">
-            {i > 0 && (
-              <span aria-hidden className={cn("absolute right-1/2 top-3.5 h-0.5 w-[calc(100%+0.5rem)]", i <= current ? "bg-primary" : "bg-border")} />
-            )}
-            <span
-              aria-hidden
-              className={cn(
-                "relative grid size-7 place-items-center rounded-full text-xs font-bold",
-                done && "bg-primary text-primary-foreground",
-                now && "bg-card text-primary ring-2 ring-primary",
-                !done && !now && "bg-muted text-muted-foreground",
-              )}
+    <div className="px-12 sm:px-14">
+      <ol className="relative h-16">
+        <span aria-hidden className="absolute inset-x-0 top-[1.125rem] border-t-2 border-dashed border-border" />
+        <span
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={labels[current]}
+          className="absolute left-0 top-[1.125rem] h-1.5 -translate-y-1/2 rounded-full bg-primary transition-[width] duration-700 ease-out motion-reduce:transition-none"
+          style={{ width: `${pct}%` }}
+        />
+        {labels.map((label, i) => {
+          const done = i < current;
+          const now = i === current;
+          return (
+            <li
+              key={label}
+              aria-current={now ? "step" : undefined}
+              className="absolute top-0 flex w-max -translate-x-1/2 flex-col items-center gap-1.5 text-center"
+              style={{ left: `${i * 50}%` }}
             >
-              {done ? <Check className="size-4" strokeWidth={2.5} /> : i + 1}
-            </span>
-            <span className={cn("text-xs leading-tight", now ? "font-bold text-foreground" : "text-muted-foreground")}>{label}</span>
-          </li>
-        );
-      })}
-    </ol>
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-9 place-items-center rounded-full text-sm font-bold",
+                  done && "bg-primary text-primary-foreground",
+                  now && "bg-card text-primary ring-2 ring-primary",
+                  !done && !now && "bg-muted text-muted-foreground",
+                )}
+              >
+                {done ? <Check className="size-5" strokeWidth={2.5} /> : i + 1}
+              </span>
+              <span className={cn("text-xs leading-tight", now ? "font-bold text-foreground" : "text-muted-foreground")}>{label}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
