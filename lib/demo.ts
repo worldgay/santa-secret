@@ -22,7 +22,7 @@ async function bot(name: string) {
 /**
  * "Try it in a minute": signs the visitor in as a fresh guest account and builds a group with four
  * bot members through the normal RLS paths (sign-up, join by code, own wishlist), then runs the real
- * server draw and has the visitor's Santa say hello. Returns the group id.
+ * server draw, has the bots thank their Santas and the visitor's Santa say hello. Returns the group id.
  * ponytail: demo accounts are never cleaned up; add a cron sweep of @DEMO_DOMAIN users if they pile up.
  */
 export async function createDemo(t: Dict): Promise<string> {
@@ -49,6 +49,8 @@ export async function createDemo(t: Dict): Promise<string> {
 
   const res = await runDraw(gid, t);
   if (res.error) throw new Error(res.error);
+  // the bots have already thanked their Santas, so the visitor's own "received" opens the gift-day reveal
+  await Promise.all(bots.map((b, i) => b.c.rpc("send_thanks", { p_group: gid, p_text: d.thanks[i % d.thanks.length], p_photo: null })));
 
   const { data: a } = await createAdminClient().from("assignments").select("giver_id").eq("group_id", gid).eq("receiver_id", me.user.id).single();
   const santa = bots.find((b) => b.id === a?.giver_id);

@@ -67,7 +67,7 @@ export function DrawButton({ groupId, count }: { groupId: string; count: number 
       {sure ? (
         // Confirm row: cancel first, the committing action last (right), as in HIG and Carbon dialogs.
         <div className="flex gap-2">
-          <Button size="lg" variant="outline" onClick={() => setSure(false)}>{tt.cancel}</Button>
+          <Button size="lg" variant="outline" disabled={pending} onClick={() => setSure(false)}>{tt.cancel}</Button>
           <Button
             size="lg"
             className="flex-1"
